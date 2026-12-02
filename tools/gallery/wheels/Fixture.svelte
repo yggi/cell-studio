@@ -83,7 +83,7 @@
           edges={[]}
           {nodeTypes}
           nodeOrigin={[0.5, 0.5]}
-          colorMode="dark"
+          forceColorMode="dark"
           panOnDrag={false}
           zoomOnScroll={false}
           zoomOnPinch={false}

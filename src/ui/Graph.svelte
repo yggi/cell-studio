@@ -709,7 +709,7 @@
       }}
       elementsSelectable={false}
       onbeforedelete={async () => false}
-      colorMode="dark"
+      forceColorMode="dark"
       minZoom={0.15}
       maxZoom={2.5}
       onnodedragstart={({ targetNode }) => {
@@ -721,7 +721,7 @@
       onnodedragstop={({ targetNode }) => {
         if (targetNode) layout.dragEnd(targetNode.id);
       }}
-      nodeClickDistance={6}
+      nodeDragThreshold={6}
       onnodeclick={({ node, event }) => {
         // (a product's junction is not a cell: nothing to open; a bulb on a wheel is the cell it splices)
         // (the drums' kit the grooves read has no line of its own: a drum on it opens, the kit doesn't)

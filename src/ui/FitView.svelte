@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useStore, useSvelteFlow } from '@xyflow/svelte';
+  import { useSvelteFlowStore, useSvelteFlow } from '@xyflow/svelte';
 
   type Rect = { x: number; y: number; width: number; height: number };
   /**
@@ -9,7 +9,7 @@
    */
   let { token, calm = false, extra = () => [] }: { token: number; calm?: boolean; extra?: () => readonly Rect[] } = $props();
   const flow = useSvelteFlow();
-  const store = useStore();
+  const store = useSvelteFlowStore();
   const PADDING = 0.12;
   // (a small graph shouldn't fill the screen — its sliders and labels need room)
   const MAX_ZOOM = 0.9;
