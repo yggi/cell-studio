@@ -2,3 +2,5 @@
 
 # Format everything with Prettier (#123)
 0048d31ae18540b5c13d9c809ef588f9b5b56a74
+# Prettier 3.10 and prettier-plugin-svelte 4.2: reformat only (#716)
+ab68caaf3006dd07a7205ab150c9960d30912a4f
