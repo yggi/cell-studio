@@ -74,11 +74,11 @@
         <button class="unstyled keep" onclick={() => piece.keep(f)} title="Write it into the code">Keep</button>
       </span>
     {:else if variant === 'large'}
-      <span class="hint"
-        >{recorder.target?.spec.span.line === f.span.line && recorder.target?.spec.span.col === f.span.col
+      <span class="hint">
+        {recorder.target?.spec.span.line === f.span.line && recorder.target?.spec.span.col === f.span.col
           ? 'Press ● (record) and play a pass on the keys: it is held here until Keep.'
-          : 'Arm this cell (its sheet open, or Play with in the MIDI page), then ● records a pass from the keys.'}</span
-      >
+          : 'Arm this cell (its sheet open, or Play with in the MIDI page), then ● records a pass from the keys.'}
+      </span>
     {/if}
   </div>
 {/snippet}
@@ -99,16 +99,16 @@
     {#if place}<LearnButton {learn} {place} {name} />{/if}
   </div>
 {:else if f.key === 'text'}
-  <label class="keys"
-    ><span class="what">text</span><input
+  <label class="keys">
+    <span class="what">text</span><input
       class="textfree"
       type="text"
       value={f.text ?? ''}
       spellcheck="false"
       autocomplete="off"
       oninput={(e) => onfree(f, e.currentTarget.value)}
-    /></label
-  >
+    />
+  </label>
 {:else if f.labels}
   <div class="keys">
     <span class="what">{freeLabel(f)}</span><Keypad labels={f.labels} value={f.value} lo={f.lo} hi={f.hi} size="large" onpick={pick} />

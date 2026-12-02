@@ -168,9 +168,9 @@
               <li style:--hue={d.hue}>
                 <span class="lock">use</span>
                 {d.g.id}
-                {#if d.g.folded.length}<span class="dots"
-                    >{#each d.g.folded as id (id)}<i title={id}></i>{/each}</span
-                  ><span class="n">+{d.g.folded.length}</span>{/if}
+                {#if d.g.folded.length}<span class="dots">
+                    {#each d.g.folded as id (id)}<i title={id}></i>{/each}
+                  </span><span class="n">+{d.g.folded.length}</span>{/if}
               </li>
             {/each}
           </ul>

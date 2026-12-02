@@ -84,9 +84,9 @@
     {#if rename.problem}<p class="problem" role="status">{rename.problem}</p>{/if}
     {#if given !== undefined}
       <p class="given">
-        From {#if onfragment}<button class="unstyled link" onclick={() => onfragment(given)} title="Open {given}, heard alone"><code>{fromLabel(given)}</code></button>{:else}<code
-            >{fromLabel(given)}</code
-          >{/if}: an edit writes its line into the piece, in its place.
+        From {#if onfragment}<button class="unstyled link" onclick={() => onfragment(given)} title="Open {given}, heard alone"><code>{fromLabel(given)}</code></button>{:else}<code>
+            {fromLabel(given)}
+          </code>{/if}: an edit writes its line into the piece, in its place.
       </p>
     {/if}
     <CellPicture {name} />

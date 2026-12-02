@@ -80,13 +80,13 @@
   {:else}
     <label class="row">id <input bind:value={id} spellcheck="false" aria-invalid={clash} /></label>
     {#if clash}<p class="why">The library holds a fragment by this id: choose another.</p>{/if}
-    <label class="row"
-      >facet
+    <label class="row">
+      facet
       <select bind:value={facet}>
         <option value="">none</option>
         {#each FACETS as f (f)}<option value={f}>{f}</option>{/each}
-      </select></label
-    >
+      </select>
+    </label>
     <dl class="signature">
       {#each proposal.heads as h (h)}<div>
           <dt>head</dt>

@@ -103,10 +103,10 @@
     <!-- (not run: it is code, from the piece) -->
     <div class="ask">
       <b>{plugin.name}</b>
-      <span
-        >This piece carries code that draws this cell. Running it gives the code the page's full powers: it can read your saved pieces and use the network, and it runs every time
-        this piece opens.</span
-      >
+      <span>
+        This piece carries code that draws this cell. Running it gives the code the page's full powers: it can read your saved pieces and use the network, and it runs every time
+        this piece opens.
+      </span>
       <details>
         <summary>Show the code</summary>
         <pre>{plugin.code}</pre>

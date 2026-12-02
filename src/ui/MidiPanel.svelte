@@ -200,8 +200,10 @@
                 onclick={() => {
                   midi.setBuiltIn(false);
                   close();
-                }}>Remove from this setup</button
+                }}
               >
+                Remove from this setup
+              </button>
               <p class="hint">Removed, this setup plays MIDI only. + {SOUND} beside the patch's outputs brings it back.</p>
             </section>
           </div>
@@ -221,8 +223,10 @@
             onclick={() => {
               reset();
               retry();
-            }}>Reset MIDI settings</button
+            }}
           >
+            Reset MIDI settings
+          </button>
         </div>
       </section>
     {/snippet}

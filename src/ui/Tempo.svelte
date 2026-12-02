@@ -75,8 +75,10 @@
     onpointerup={onup}
     onpointercancel={onup}
     {onclick}
-    onkeydown={onkey}><small aria-hidden="true">♩</small>{Math.round(tempo.value)}</button
+    onkeydown={onkey}
   >
+    <small aria-hidden="true">♩</small>{Math.round(tempo.value)}
+  </button>
   <!-- (always there, only out of sight until pressed: a screen reader or a script reaches the slider itself; focused, it shows) -->
   <span class="pop" class:up class:open>
     <input

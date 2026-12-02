@@ -64,8 +64,10 @@
         aria-pressed={dock.velocity === 'height'}
         onclick={() => (dock.velocity = dock.velocity === 'height' ? 'fixed' : 'height')}
         aria-label="Velocity by height"
-        title="Velocity by height. On: a key struck lower plays louder. Off: every key at the same velocity">Velocity</button
+        title="Velocity by height. On: a key struck lower plays louder. Off: every key at the same velocity"
       >
+        Velocity
+      </button>
     {/if}
     <button class="x" onclick={() => (dock.open = false)} aria-label="Close the keys and pads">×</button>
   </div>

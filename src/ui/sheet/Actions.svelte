@@ -46,8 +46,10 @@
             confirming = false;
             onclose();
             edit(next);
-          }}>Delete</button
+          }}
         >
+          Delete
+        </button>
         <button class="btn" onclick={() => (confirming = false)}>Keep it</button>
       </div>
     </div>

@@ -20,9 +20,9 @@
 <span class="learn" class:wide>
   {#if knob}
     <span class="knob" title="Moved by {knobName(knob)}">{knobName(knob)}</span>
-    <button class="unstyled forget" onclick={() => learn.forget(place)} aria-label="Forget {knobName(knob)} for {name}" title="Forget {knobName(knob)}"
-      >{wide ? 'Forget' : '×'}</button
-    >
+    <button class="unstyled forget" onclick={() => learn.forget(place)} aria-label="Forget {knobName(knob)} for {name}" title="Forget {knobName(knob)}">
+      {wide ? 'Forget' : '×'}
+    </button>
   {:else}
     <button
       class="unstyled ask"
@@ -31,8 +31,9 @@
       aria-label="Learn {name}"
       onclick={() => learn.learn(place)}
       title={waiting ? 'Move a knob or press a pad on the controller (Esc cancels)' : 'Learn: the next knob, fader or pad moved moves this'}
-      >{waiting ? (wide ? 'Move a knob… (Esc cancels)' : 'Move…') : wide ? 'MIDI learn' : 'Learn'}</button
     >
+      {waiting ? (wide ? 'Move a knob… (Esc cancels)' : 'Move…') : wide ? 'MIDI learn' : 'Learn'}
+    </button>
   {/if}
 </span>
 

@@ -409,9 +409,9 @@
                 style:fill={colours.get(g.tag)}
               />
               <path id="genre-{tagName(g.tag)}" d={below ? `M${pt(R, a1)} A${R},${R} 0 0 0 ${pt(R, a0)}` : `M${pt(R, a0)} A${R},${R} 0 0 1 ${pt(R, a1)}`} fill="none" />
-              <text class="segname" font-size={Math.max(12, px(30))} dy="0.35em"
-                ><textPath href="#genre-{tagName(g.tag)}" startOffset="50%" text-anchor="middle">{tagName(g.tag).toUpperCase()}</textPath></text
-              >
+              <text class="segname" font-size={Math.max(12, px(30))} dy="0.35em">
+                <textPath href="#genre-{tagName(g.tag)}" startOffset="50%" text-anchor="middle">{tagName(g.tag).toUpperCase()}</textPath>
+              </text>
             {/each}
           </svg>
           <!-- (the segments answer taps, like the tags they are) -->
@@ -466,8 +466,10 @@
                           .map((w) => w.length),
                       )),
                 ),
-              )}px">{tagName(t.tag)}</span
+              )}px"
             >
+              {tagName(t.tag)}
+            </span>
             <span class="count" style:font-size="{Math.max(11, Math.min(px(40), R * 0.42))}px">{n}</span>
           </button>
         {/each}
@@ -488,9 +490,9 @@
             <circle class="seg" class:dim={tag !== null && tag !== t.tag} cx={c.x} cy={c.y} r={R} fill="none" stroke-width={band} style:stroke={colours.get(t.tag)} />
             <path id="side-rim-{i}" d="M{pt(R, Math.PI)} A{R},{R} 0 0 1 {pt(R, 0)}" fill="none" />
             <!-- (its name along the upper half of its rim, as large as the genres' but over the top of it only: clear of the pills along its sides) -->
-            <text class="segname" font-size={Math.min(Math.max(12, px(26)), (Math.PI * R * 0.55) / (0.84 * name.length))} dy="0.35em"
-              ><textPath href="#side-rim-{i}" startOffset="50%" text-anchor="middle">{name}</textPath></text
-            >
+            <text class="segname" font-size={Math.min(Math.max(12, px(26)), (Math.PI * R * 0.55) / (0.84 * name.length))} dy="0.35em">
+              <textPath href="#side-rim-{i}" startOffset="50%" text-anchor="middle">{name}</textPath>
+            </text>
             <polyline
               class="thread"
               points={t.order
@@ -545,8 +547,10 @@
               style:font-size="{Math.max(isGenre(t) ? 11 : 9, Math.min(26, px(tagFont(n) * lib.tagScale)))}px"
               style:--hue={colours.get(t)}
               onclick={() => (tag = tag === t ? null : t)}
-              aria-pressed={tag === t}>{tagName(t)}</button
+              aria-pressed={tag === t}
             >
+              {tagName(t)}
+            </button>
           {/if}
         {/each}
       </div>
@@ -640,9 +644,9 @@
               <!-- (its miniature only once its wheel shows: fetched and drawn when zoomed in to) -->
               <!-- (its facts in a row just under its title: the title's foot, in the wheel's own unscaled px) -->
               {@const foot = d * (0.5 + 0.24 * g) + pillFont * 0.85 + 3}
-              <span class="grow" style:transform="scale({g})"
-                ><PieceNode entry={e} {colours} size={d} petals={d * g >= 96} podsAt={d / 2 + (foot - d / 2) / g} current={e.id === current} miniature={lib.done} /></span
-              >
+              <span class="grow" style:transform="scale({g})">
+                <PieceNode entry={e} {colours} size={d} petals={d * g >= 96} podsAt={d / 2 + (foot - d / 2) / g} current={e.id === current} miniature={lib.done} />
+              </span>
             {/if}
             {#if legible(e.id)}
               <span class="title" style:top="{50 + 24 * g}%" style:font-size="{pillFont}px">{inSide(e) ? sideTitle(e) : shortTitle(e.title)}</span>

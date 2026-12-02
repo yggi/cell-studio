@@ -38,9 +38,9 @@
         {#each roll(p.heard) as n, i (i)}<rect x={n.x} y={n.y} width={n.w} height="4" rx="2" />{/each}
       </svg>
       <div class="foot">
-        <button class="unstyled play" onclick={() => studio.openPart(p.heads[0]!)} title="Hear &{p.heads[0]} alone{p.main ? `, over the file's own ${p.main}` : ''}"
-          >▶ hear it</button
-        >
+        <button class="unstyled play" onclick={() => studio.openPart(p.heads[0]!)} title="Hear &{p.heads[0]} alone{p.main ? `, over the file's own ${p.main}` : ''}">
+          ▶ hear it
+        </button>
         {#if id}<code class="take" title="The line another piece takes it with">&{p.heads[0]} {fromLabel(id)}{p.main ? ` ${p.main}` : ''}</code>{/if}
       </div>
     </section>

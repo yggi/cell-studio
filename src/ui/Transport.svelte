@@ -76,9 +76,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" /></svg>
       </button>
     {/if}
-    <span class="clock"
-      >{clock(playback.now)}{#if span}<span class="total">&nbsp;/ {clock(span)}</span>{/if}</span
-    >
+    <span class="clock">
+      {clock(playback.now)}{#if span}<span class="total">&nbsp;/ {clock(span)}</span>{/if}
+    </span>
     {#if !bar}
       <Timeline now={playback.now} {span} sections={piece.sections} onseek={(t) => playback.seek(t)} {clock} />
     {:else}

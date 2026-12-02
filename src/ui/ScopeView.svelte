@@ -320,14 +320,14 @@
       {/each}
     {/if}
     {#if mode === 'xy'}
-      <text class="chan" x={round ? W / 2 : 8} y={round ? 22 : 13} text-anchor={round ? 'middle' : 'start'} style:fill={noteColour(pc(0))}
-        >{round ? `&${channels[0] ?? '—'} × &${channels[1] ?? '—'}` : `x: &${channels[0] ?? '—'} · y: &${channels[1] ?? '—'}`}</text
-      >
+      <text class="chan" x={round ? W / 2 : 8} y={round ? 22 : 13} text-anchor={round ? 'middle' : 'start'} style:fill={noteColour(pc(0))}>
+        {round ? `&${channels[0] ?? '—'} × &${channels[1] ?? '—'}` : `x: &${channels[0] ?? '—'} · y: &${channels[1] ?? '—'}`}
+      </text>
     {:else if mode !== 'spectrum' && mode !== 'waterfall'}
       {#each channels as nm, ci (ci)}
-        <text class="chan" x={round ? W / 2 : 8} y={band(ci).y0 + (round && ci === 0 ? 24 : 13)} text-anchor={round ? 'middle' : 'start'} style:fill={noteColour(pc(ci))}
-          >&{nm}</text
-        >
+        <text class="chan" x={round ? W / 2 : 8} y={band(ci).y0 + (round && ci === 0 ? 24 : 13)} text-anchor={round ? 'middle' : 'start'} style:fill={noteColour(pc(ci))}>
+          &{nm}
+        </text>
       {/each}
     {/if}
   </svg>

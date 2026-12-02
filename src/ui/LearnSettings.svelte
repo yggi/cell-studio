@@ -17,9 +17,9 @@
       : `To move a slider by a knob, ${learn.connected ? '' : 'choose an input, then '}press Learn beside it, then move the knob.`}
     {#if count}<button class="unstyled" onclick={() => learn.forgetAll()}>Forget all</button>{/if}
   </p>
-  <label class="check"
-    ><input type="checkbox" checked={learn.echo} onchange={(e) => (learn.echo = e.currentTarget.checked)} /> Send a slider's moves back to its knob (motor faders, LED rings)</label
-  >
+  <label class="check">
+    <input type="checkbox" checked={learn.echo} onchange={(e) => (learn.echo = e.currentTarget.checked)} /> Send a slider's moves back to its knob (motor faders, LED rings)
+  </label>
   {#if learn.echo && learn.unreachable.length}
     <p role="status">No output port is named {learn.unreachable.join(', ')}, so its knobs aren't sent their moves.</p>
   {/if}
