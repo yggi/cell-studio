@@ -8,8 +8,7 @@
  * (`withBuiltinPlugins`, which `compilePiece` calls), so the layout and the UI read one map. Plain data: only the UI runs
  * the drawing (ui/plugin.ts).
  */
-import type { ShowPlugin } from '@yggi/cells/inspect';
-import { splitPlugins } from '@yggi/cells/engine/plugins';
+import { splitPlugins, type ShowPlugin } from '@yggi/cells/inspect';
 import type { CompileResult, Diagnostic } from '@yggi/cells';
 import { isCoreShow } from './show';
 

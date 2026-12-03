@@ -5,9 +5,7 @@
  * step= drivers aren't below in this sense: a melody's show never renames its meter.
  */
 import { codeShifts, type CompileResult, type Diagnostic } from '@yggi/cells';
-import { PLUGIN_SYNTAX } from '@yggi/cells/engine/plugins';
-import type { ShowPlugin } from '@yggi/cells/inspect';
-import { DEFAULT_FREQ, entries, positionOf, resolveIn, resolvePitch, ROOT, selects, semitones } from '@yggi/cells/inspect';
+import { DEFAULT_FREQ, entries, PLUGIN_SYNTAX, positionOf, resolveIn, resolvePitch, ROOT, selects, semitones, type ShowPlugin } from '@yggi/cells/inspect';
 import { midiOf, mod, modeName } from '@yggi/cells/library';
 
 /**

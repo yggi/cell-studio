@@ -45,18 +45,16 @@ export default ts.config(
   {
     // Import from cells' entry points (`@yggi/cells`, `/edit`, `/inspect`, `/midi`, `/time`, `/library`, `/repository`), not a module path (#677,
     // yggi/cells#830). The files below still reach a module on purpose: names no entry point has (`ORDER`, `SEED`, the fixtures, `fiveto12`,
-    // the plugins' module, the folder's scoring, `sameness`, `ladder`).
+    // the folder's scoring, `sameness`, `ladder`).
     // The list only shrinks.
     files: ['**/*.{ts,svelte,mjs}'],
     ignores: [
       'src/examplesIndex.slow.test.ts',
       'src/extraction.test.ts',
-      'src/layout/builtinPlugins.ts',
       'src/layout/cellview.test.ts',
       'src/layout/compile.drawn.test.ts',
       'src/layout/realize.drawn.test.ts',
       'src/layout/routing.drawn.test.ts',
-      'src/layout/show.ts',
       'src/ui/complete.test.ts',
       'src/ui/plugin.test.ts',
       'src/ui/pluginView.ts',
