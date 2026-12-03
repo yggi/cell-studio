@@ -1,7 +1,6 @@
 import { untrack } from 'svelte';
 import { clocking } from '@yggi/cells/inspect';
-import { freeIndex, freeList, recordTarget, type RecordTarget, tableReader, type Written } from '@yggi/cells/edit';
-import { Take } from '@yggi/cells/engine/capture';
+import { freeIndex, freeList, recordTarget, type RecordTarget, Recording, tableReader, type Written } from '@yggi/cells/edit';
 import { keyFrequency } from '@yggi/cells/midi';
 import { transportClock } from '../../audio/clock.svelte';
 import { recordTransition, type RecordEvent, type RecordState, type TransportState } from '../../audio/transport';
@@ -21,7 +20,7 @@ interface Taking {
   readonly target: RecordTarget;
   /** The braid's place among the code's free()s (held by it, as a slider's value is). */
   readonly index: number;
-  readonly take: Take;
+  readonly take: Recording;
   /** The cell's step at a moment of the piece (code seconds), through its clock's time map. */
   stepAt(seconds: number): number;
   /** A MIDI note as what the cell writes for it, under the setting for keys off its table; null: nothing. */
@@ -105,7 +104,7 @@ export class Recorder {
     this.#taking = {
       target,
       index,
-      take: new Take(length),
+      take: new Recording(length),
       stepAt: (seconds) => map.stepAt(Math.max(0, seconds)) * cell.rate,
       written: (note) => (base > 0 ? reader.read(12 * Math.log2(keyFrequency(note, a4) / base), this.keys.mode) : null),
     };

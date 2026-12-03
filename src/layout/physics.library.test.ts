@@ -53,8 +53,9 @@ describe('drawn crossings', () => {
       expect(c, key).toBeLessThanOrEqual(cells <= 25 ? 8 : Math.ceil(cells * 1.1));
     }
     // the whole library (117 when this was written; 145 with five more pieces; 169 at cells v0.27.0, with the song in
-    // sections, the radio in sections and Electro swing's form as a selector)
-    expect(total).toBeLessThanOrEqual(175);
+    // sections, the radio in sections and Electro swing's form as a selector; 179 at cells v0.32.0, where the band's
+    // click, three cells, is drawn in the radio and the song)
+    expect(total).toBeLessThanOrEqual(180);
   });
 });
 
