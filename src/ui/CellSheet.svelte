@@ -18,6 +18,7 @@
   import More from './sheet/More.svelte';
   import { Rename } from './sheet/rename.svelte';
   import Settings from './sheet/Settings.svelte';
+  import SwingShare from './sheet/SwingShare.svelte';
   import SheetName from './sheet/SheetName.svelte';
   import { fromLabel } from '../layout/uses';
 
@@ -93,6 +94,8 @@
     {#if sheetWheel(cell)}<BraidWheel {name} {isMeter} {source} {opened} {words} {multiline} {names} {onedit} />{/if}
     <FreeValues {name} />
     {#if given === undefined}<Depths {name} {source} {onedit} />{/if}
+    <!-- (a taken bar's too: its head is where the swing= is written; one at 1/2 leans nothing, and still has its slider) -->
+    {#if cell.meter}<SwingShare {name} {source} {onedit} />{/if}
     {#if words}<Settings {name} {source} {words} {multiline} {names} {onedit} />{/if}
     <Connections {name} />
     <More {name} {source} />
