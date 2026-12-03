@@ -131,12 +131,14 @@ describe('a followed session’s first text: its rows’ order chosen off this t
   }
   const style = () => ({ lit: false, live: null, moment: null });
   const flush = () => new Promise((r) => setTimeout(r));
-  /** Until the layout has drawn (its slices run on timers), or 5 s. */
+  /** Until the layout has drawn (its slices and batches run on timers), or 5 s. */
   const until = async (done: () => boolean) => {
     for (let i = 0; i < 1000 && !done(); i++) await new Promise((r) => setTimeout(r, 5));
   };
   let layout: GraphLayout | undefined;
   afterEach(() => layout?.destroy());
+  /** Every node of the graph shown is mounted. */
+  const whole = (l: GraphLayout) => l.nodes.length === l.shown.model.nodes.filter((n) => !isSide(n)).length;
 
   it('lays nothing out while the trials run, then the graph, once; the next of its shape asks nothing', { timeout: 60_000 }, async () => {
     const first = snapshot('twinkle');
@@ -148,7 +150,7 @@ describe('a followed session’s first text: its rows’ order chosen off this t
     expect(layout.nodes).toEqual([]);
     expect(layout.shown).toBe(first);
     rows.asked[0]!.answer();
-    await until(() => layout!.nodes.length > 0);
+    await until(() => layout!.shown === first && whole(layout!));
     expect(layout.nodes.length).toBeGreaterThan(3);
     expectConsistent(layout, 'twinkle, after its trials');
     expect(rows.asked.length).toBe(1);
@@ -156,7 +158,7 @@ describe('a followed session’s first text: its rows’ order chosen off this t
     const again = snapshot('twinkle');
     layout.sync(again, 2, false, true);
     expect(rows.asked.length).toBe(1);
-    await until(() => layout!.shown === again);
+    await until(() => layout!.shown === again && whole(layout!));
     expect(layout.shown).toBe(again);
   });
 
@@ -182,7 +184,7 @@ describe('a followed session’s first text: its rows’ order chosen off this t
     expect(layout.shown).toBe(one);
     expect(layout.nodes).toEqual([]);
     rows.asked[1]!.answer();
-    await until(() => layout!.shown === two);
+    await until(() => layout!.shown === two && whole(layout!));
     expect(layout.shown).toBe(two);
     expectConsistent(layout, 'baustelle, after its trials');
     // (what the first learned is kept: the same shape again asks nothing)
@@ -196,7 +198,7 @@ describe('a followed session’s first text: its rows’ order chosen off this t
     layout = new GraphLayout(first, style, undefined, 'flow', rows);
     layout.sync(first, 1, false, true);
     rows.asked[0]!.fail();
-    await until(() => layout!.nodes.length > 0);
+    await until(() => layout!.shown === first && whole(layout!));
     expect(layout.shown).toBe(first);
     expect(layout.nodes.length).toBeGreaterThan(3);
     expect(rows.asked.length).toBe(1);
@@ -206,7 +208,7 @@ describe('a followed session’s first text: its rows’ order chosen off this t
     const first = snapshot('twinkle');
     layout = new GraphLayout(first, style, undefined, 'flow', null);
     layout.sync(first, 1, false, true);
-    await until(() => layout!.nodes.length > 0);
+    await until(() => whole(layout!));
     expect(layout.nodes.length).toBeGreaterThan(3);
   });
 });
@@ -254,5 +256,66 @@ describe('a followed session’s first text settles in slices (#672)', () => {
     layout.destroy();
     vi.runAllTimers();
     expect(layout.nodes).toEqual([]);
+  });
+});
+
+describe('a followed session’s first text mounts its nodes in batches (#672)', () => {
+  const style = () => ({ lit: false, live: null, moment: null });
+  let layout: GraphLayout | undefined;
+  afterEach(() => {
+    layout?.destroy();
+    vi.useRealTimers();
+  });
+  const onlyTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  /** Timers run, one at a time, until `stop` says so (or 200 of them). */
+  const until = (stop: () => boolean) => {
+    for (let i = 0; i < 200 && !stop(); i++) vi.advanceTimersToNextTimer();
+  };
+
+  it('mounts a first batch, then the rest, the edges between what is mounted, and the whole at the last', { timeout: 60_000 }, () => {
+    onlyTimers();
+    const first = snapshot('baustelle');
+    layout = new GraphLayout(first, style, undefined, 'flow', null);
+    layout.sync(first, 1, false, true);
+    // (laid out: the first batch is in)
+    until(() => layout!.nodes.length > 0);
+    const total = layout.shown.model.nodes.filter((n) => !isSide(n)).length;
+    expect(layout.nodes.length).toBeLessThan(total);
+    let steps = 0;
+    for (let n = layout.nodes.length; n < total; steps++) {
+      const ids = new Set(layout.nodes.map((x) => x.id));
+      // (every edge drawn runs between nodes drawn)
+      for (const e of layout.edges) expect(ids.has(e.source) && ids.has(e.target), `${e.id} with ${layout.nodes.length} of ${total}`).toBe(true);
+      vi.advanceTimersToNextTimer();
+      expect(layout.nodes.length).toBeGreaterThan(n);
+      n = layout.nodes.length;
+    }
+    expect(steps).toBeGreaterThan(1);
+    vi.runAllTimers();
+    expectConsistent(layout, 'baustelle, mounted in batches');
+    expect(layout.edges.length).toBeGreaterThan(5);
+  });
+
+  it('is finished by the next sync, whose graph is the one shown: no node of the first is mounted after it', { timeout: 60_000 }, () => {
+    onlyTimers();
+    const one = snapshot('baustelle');
+    const two = snapshot('twinkle');
+    layout = new GraphLayout(one, style, undefined, 'flow', null);
+    layout.sync(one, 1, false, true);
+    until(() => layout!.nodes.length > 0);
+    expect(layout.nodes.length).toBeLessThan(one.model.nodes.length);
+    layout.sync(two, 2, false, true);
+    vi.runAllTimers();
+    expect(layout.shown).toBe(two);
+    expectConsistent(layout, 'twinkle, after baustelle’s batches');
+  });
+
+  it('mounts a small graph at once', { timeout: 60_000 }, () => {
+    onlyTimers();
+    const first = snapshot('twovoices');
+    layout = new GraphLayout(first, style, undefined, 'flow', null);
+    layout.sync(first, 1, false, true);
+    until(() => layout!.nodes.length > 0);
+    expect(layout.nodes.length).toBe(first.model.nodes.filter((n) => !isSide(n)).length);
   });
 });

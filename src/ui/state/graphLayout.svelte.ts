@@ -39,6 +39,8 @@ const LEAVING_MS = 320;
 /** The ticks a fresh layout settles for before it is first drawn, and the ticks of one slice of them when a followed text's are sliced (#672). */
 const SETTLE_TICKS = 220;
 const SLICE_TICKS = 16;
+/** The nodes of a followed text's first graph mounted in a task (#672). */
+const MOUNT_BATCH = 12;
 
 /** A socket's flow node (the tower layout): the edge into the card it ends, and whose sound that is. */
 function socketNode(
@@ -125,6 +127,8 @@ export class GraphLayout {
   #leaving: ReturnType<typeof setTimeout> | null = null;
   // what the edges were last made from (`restyle` makes them again only when one of these changes)
   #madeFrom: readonly unknown[] = [];
+  // while a followed text's nodes are mounted in batches (`#mountRest`): the ids mounted so far, whose edges alone are made
+  #mounted: ReadonlySet<string> | null = null;
 
   /** `rowOrders`: rows' orders chosen ahead (the examples': tools/examples-index.ts). `style`: read when edges are made. */
   // the last snapshot given (as the piece has it, the card included): laid out again when the mode changes
@@ -159,8 +163,9 @@ export class GraphLayout {
    * rest; an edit: from where things are) and make its nodes and edges, all at once.
    */
   sync(given: GraphSnapshot, opened: number, gentle = false, held = false): void {
-    // (a text still settling in slices is finished first, so that this one is laid onto it as it would have been)
-    this.#settling?.finish();
+    // (a text still settling in slices, or mounting in batches, is finished first, so that this one is laid onto it as it would
+    // have been: finishing the settling begins the mounting, so until none is left)
+    while (this.#settling) this.#settling.finish();
     this.#given = given;
     this.#opened = opened;
     const layout = this.#force;
@@ -228,7 +233,7 @@ export class GraphLayout {
       const measured = new Map(before.flatMap((n) => (n.measured ? [[n.id, n.measured] as const] : [])));
       // (an example's own place isn't marked pinned: only what the user pinned)
       // (notes and scopes are in the margin: layout/side.ts)
-      this.nodes = m.nodes
+      const built = m.nodes
         .filter((g) => !isSide(g))
         .map((g: GraphNode): FlowNode =>
           isSocket(g.id)
@@ -236,10 +241,16 @@ export class GraphLayout {
             : flowNodeOf(g, this.#posOf(g.id) ?? { x: 0, y: 0 }, this.pinned.has(g.id) && !this.#placed.has(g.id), this.#turnOf(g.id), meters, next.program),
         )
         .map((n): FlowNode => (measured.has(n.id) ? { ...n, measured: measured.get(n.id)! } : n));
+      // a followed session's first text mounts its nodes a batch a task, the page free between them: drawn at once, the
+      // flow's first render of the whole is the longest hold left (#672)
+      const staged = held && justOpened && built.length > MOUNT_BATCH;
+      this.nodes = staged ? built.slice(0, MOUNT_BATCH) : built;
+      this.#mounted = staged ? new Set(this.nodes.map((n) => n.id)) : null;
       this.#makeEdges();
-      if (fresh) this.fitToken++;
+      if (!staged && fresh) this.fitToken++;
       if (this.#leaving) clearTimeout(this.#leaving);
       this.#leaving = null;
+      if (staged) return this.#mountRest(built, fresh);
       // (held, a cell dropped fades out where it stood, as a new one fades in: nothing it had can be done with it meanwhile)
       const kept = new Set(this.nodes.map((n) => n.id));
       const gone = held && !justOpened ? before.filter((n) => !kept.has(n.id) && n.class !== 'leaving') : [];
@@ -266,6 +277,40 @@ export class GraphLayout {
       if (!sameNet(laid, this.net)) this.net = laid;
     }
     finish();
+  }
+
+  /**
+   * The rest of a followed text's nodes after its first batch, `MOUNT_BATCH` a task, with the edges between those mounted so far;
+   * the whole, and its framing, after the last. The next sync mounts what is left at once, and `destroy` drops it.
+   */
+  #mountRest(built: readonly FlowNode[], fresh: boolean): void {
+    let at = MOUNT_BATCH;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let over = false;
+    const add = (to: number) => {
+      this.nodes = [...this.nodes, ...built.slice(at, to)];
+      at = to;
+      const all = at >= built.length;
+      this.#mounted = all ? null : new Set(this.nodes.map((n) => n.id));
+      this.#makeEdges();
+      return all;
+    };
+    const end = (run: boolean) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      if (this.#settling === me) this.#settling = null;
+      if (!run) return;
+      add(built.length);
+      if (fresh) this.fitToken++;
+    };
+    const me = { finish: () => end(true), cancel: () => end(false) };
+    this.#settling = me;
+    const step = () => {
+      if (add(Math.min(built.length, at + MOUNT_BATCH))) end(true);
+      else timer = setTimeout(step);
+    };
+    timer = setTimeout(step);
   }
 
   /**
@@ -366,7 +411,9 @@ export class GraphLayout {
     // (a selector's sections drawn as its loom, sectionLoom: their traces aren't drawn)
     const looms = this.#force.loomTables();
     const net = this.#force.options.sectionLoom ? this.net.filter((t) => !t.bulb && !looms.has(t.a)) : this.net;
-    this.edges = flowEdgesOf({ ...this.shown, model: sideless(this.shown.model) }, { sizeOf: (id) => this.#sizeOf(id), net, lit: s.lit, live: s.live });
+    const made = flowEdgesOf({ ...this.shown, model: sideless(this.shown.model) }, { sizeOf: (id) => this.#sizeOf(id), net, lit: s.lit, live: s.live });
+    const mounted = this.#mounted;
+    this.edges = mounted ? made.filter((e) => mounted.has(e.source) && mounted.has(e.target)) : made;
   }
 
   /** Where a node is now. */
