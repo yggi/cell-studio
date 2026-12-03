@@ -182,8 +182,8 @@ Each file's credit (`src/corpus.ts` `creditOf`: the piece, who typeset it, its l
 its details in the library, in its copyright field (the text's `copyright "…"` line, so a `.mid` saved from it carries
 it), and as comments at the top of the cells it converts to; a CC BY-SA file's say that what is made from it shares
 that licence.
-Every one also carries the tag `MIDI file` (`engine/tags.ts` `MIDI_FILE`). The folder over them: the probe
-`tools/probe/midi.test.ts`, the ratchet `engine/fold/midiRatchet.ts` (in `@yggi/cells`) ([notes/fold.md](https://github.com/yggi/cells/blob/main/docs/notes/fold.md)).
+Every one also carries the tag `MIDI file` (`engine/tags.ts` `MIDI_FILE`). The folder over them is cells': its ratchet
+`engine/fold/midiRatchet.ts` and its MIDI sets' tests (in `@yggi/cells`) ([notes/fold.md](https://github.com/yggi/cells/blob/main/docs/notes/fold.md)).
 
 ## The code
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SAILOR_WITH_KIT } from '@yggi/cells/engine/fixtures';
+import { SAILOR_WITH_KIT } from './sailor.fixture';
 import { codeShifts, EXAMPLES, type Shifts } from '@yggi/cells';
 import { compilePiece } from '../compile';
 import { blank, cellView, drawnOf, hubLabel, isGrid, selectorOf, selectorRow, swungTurn, valueAt, valueSpectrum, type CellView } from './cellview';

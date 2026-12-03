@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAILOR_WITH_KIT } from '@yggi/cells/engine/fixtures';
+import { SAILOR_WITH_KIT } from './sailor.fixture';
 import { codeShifts, eventsBetween, EXAMPLES, plan } from '@yggi/cells';
 import { edgeLabel } from '@yggi/cells/inspect';
 import { type GraphModel, structureKey } from './graph';
