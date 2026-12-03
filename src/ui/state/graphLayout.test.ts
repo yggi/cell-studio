@@ -7,6 +7,9 @@ import { routing } from '../../layout/routing';
 import { cellView } from '../../layout/cellview';
 import { snapshotOf, type GraphSnapshot } from '../snapshot';
 import { GraphLayout } from './graphLayout.svelte';
+import { bestRowOrder } from '../../layout/physics';
+import type { RowTrial } from '../../layout/physics';
+import type { RowTrials } from './rowTrials';
 
 const snapshot = (key: keyof typeof EXAMPLES): GraphSnapshot => {
   const program = compilePiece(EXAMPLES[key].source);
@@ -93,6 +96,8 @@ describe('a followed session’s next section, laid out held (#493)', () => {
     try {
       const layout = new GraphLayout(before, () => ({ lit: false, live: null, moment: null }));
       layout.sync(before, 1, false, true);
+      // (its first text settles in slices: drawn at the last)
+      vi.runAllTimers();
       // (as the flow measures them)
       layout.nodes = layout.nodes.map((n) => ({ ...n, measured: { width: 128, height: 140 } }));
       const places = new Map(layout.nodes.map((n) => [n.id, n.position]));
@@ -110,5 +115,144 @@ describe('a followed session’s next section, laid out held (#493)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('a followed session’s first text: its rows’ order chosen off this thread (#672)', () => {
+  /** A worker that answers when the test says: every trial asked, and the way to answer or fail it. */
+  class Later implements RowTrials {
+    readonly asked: { trial: RowTrial; answer: () => void; fail: () => void }[] = [];
+    ask(trial: RowTrial): Promise<number> {
+      return new Promise((resolve, reject) => {
+        this.asked.push({ trial, answer: () => resolve(bestRowOrder(structuredClone(trial.model), structuredClone(trial.opts))), fail: () => reject(new Error('no worker')) });
+      });
+    }
+    destroy() {}
+  }
+  const style = () => ({ lit: false, live: null, moment: null });
+  const flush = () => new Promise((r) => setTimeout(r));
+  /** Until the layout has drawn (its slices run on timers), or 5 s. */
+  const until = async (done: () => boolean) => {
+    for (let i = 0; i < 1000 && !done(); i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  let layout: GraphLayout | undefined;
+  afterEach(() => layout?.destroy());
+
+  it('lays nothing out while the trials run, then the graph, once; the next of its shape asks nothing', { timeout: 60_000 }, async () => {
+    const first = snapshot('twinkle');
+    const rows = new Later();
+    layout = new GraphLayout(first, style, undefined, 'flow', rows);
+    layout.sync(first, 1, false, true);
+    // (the page is free: no layout was done, the trial is out)
+    expect(rows.asked.length).toBe(1);
+    expect(layout.nodes).toEqual([]);
+    expect(layout.shown).toBe(first);
+    rows.asked[0]!.answer();
+    await until(() => layout!.nodes.length > 0);
+    expect(layout.nodes.length).toBeGreaterThan(3);
+    expectConsistent(layout, 'twinkle, after its trials');
+    expect(rows.asked.length).toBe(1);
+    // (another text of the same shape, a switch of the session or a rejoin: its order is known)
+    const again = snapshot('twinkle');
+    layout.sync(again, 2, false, true);
+    expect(rows.asked.length).toBe(1);
+    await until(() => layout!.shown === again);
+    expect(layout.shown).toBe(again);
+  });
+
+  it('asks nothing of a piece the user opens, nor of a held section after the first: the layout chooses itself', { timeout: 60_000 }, () => {
+    const rows = new Later();
+    const a = snapshot('twinkle');
+    layout = new GraphLayout(a, style, undefined, 'flow', rows);
+    layout.sync(a, 1);
+    expect(rows.asked.length).toBe(0);
+    expect(layout.nodes.length).toBeGreaterThan(3);
+  });
+
+  it('lets a later text supersede an earlier one still out: its answer is kept and not laid out', { timeout: 60_000 }, async () => {
+    const one = snapshot('twinkle');
+    const two = snapshot('baustelle');
+    const rows = new Later();
+    layout = new GraphLayout(one, style, undefined, 'flow', rows);
+    layout.sync(one, 1, false, true);
+    layout.sync(two, 2, false, true);
+    expect(rows.asked.length).toBe(2);
+    rows.asked[0]!.answer();
+    await flush();
+    expect(layout.shown).toBe(one);
+    expect(layout.nodes).toEqual([]);
+    rows.asked[1]!.answer();
+    await until(() => layout!.shown === two);
+    expect(layout.shown).toBe(two);
+    expectConsistent(layout, 'baustelle, after its trials');
+    // (what the first learned is kept: the same shape again asks nothing)
+    layout.sync(snapshot('twinkle'), 3, false, true);
+    expect(rows.asked.length).toBe(2);
+  });
+
+  it('lays out here, choosing as it always did, when the worker fails', { timeout: 60_000 }, async () => {
+    const first = snapshot('twinkle');
+    const rows = new Later();
+    layout = new GraphLayout(first, style, undefined, 'flow', rows);
+    layout.sync(first, 1, false, true);
+    rows.asked[0]!.fail();
+    await until(() => layout!.nodes.length > 0);
+    expect(layout.shown).toBe(first);
+    expect(layout.nodes.length).toBeGreaterThan(3);
+    expect(rows.asked.length).toBe(1);
+  });
+
+  it('chooses here where there is no worker (null): as before', { timeout: 60_000 }, async () => {
+    const first = snapshot('twinkle');
+    layout = new GraphLayout(first, style, undefined, 'flow', null);
+    layout.sync(first, 1, false, true);
+    await until(() => layout!.nodes.length > 0);
+    expect(layout.nodes.length).toBeGreaterThan(3);
+  });
+});
+
+describe('a followed session’s first text settles in slices (#672)', () => {
+  const style = () => ({ lit: false, live: null, moment: null });
+  let layout: GraphLayout | undefined;
+  afterEach(() => {
+    layout?.destroy();
+    vi.useRealTimers();
+  });
+
+  it('draws nothing until its last slice, and then the graph whole', { timeout: 60_000 }, () => {
+    vi.useFakeTimers();
+    const first = snapshot('twinkle');
+    layout = new GraphLayout(first, style, undefined, 'flow', null);
+    layout.sync(first, 1, false, true);
+    // (laid out and begun to settle: not yet drawn)
+    expect(layout.nodes).toEqual([]);
+    vi.advanceTimersByTime(5);
+    expect(layout.nodes).toEqual([]);
+    vi.runAllTimers();
+    expect(layout.nodes.length).toBeGreaterThan(3);
+    expect(layout.shown).toBe(first);
+    expectConsistent(layout, 'twinkle, settled in slices');
+  });
+
+  it('is finished by the next sync, which is laid onto it: the later text is the one shown', { timeout: 60_000 }, () => {
+    vi.useFakeTimers();
+    const one = snapshot('twinkle');
+    const two = snapshot('baustelle');
+    layout = new GraphLayout(one, style, undefined, 'flow', null);
+    layout.sync(one, 1, false, true);
+    layout.sync(two, 2, false, true);
+    vi.runAllTimers();
+    expect(layout.shown).toBe(two);
+    expectConsistent(layout, 'baustelle, after twinkle’s slices');
+  });
+
+  it('is dropped by destroy: nothing is drawn after it', { timeout: 60_000 }, () => {
+    vi.useFakeTimers();
+    const first = snapshot('twinkle');
+    layout = new GraphLayout(first, style, undefined, 'flow', null);
+    layout.sync(first, 1, false, true);
+    layout.destroy();
+    vi.runAllTimers();
+    expect(layout.nodes).toEqual([]);
   });
 });
