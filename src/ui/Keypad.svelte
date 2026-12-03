@@ -26,8 +26,10 @@
         e.stopPropagation(); // (a key, not a tap on its cell)
         onpick(at(i));
       }}
-      onpointerdown={(e) => e.stopPropagation()}>{l}</button
+      onpointerdown={(e) => e.stopPropagation()}
     >
+      {l}
+    </button>
   {/each}
 </div>
 

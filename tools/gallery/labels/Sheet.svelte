@@ -109,8 +109,9 @@
       text-anchor={t.path ? undefined : (t.anchor ?? 'middle')}
       dy="4"
       fill={layer === 'ink' ? t.fill : 'none'}
-      >{#if t.path}<textPath href="#{t.path}" startOffset="50%" text-anchor="middle">{t.text}</textPath>{:else}{t.text}{/if}</text
     >
+      {#if t.path}<textPath href="#{t.path}" startOffset="50%" text-anchor="middle">{t.text}</textPath>{:else}{t.text}{/if}
+    </text>
   {/each}
 {/snippet}
 
@@ -197,9 +198,9 @@
             {#if k === 0}
               <text class="bulbtext" x={b.x} y={b.y} text-anchor="middle" dy="0.35em" style:font-size="{fit(name, 4.5)}px">{name}</text>
             {:else if k === 1}
-              <text class="bulbtext" x={b.x} y={b.y} text-anchor="middle" dy="0.35em" style:font-size="{Math.max(8, fit(name, 8))}px"
-                >{fit(name, 0) < 8 ? ellipsis(name) : name}</text
-              >
+              <text class="bulbtext" x={b.x} y={b.y} text-anchor="middle" dy="0.35em" style:font-size="{Math.max(8, fit(name, 8))}px">
+                {fit(name, 0) < 8 ? ellipsis(name) : name}
+              </text>
             {:else if k === 2}
               {@const deg = (b.a * 180) / Math.PI}
               {@const flip = Math.cos(b.a) < 0}
@@ -207,8 +208,10 @@
                 class="bulbtext out"
                 transform="translate({b.x + Math.cos(b.a) * (BR + 5)} {b.y + Math.sin(b.a) * (BR + 5)}) rotate({flip ? deg + 180 : deg})"
                 text-anchor={flip ? 'end' : 'start'}
-                dy="0.35em">{name}</text
+                dy="0.35em"
               >
+                {name}
+              </text>
             {:else}
               <path id="rim-{i}" d="M {b.x - BR - 4} {b.y} A {BR + 4} {BR + 4} 0 0 1 {b.x + BR + 4} {b.y}" fill="none" />
               <text class="bulbtext out"><textPath href="#rim-{i}" startOffset="50%" text-anchor="middle">{name}</textPath></text>

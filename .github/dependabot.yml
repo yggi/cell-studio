@@ -16,6 +16,10 @@ updates:
       # CI runs Node 22: the types follow it
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # Vite 8.4's bundler (rolldown 1.3.4) folds the seed library and five other shared chunks into the entry chunk, 1.2 MB to
+      # 2.4 MB, past the PWA's 2 MiB precache limit: the build fails. package.json holds 8.3.5; remove this when #717 is fixed
+      - dependency-name: vite
+        versions: ['8.4.x']
       # the family's packages are pinned at a tag and moved by hand at each release, with the migration their changelog
       # names (AGENTS.md); Dependabot ranks their git tags wrongly (#529 offered @yggi/cells v0.14.1 → v0.12.0)
       - dependency-name: '@yggi/cells'

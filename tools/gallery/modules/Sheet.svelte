@@ -348,9 +348,9 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 />
-                <text class="name" y={c.r + ((d.jacks.get(c.name)?.length ?? 0) ? (option === 'cluster' ? 62 : 52) : 18)}
-                  >&{c.name}{c.module && option !== 'cluster' ? ` · ${c.module}` : ''}</text
-                >
+                <text class="name" y={c.r + ((d.jacks.get(c.name)?.length ?? 0) ? (option === 'cluster' ? 62 : 52) : 18)}>
+                  &{c.name}{c.module && option !== 'cluster' ? ` · ${c.module}` : ''}
+                </text>
                 {#if option !== 'cluster' && c.module}
                   <!-- the output, on top -->
                   <circle cy={-c.r - 2} r={JACK} fill="var(--bg)" stroke={AUDIO} stroke-width="3" />
@@ -374,9 +374,9 @@
                     <circle r={JACK} fill="none" stroke={colour} stroke-width="1.5" stroke-dasharray="2 2" />
                   {/if}
                   <!-- (the middle ones staggered, so neighbours under the wheel don't run together) -->
-                  <text class="port" x={p.ux * 15} y={p.uy * 15 + 4 + (Math.abs(p.ux) < 0.5 && i % 2 ? 13 : 0)} text-anchor={p.ux < -0.3 ? 'end' : p.ux > 0.3 ? 'start' : 'middle'}
-                    >{p.jack.port}</text
-                  >
+                  <text class="port" x={p.ux * 15} y={p.uy * 15 + 4 + (Math.abs(p.ux) < 0.5 && i % 2 ? 13 : 0)} text-anchor={p.ux < -0.3 ? 'end' : p.ux > 0.3 ? 'start' : 'middle'}>
+                    {p.jack.port}
+                  </text>
                 </g>
               {/each}
             {/each}

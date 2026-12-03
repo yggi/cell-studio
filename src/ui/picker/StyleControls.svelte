@@ -71,16 +71,16 @@
 
 <div class="style-controls">
   <div class="row">
-    <label
-      >x <select bind:value={x} onchange={relayout}
-        >{#each AXES as a (a.name)}<option value={a.name} disabled={a.name === y}>{a.label}</option>{/each}</select
-      ></label
-    >
-    <label
-      >y <select bind:value={y} onchange={relayout}
-        >{#each AXES as a (a.name)}<option value={a.name} disabled={a.name === x}>{a.label}</option>{/each}</select
-      ></label
-    >
+    <label>
+      x <select bind:value={x} onchange={relayout}>
+        {#each AXES as a (a.name)}<option value={a.name} disabled={a.name === y}>{a.label}</option>{/each}
+      </select>
+    </label>
+    <label>
+      y <select bind:value={y} onchange={relayout}>
+        {#each AXES as a (a.name)}<option value={a.name} disabled={a.name === x}>{a.label}</option>{/each}
+      </select>
+    </label>
     <label class="balance">structure <input type="range" min="0" max="1" step="0.05" bind:value={balance} onchange={relayout} aria-label="Style against structure" /> style</label>
   </div>
   <div class="facets" role="group" aria-label="What it shows">
@@ -90,9 +90,9 @@
     {/each}
     <span class="sep" aria-hidden="true"></span>
     {#each FACETS as f (f)}
-      <button class="unstyled chip f" class:on={facet === f} style:--c={facetColour(f, FACETS)} aria-pressed={facet === f} onclick={() => (facet = facet === f ? null : f)}
-        >{f}</button
-      >
+      <button class="unstyled chip f" class:on={facet === f} style:--c={facetColour(f, FACETS)} aria-pressed={facet === f} onclick={() => (facet = facet === f ? null : f)}>
+        {f}
+      </button>
     {/each}
   </div>
   {#if graph.unplaced.length}<p class="unplaced">{graph.unplaced.length} pieces declare no style and take no fragment yet: the wheel has them.</p>{/if}

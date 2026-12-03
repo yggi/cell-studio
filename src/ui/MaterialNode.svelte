@@ -533,11 +533,14 @@
           e.stopPropagation();
           ctx.sound.strike(d.name, 0.5, i);
         }}
-        ><ExciterShape body={body ?? 'tine'} w={t.width} h={t.outer - t.inner} scale={t.scale} /><span
-          class="note"
-          style:transform="translate(-50%, -100%) rotate({-t.turn * 360}deg)">{exciters[i].name.replace(/-?\d+$/, '')}</span
-        ></button
       >
+        <ExciterShape body={body ?? 'tine'} w={t.width} h={t.outer - t.inner} scale={t.scale} /><span
+          class="note"
+          style:transform="translate(-50%, -100%) rotate({-t.turn * 360}deg)"
+        >
+          {exciters[i].name.replace(/-?\d+$/, '')}
+        </span>
+      </button>
     {/each}
     {#if body === 'tine'}
       <span class="bridge" style:left="{R - bridgeOf(R)}px" style:top="{R - bridgeOf(R)}px" style:width="{bridgeOf(R) * 2}px" style:height="{bridgeOf(R) * 2}px"></span>
@@ -564,8 +567,10 @@
       onpointerleave={bulbUp}
       onpointercancel={bulbUp}
       onclick={(e) => (e.stopPropagation(), bulbHeld ? (bulbHeld = false) : ctx.open(b.name))}
-      onkeydown={(e) => e.key === 'Enter' && e.shiftKey && (e.preventDefault(), ctx.toggle(`cell:${b.name}`))}>{fits ? `&${b.name}` : ''}</button
+      onkeydown={(e) => e.key === 'Enter' && e.shiftKey && (e.preventDefault(), ctx.toggle(`cell:${b.name}`))}
     >
+      {fits ? `&${b.name}` : ''}
+    </button>
     {#if !fits}
       {@const R2 = b.r + 12}
       <svg class="head-rim" style:left="{p.x - R2 - 4}px" style:top="{p.y - R2 - 4}px" width={2 * R2 + 8} height={2 * R2 + 8} aria-hidden="true">

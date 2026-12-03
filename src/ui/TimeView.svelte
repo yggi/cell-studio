@@ -479,9 +479,9 @@
     <button class="toggle" onclick={fit} title="The whole piece (or a double click)">fit</button>
     {#if busy}<span class="busy">{busy}…</span>{/if}
     {#if levels && settings.layers.meter}
-      <span class="folded" title="Levels (time scales): those heard that the cells explain · those written that are heard. A folded piece: all of both"
-        >{foldedText('levels', folded(levels))}</span
-      >
+      <span class="folded" title="Levels (time scales): those heard that the cells explain · those written that are heard. A folded piece: all of both">
+        {foldedText('levels', folded(levels))}
+      </span>
     {/if}
     {#if settings.layers.heard && heardMarks.length}
       <span class="folded" title="Moments: boundaries heard that a section or splice explains · sections written that are heard">{foldedText('moments', folded(moments))}</span>

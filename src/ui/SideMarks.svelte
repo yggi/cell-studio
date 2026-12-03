@@ -3,7 +3,7 @@
    * What a cell wears for the margin (Margin.svelte, layout/side.ts): the number of each note about it, the colour of
    * each scope channel watching it. Lit while its margin entry is pointed at.
    */
-  import { useStore } from '@xyflow/svelte';
+  import { useSvelteFlowStore } from '@xyflow/svelte';
   import { getGraphContext } from './context';
 
   let { name }: { name: string } = $props();
@@ -13,7 +13,7 @@
   // kept at least MIN_PX on screen, scaled up only where the zoom would draw it smaller, #338)
   const MIN_PX = 9;
   const BADGE = 18;
-  const store = useStore();
+  const store = useSvelteFlowStore();
   const keep = $derived(Math.max(1, MIN_PX / (BADGE * (store.viewport.zoom || 1))));
 </script>
 

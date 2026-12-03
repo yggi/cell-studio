@@ -80,9 +80,9 @@
       <h1>
         <Version>
           <span class="glyph" aria-hidden="true"></span>
-          <span class="wordmark" aria-hidden="true"
-            >{#each [...'Cell studio'] as ch, i}<span style:color={ch === ' ' ? undefined : noteColour((i * 7 * 30) % 360)}>{ch}</span>{/each}</span
-          >
+          <span class="wordmark" aria-hidden="true">
+            {#each [...'Cell studio'] as ch, i}<span style:color={ch === ' ' ? undefined : noteColour((i * 7 * 30) % 360)}>{ch}</span>{/each}
+          </span>
         </Version>
       </h1>
       <span class="rule" aria-hidden="true"></span>
@@ -113,9 +113,9 @@
         <!-- the stage: the graph or the piece in time (the library is the piece's name) -->
         <div class="switch" role="tablist" aria-label="View">
           <button role="tab" aria-selected={stage === 'graph'} class:on={stage === 'graph'} disabled={!library.anyOpen} onclick={() => (view.tab = 'graph')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"
-              ><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="11" cy="18" r="2.5" /><path d="M8 7l7.6.8M7.2 8.2l2.7 7.6M16.6 10l-4.2 6" /></svg
-            >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="11" cy="18" r="2.5" /><path d="M8 7l7.6.8M7.2 8.2l2.7 7.6M16.6 10l-4.2 6" />
+            </svg>
             <span class="label">Graph</span>
           </button>
           <button role="tab" aria-selected={stage === 'time'} class:on={stage === 'time'} disabled={!library.anyOpen} onclick={() => (view.tab = 'time')}>
@@ -138,15 +138,11 @@
         </button>
       {/if}
       <button class="unstyled pane" class:live={midiLive} aria-pressed={panel === 'midi'} onclick={() => view.togglePanel('midi')} aria-label={midiName} title={midiName}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><circle cx="12" cy="12" r="8.5" /><path d="M10.5 18h3" /><g class="pins"
-            ><circle cx="8" cy="12" r="1" /><circle cx="16" cy="12" r="1" /><circle cx="9.3" cy="8.6" r="1" /><circle cx="14.7" cy="8.6" r="1" /><circle
-              cx="12"
-              cy="7.5"
-              r="1"
-            /></g
-          ></svg
-        ><MidiLight />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" /><path d="M10.5 18h3" /><g class="pins">
+            <circle cx="8" cy="12" r="1" /><circle cx="16" cy="12" r="1" /><circle cx="9.3" cy="8.6" r="1" /><circle cx="14.7" cy="8.6" r="1" /><circle cx="12" cy="7.5" r="1" />
+          </g>
+        </svg><MidiLight />
       </button>
       <!-- … and the inspector at the right: the piece's controls, forces, files, stats (a drawer on a phone) -->
       <button
@@ -215,13 +211,13 @@
           <!-- a Jambot session followed (#478): its host's section, read only, turning with the host's transport; its link
                dropped, it says so while it joins again (#482) -->
           <div class="following">
-            <span role="status"
-              >{#if studio.session.status === 'rejoining'}The link to “{studio.session.session}” dropped: joining again…{:else if studio.heard?.before}Following “{studio.session
+            <span role="status">
+              {#if studio.session.status === 'rejoining'}The link to “{studio.session.session}” dropped: joining again…{:else if studio.heard?.before}Following “{studio.session
                   .session}”: the host counts in{:else}Following “{studio.session.session}” · bar {(studio.heard?.bar ?? 0) +
                   1}{/if}{#if studio.session.status === 'joined' && studio.session.rejoins.new}
                 · joined again as a new player{/if}{#if studio.heard?.unstated}
-                · no text states this section: {studio.heard.unstated}{/if}</span
-            >
+                · no text states this section: {studio.heard.unstated}{/if}
+            </span>
             <!-- (leaving returns to the piece you had) -->
             <button class="unstyled" onclick={() => studio.session.leave()}>Leave</button>
           </div>
@@ -236,19 +232,23 @@
             {#if last}<button class="unstyled back" onclick={() => studio.back()} title="Back to {last.title}">◂ {last.title}</button>{:else}<button
                 class="unstyled back"
                 onclick={() => (view.tab = 'select')}
-                title="Back to the library">◂ {view.library === 'style' ? 'Style map' : 'Library'}</button
-              >{/if}
-            <span role="status" title={piece.audition.why} class:said={!piece.audition.why}
-              >{#if piece.audition.why}Silent alone: {piece.audition.why}{:else}Heard alone{/if}</span
-            >
+                title="Back to the library"
+              >
+                ◂ {view.library === 'style' ? 'Style map' : 'Library'}
+              </button>{/if}
+            <span role="status" title={piece.audition.why} class:said={!piece.audition.why}>
+              {#if piece.audition.why}Silent alone: {piece.audition.why}{:else}Heard alone{/if}
+            </span>
             {#each piece.audition.host.filter((h) => h.fills !== null) as h (h.line)}
               <code class="stand" title="The host stands in for {h.fills}: {h.line}">{h.fills}</code>
             {/each}
             <button
               class="unstyled"
               onclick={() => studio.openSource(piece.cells, `${piece.fragment!.id.replace('/', '-')}.cells`)}
-              title="Open its text with its host's lines as a piece of your own">Edit a copy</button
+              title="Open its text with its host's lines as a piece of your own"
             >
+              Edit a copy
+            </button>
           </div>
           {#if trying}
             <p class="first" role="status">A fragment of the seed library is read only: Edit a copy to change it.</p>
@@ -298,9 +298,9 @@
     {#if library.anyOpen}<div class="bar-slot"><Transport bar /></div>{/if}
     <div class="tabs" role="tablist" aria-label="View">
       <button role="tab" aria-selected={view.tab === 'graph'} class:on={view.tab === 'graph'} disabled={!library.anyOpen} onclick={() => (view.tab = 'graph')}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="11" cy="18" r="2.5" /><path d="M8 7l7.6.8M7.2 8.2l2.7 7.6M16.6 10l-4.2 6" /></svg
-        >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="11" cy="18" r="2.5" /><path d="M8 7l7.6.8M7.2 8.2l2.7 7.6M16.6 10l-4.2 6" />
+        </svg>
         Graph
       </button>
       <button role="tab" aria-selected={view.tab === 'code'} class:on={view.tab === 'code'} disabled={!library.anyOpen} onclick={() => (view.tab = 'code')}>
@@ -347,8 +347,10 @@
           const lines = studio.editor?.selectedLines() ?? [];
           if (lines.length) extracting = lines;
           else offSaid = { text: 'Select the lines to turn into a fragment first.' };
-        }}>Turn into a fragment</button
+        }}
       >
+        Turn into a fragment
+      </button>
     {/if}
     {#if extracting}
       <!-- (its own chunk, fetched on first use: extraction and recognition are cells' heaviest, and the page's script stays under the offline cache's 2 MiB) -->

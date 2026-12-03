@@ -168,9 +168,9 @@
         <tbody>
           {#each terms as t}
             <tr>
-              <td
-                >{t.pitch}{#if t.vols}<span class="vols"> {t.vols}</span>{/if}</td
-              >
+              <td>
+                {t.pitch}{#if t.vols}<span class="vols"> {t.vols}</span>{/if}
+              </td>
               <td>{t.voice}</td>
               <td class="num">{t.l}</td>
               <td class="num">{t.r}</td>

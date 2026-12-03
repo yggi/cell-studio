@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useStore, useSvelteFlow } from '@xyflow/svelte';
+  import { useSvelteFlowStore, useSvelteFlow } from '@xyflow/svelte';
   import { untrack } from 'svelte';
 
   /**
@@ -8,7 +8,7 @@
    */
   let { zoom }: { zoom: { factor: number; x: number; y: number; n: number } | null } = $props();
   const flow = useSvelteFlow();
-  const store = useStore();
+  const store = useSvelteFlowStore();
 
   $effect(() => {
     if (!zoom) return;

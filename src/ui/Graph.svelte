@@ -709,7 +709,7 @@
       }}
       elementsSelectable={false}
       onbeforedelete={async () => false}
-      colorMode="dark"
+      forceColorMode="dark"
       minZoom={0.15}
       maxZoom={2.5}
       onnodedragstart={({ targetNode }) => {
@@ -721,7 +721,7 @@
       onnodedragstop={({ targetNode }) => {
         if (targetNode) layout.dragEnd(targetNode.id);
       }}
-      nodeClickDistance={6}
+      nodeDragThreshold={6}
       onnodeclick={({ node, event }) => {
         // (a product's junction is not a cell: nothing to open; a bulb on a wheel is the cell it splices)
         // (the drums' kit the grooves read has no line of its own: a drum on it opens, the kit doesn't)
@@ -783,16 +783,18 @@
   <div class="top">
     <div class="toolbar">
       {#if !locked}<button class="add-cell" onclick={onadd} title="Add a cell (blank: the chromatic default)">+ cell</button>{/if}
-      <button class="forces-toggle" class:on={legendOpen} onclick={() => (legendOpen = !legendOpen)} aria-pressed={legendOpen} title="What the colours and values mean"
-        >legend</button
-      >
+      <button class="forces-toggle" class:on={legendOpen} onclick={() => (legendOpen = !legendOpen)} aria-pressed={legendOpen} title="What the colours and values mean">
+        legend
+      </button>
       <button
         class="forces-toggle"
         class:on={towered}
         onclick={() => layout.setMode(towered ? 'flow' : 'tower')}
         aria-pressed={towered}
-        title="Lay the graph out by the frequency tower: each cell at its time scale, the sound card a strip at the right">tower layout</button
+        title="Lay the graph out by the frequency tower: each cell at its time scale, the sound card a strip at the right"
       >
+        tower layout
+      </button>
       {#if hasSide}<button
           class="forces-toggle"
           class:on={marginOpen}
@@ -801,8 +803,10 @@
             sideFits++;
           }}
           aria-pressed={marginOpen}
-          title="The piece's notes and scopes, beside the graph">notes</button
-        >{/if}
+          title="The piece's notes and scopes, beside the graph"
+        >
+          notes
+        </button>{/if}
     </div>
     {#if banner}<div class="banner">{@render banner()}</div>{/if}
   </div>

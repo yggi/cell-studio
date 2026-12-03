@@ -27,9 +27,9 @@
       <option value="ignore">Ignore: it plays nothing</option>
     </select>
   </label>
-  <label class="check"
-    ><input type="checkbox" checked={keys.computer} onchange={(e) => (keys.computer = e.currentTarget.checked)} /> Play with the computer keys (A to L, W E T Y U O; 1 to 7 the kit)</label
-  >
+  <label class="check">
+    <input type="checkbox" checked={keys.computer} onchange={(e) => (keys.computer = e.currentTarget.checked)} /> Play with the computer keys (A to L, W E T Y U O; 1 to 7 the kit)
+  </label>
   {#if output}
     <label class="check">
       <input type="checkbox" checked={keys.thru} onchange={(e) => (keys.thru = e.currentTarget.checked)} /> Thru: echo the keys where the voice they play goes out

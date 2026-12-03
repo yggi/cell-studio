@@ -26,9 +26,9 @@
     {#if midi}<button onclick={() => studio.convert()}>Convert to cells</button>{/if}
     <button disabled={!open || !storageOk} title={storageOk ? undefined : 'This browser can’t keep pieces here'} onclick={() => studio.saveHere()}>Save it in this browser</button>
     <button disabled={!open} onclick={() => studio.render()}>Render the piece to WAV</button>
-    {#if !midi}<button disabled={!open} title="Its notes as MIDI out sends them: a track a channel, its tempo map as tempos" onclick={() => studio.saveMidi()}
-        >Save its notes as MIDI</button
-      >{/if}
+    {#if !midi}<button disabled={!open} title="Its notes as MIDI out sends them: a track a channel, its tempo map as tempos" onclick={() => studio.saveMidi()}>
+        Save its notes as MIDI
+      </button>{/if}
     <input
       bind:this={fileInput}
       type="file"

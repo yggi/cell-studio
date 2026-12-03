@@ -106,8 +106,9 @@
           class:on={view.panel === page}
           disabled={!enabled(page)}
           onclick={() => (view.panel = page)}
-          >{label}{#if page === 'midi'}<span class="dot" class:live role="img" aria-label={live ? 'connected' : 'not connected'}></span>{/if}</button
         >
+          {label}{#if page === 'midi'}<span class="dot" class:live role="img" aria-label={live ? 'connected' : 'not connected'}></span>{/if}
+        </button>
       {/each}
     </div>
     <button class="x unstyled" onclick={() => view.closePanel()} aria-label="Close">×</button>
@@ -144,8 +145,10 @@
         onclick={() => {
           dock.toggle();
           if (dock.open && view.narrow) view.panelOpen = false;
-        }}>{dock.open ? 'Hide' : 'Show'} the keys and pads</button
+        }}
       >
+        {dock.open ? 'Hide' : 'Show'} the keys and pads
+      </button>
       <FreePanel />
     {/if}
   </div>

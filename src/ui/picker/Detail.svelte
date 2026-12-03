@@ -110,8 +110,9 @@
         <dt>In pieces</dt>
         <dd>
           {#each takers.pieces as key (key)}
-            {#if linked(`example:${key}`)}<button class="unstyled link" onclick={() => onentry!(`example:${key}`)}>{pieceTitle(key)}</button>{:else}<span>{pieceTitle(key)}</span
-              >{/if}
+            {#if linked(`example:${key}`)}<button class="unstyled link" onclick={() => onentry!(`example:${key}`)}>{pieceTitle(key)}</button>{:else}<span>
+                {pieceTitle(key)}
+              </span>{/if}
           {/each}
         </dd>
       {/if}

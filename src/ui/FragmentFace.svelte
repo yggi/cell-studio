@@ -92,9 +92,9 @@
             </span>
           {:else if c.kind === 'sliders'}
             {#each c.axes as a (a.axis)}
-              <span class="control slider" title="&{c.name}[{a.axis}]: {a.value} by default"
-                >&{c.name}[{a.axis}] <span class="track"><span class="thumb" style:left="{a.value * 100}%"></span></span></span
-              >
+              <span class="control slider" title="&{c.name}[{a.axis}]: {a.value} by default">
+                &{c.name}[{a.axis}] <span class="track"><span class="thumb" style:left="{a.value * 100}%"></span></span>
+              </span>
             {/each}
           {:else}
             <span class="control" title="&{c.name}, by default">&{c.name} <code>{c.text}</code></span>
