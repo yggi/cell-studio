@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAILOR_WITH_KIT } from '@yggi/cells/engine/fixtures';
+import { SAILOR_WITH_KIT } from './sailor.fixture';
 import { codeShifts, type CompileResult, eventsBetween, EXAMPLES, plan } from '@yggi/cells';
 import { mainLength, pieceTime } from '@yggi/cells/inspect';
 import { compilePiece } from '../compile';
