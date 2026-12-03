@@ -1,0 +1,2 @@
+### Added
+- **A meter's swing has a slider in its sheet** (#701): a bar written `swing=8n:2/3` (on its own line, or on the `from bar` line that gives it) shows a "Swing" part under its wheel, one slider per level it leans, from 1/2 (straight) to 3/4, held to 1/2 and the triplet's 2/3 where it is let go near them. Letting go rewrites the line (`swing=8n:.6`, `swing=8n:2/3`) and the piece goes on at the next bar line; a share that is a cell's (`swing=8n:&lean`) names that cell, whose own control moves it. The wheel has no handle for it. Saved pieces are unchanged.
