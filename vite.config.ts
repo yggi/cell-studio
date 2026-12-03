@@ -85,8 +85,6 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    // (cells' root entry first, src/cellsFirst.setup.ts says why)
-    setupFiles: ['src/cellsFirst.setup.ts'],
     isolate: false,
     fsModuleCache: true,
     // (a test past 5 s shows its time in the report: in the quick project, a candidate for the slow one)
