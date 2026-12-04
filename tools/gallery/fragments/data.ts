@@ -7,9 +7,9 @@
  */
 import { forceCollide, forceSimulation, type SimulationNodeDatum } from 'd3-force';
 import { AXES, EXAMPLES, readPiece } from '@yggi/cells';
-import { fragmentsOf, SEED } from '@yggi/cells/repository/seed';
 import { readFrom } from '@yggi/cells/repository';
 import { splitComment } from '@yggi/cells/edit';
+import { fragmentsOf, SEED } from '@yggi/cells/library';
 import { noteColour } from '../../../src/ui/theme';
 
 export interface Point {

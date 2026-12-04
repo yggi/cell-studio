@@ -2,7 +2,7 @@
 // first, then by their distance to the piece's style.
 import { describe, expect, it } from 'vitest';
 import { catalogue, EMPTY_LAYER } from '@yggi/cells';
-import { FUNK } from '@yggi/cells/repository/styles';
+import { FUNK } from '@yggi/cells/library';
 import { fromContext, suggestFragments } from './complete';
 
 describe('completion after from', () => {

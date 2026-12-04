@@ -25,7 +25,7 @@ describe('routing: one model for what the graph draws as part of the sound (#11)
       '&v s=sine loop=C4',
       '&send [&mel * &v]',
       '&tape step=&bar write=&send length=2',
-      '&head play=&tape at=.5',
+      '&head read=&tape at=.5',
       `${OUT} [&mel * &v]`,
     );
     const n = on(r).nodes;

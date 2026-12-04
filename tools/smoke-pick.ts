@@ -5,7 +5,7 @@
 //
 //   npx vite-node tools/smoke-pick.ts   (or: npm run smoke -- --list)
 import { type CompileResult, compileSource, pieceMeta } from '@yggi/cells';
-import { ORDER } from '@yggi/cells/engine/order';
+import { ORDER } from '@yggi/cells/library';
 import { EXAMPLES_DIR, readExample } from './examples-index';
 
 /**

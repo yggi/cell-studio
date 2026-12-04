@@ -215,7 +215,7 @@ describe('the tower layout', () => {
 
   it('rests the voices on the structure below hearing: a braid at an audio rate keeps its own height', () => {
     const program = compilePiece(`&bar scan(1 1 1 1) step=120bpm
-&wave map=lin step=440 0 1 0 -1
+&wave ramp step=440 0 1 0 -1
 &lead s=saw loop=C4
 &tune step=4n 0 2 4 7
 &out map=sample [&tune * &lead * &wave]`);

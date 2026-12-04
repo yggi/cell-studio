@@ -25,8 +25,8 @@ export const shapeOf = (program: CompileResult, voice: string | null): Shape => 
 
 /**
  * What a source sends at each of its steps, as its wheel colours it (a note, a level), or null when it has nothing to
- * draw there: its wheel's band at the step, else its number as a level — map=lin and amp as written (0 … 1), map=db as
- * a gain. An oscillator (`map=lin loop=…`) has no segments on its wheel, a curve: its units, spread over its steps.
+ * draw there: its wheel's band at the step, else its number as a level — ramp and amp as written (0 … 1), map=db as
+ * a gain. An oscillator (`ramp loop=…`) has no segments on its wheel, a curve: its units, spread over its steps.
  */
 export function valuesOf(program: CompileResult, view: CellView | null, cell: string): ((local: number) => Fill | undefined) | null {
   const c = program.cells.get(cell);

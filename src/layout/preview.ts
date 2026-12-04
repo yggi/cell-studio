@@ -155,8 +155,8 @@ export function controlsOf(text: string): Control[] {
       const axes = [...line.matchAll(/\b([a-z]+)=(-?\d*\.?\d+)/g)].map((m) => ({ axis: m[1]!, value: Number(m[2]) }));
       return [{ kind: 'sliders', name, axes }];
     }
-    // (a number 0…1 after its map: a knob; anything else as written)
-    const tokens = line.split(/\s+/).filter((t) => !/^[a-z]+=/.test(t));
+    // (a number 0…1 after its attributes and its words, `ramp .5`: a knob; anything else as written)
+    const tokens = line.split(/\s+/).filter((t) => !/^[a-z]+=/.test(t) && t !== 'ramp' && t !== 'wrap');
     const value = tokens.length === 1 ? Number(tokens[0]) : NaN;
     return [Number.isFinite(value) && value >= 0 && value <= 1 ? { kind: 'knob', name, value } : { kind: 'text', name, text: line }];
   });

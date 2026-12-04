@@ -153,7 +153,6 @@ export function suggestValue(key: string, text: string, names: readonly string[]
       return [
         ...pick([
           ['amp', 'amp — a volume (in a mix it multiplies; a voice’s waveform), held'],
-          ['lin', 'lin — the same, ramping to each next value (smooth)'],
           ['adsr', 'adsr — an envelope: attack decay sustain release (seconds), for each note'],
           ['edo(12)', 'edo(n) — this cell is a grid: n equal steps per octave'],
           ['ed(9, 3/2)', 'ed(n, r) — a grid of n equal steps to a ratio: ed(9, 3/2) nine to the fifth (Carlos’ alpha)'],
@@ -177,7 +176,7 @@ export function suggestValue(key: string, text: string, names: readonly string[]
         ...pick(refs(), 'ref'),
       ];
     case 'pitch':
-      return [...pick([['&(map=lin loop=5 0 .15 0 -.15 0)', 'a vibrato: ±0.15 semitones, 5 a second, gliding']], 'function'), ...pick(refs(), 'ref')];
+      return [...pick([['&(ramp loop=5 0 .15 0 -.15 0)', 'a vibrato: ±0.15 semitones, 5 a second, gliding']], 'function'), ...pick(refs(), 'ref')];
     case 's':
       return pick(sources.map((src): [string, string] => [src, src]));
     default:

@@ -208,7 +208,7 @@ describe('show=lfo: what moves other cells', () => {
     expect(hubLabel(r, 'breath', codeShifts(r), false, null)).toEqual({ big: '24 beats', small: '0.1–1' });
   });
   it('a wave on a tap of the bar counts in the bar’s beats: eight eighths, 4 beats (decision 040)', () => {
-    const r = compilePiece('&bar scan(1 1 1 1) step=90bpm\n&w map=lin step=8n 0 .5 1 .5 0 -.5 -1 -.5\n&v s=sine loop=C4 lpf=200..2000 * &w\n&out map=sample [&v]');
+    const r = compilePiece('&bar scan(1 1 1 1) step=90bpm\n&w ramp step=8n 0 .5 1 .5 0 -.5 -1 -.5\n&v s=sine loop=C4 lpf=200..2000 * &w\n&out map=sample [&v]');
     expect(lfoValues(r, 'w', codeShifts(r))?.rate).toBe('4 beats');
   });
   it('playing, its phase runs', () => {

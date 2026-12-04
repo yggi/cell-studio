@@ -1,6 +1,6 @@
 /** The examples as the gallery's sheets use them: compiled, in the live state of a moment (`liveAt`). */
 import { codeShifts, type CompileResult, EXAMPLES, pieceMeta, type Shifts } from '@yggi/cells';
-import { ORDER } from '@yggi/cells/engine/order';
+import { ORDER } from '@yggi/cells/library';
 import { liveAt, type LiveState } from '../../src/layout/live';
 import { compilePiece } from '../../src/compile';
 import { textOf } from '../../src/library';
