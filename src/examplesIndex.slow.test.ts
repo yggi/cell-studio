@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { EXAMPLES, pieceMeta } from '@yggi/cells';
-import { ORDER } from '@yggi/cells/engine/order';
+import { ORDER } from '@yggi/cells/library';
 import { compilePiece } from './compile';
 import built from 'virtual:examples-index';
 import { buildExamplesIndex } from '../tools/examples-index';

@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { buildGraph } from '../../src/layout/drawn';
 import { codeShifts, compileSource, eventsBetween, EXAMPLES, plan } from '@yggi/cells';
 import { KEY, SECONDS_PER_STEP } from '@yggi/cells/engine/fiveto12';
-import { score } from '@yggi/cells/engine/time/boundaries';
+import { scoreBoundaries as score } from '@yggi/cells/time';
 import { pieceTime, sections } from '@yggi/cells/inspect';
 import { type Boundary, cones, grid, listening, MOST_RATE, novelty, PER_OCTAVE, reach, type Scalogram, scalograms, sectionsOver, SIGNALS, splices, swells } from '@yggi/cells/time';
 import { towerSpans } from '../../src/layout/tower';

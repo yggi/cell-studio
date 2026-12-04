@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compilePiece } from '../compile';
-import { codeShifts, eventsBetween, plan } from '@yggi/cells';
-import { MAX_SPLICE_DEPTH } from '@yggi/cells/engine/program';
+import { codeShifts, eventsBetween, MAX_SPLICE_DEPTH, plan } from '@yggi/cells';
 import { edgeLabel } from '@yggi/cells/inspect';
 import { buildGraph } from './drawn';
 

@@ -47,7 +47,7 @@ describe('routing: the clocks a parameter reads are wires too (#188, #193)', () 
 
 describe('routing: one model for what the graph draws as part of the sound (#11)', () => {
   it('a cell that only moves a voice (a filter, a pitch) is part of the sound', () => {
-    const r = src('&bar step=1', '&mel step=&bar 0 2', '&sweep map=lin loop=.5 0 1', '&v s=saw loop=C3 lpf=200..2000 * &sweep', `${OUT} [&mel * &v]`);
+    const r = src('&bar step=1', '&mel step=&bar 0 2', '&sweep ramp loop=.5 0 1', '&v s=saw loop=C3 lpf=200..2000 * &sweep', `${OUT} [&mel * &v]`);
     const s = states(r, 0.2);
     expect([s.get('sweep'), s.get('sweep->v')]).toEqual(['live', 'live']);
   });
@@ -58,7 +58,7 @@ describe('routing: one model for what the graph draws as part of the sound (#11)
     const s = states(r, 0.2);
     expect([s.get('curve'), s.get('curve~map>v')]).toEqual(['live', 'live']);
     // (a built-in map is no wire)
-    expect(buildGraph(src('&v loop=C4 map=lin 0 1', `${OUT} &v`)).edges.filter((x) => x.port === 'map')).toEqual([]);
+    expect(buildGraph(src('&v loop=C4 map=amp 0 1', `${OUT} &v`)).edges.filter((x) => x.port === 'map')).toEqual([]);
   });
   it('a braid of chance choices plays, so it is routed', () => {
     const r = src('&bar step=4', '&g step=&bar [0|2|4]? ~ [5|7]?', '&v s=sine loop=C4', `${OUT} [&g * &v]`);

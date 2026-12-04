@@ -29,7 +29,7 @@
   const DOT = 7;
   // (the voice's outline reaches to its band's bottom: the svg as tall as that, and its dots under it)
   const tall = $derived(shape === 'band' ? size * 1.8 : size);
-  /** A knob's pointer: its default as a share, where it reads as one (`map=lin .5`, `.3`); else straight up. */
+  /** A knob's pointer: its default as a share, where it reads as one (`ramp .5`, `.3`); else straight up. */
   const shareOf = (knob: string | null): number => {
     const m = /(-?\d*\.?\d+)\s*$/.exec(knob ?? '');
     const v = m ? Number(m[1]) : NaN;

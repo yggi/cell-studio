@@ -196,9 +196,9 @@ describe('a tape’s read heads are bulbs on it (decision 021)', () => {
   it('a head that takes more than its tape, or reads at a clock, stays a node of its own', () => {
     const src = (head: string) =>
       ['&reel motor=1', '&mel step=1 0 2', '&v loop=C4', '&lfo loop=1 0 1', '&tape step=&reel write=&mel length=4', head, '&out loop=44k map=sample [&h * &v]'].join('\n');
-    expect(buildGraph(compilePiece(src('&h play=&tape at=1'))).bulbs.get('h')).toBe('tape');
-    expect(buildGraph(compilePiece(src('&h play=&tape at=1 level=&lfo'))).bulbs.has('h')).toBe(false);
-    expect(buildGraph(compilePiece(src('&h play=&tape at=&reel'))).bulbs.has('h')).toBe(false);
+    expect(buildGraph(compilePiece(src('&h read=&tape at=1'))).bulbs.get('h')).toBe('tape');
+    expect(buildGraph(compilePiece(src('&h read=&tape at=1 level=&lfo'))).bulbs.has('h')).toBe(false);
+    expect(buildGraph(compilePiece(src('&h read=&tape at=&reel'))).bulbs.has('h')).toBe(false);
   });
 
   it('heads with no room for their bulbs stay nodes: two at one place, one on the write head, one the tape records', () => {
@@ -212,14 +212,14 @@ describe('a tape’s read heads are bulbs on it (decision 021)', () => {
         `&out loop=44k map=sample [${heads.map((h) => `${h.split(' ')[0]} * &v`).join(', ')}]`,
       ].join('\n');
     // (a stereo pair at one place: the first a bulb, the second a node of its own, so each can be tapped)
-    const pair = buildGraph(compilePiece(src('&l play=&tape at=2', '&r play=&tape at=2')));
+    const pair = buildGraph(compilePiece(src('&l read=&tape at=2', '&r read=&tape at=2')));
     expect([pair.bulbs.get('l'), pair.bulbs.has('r')]).toEqual(['tape', false]);
     expect(pair.edges.some((e) => e.port === 'play' && e.to === 'cell:r')).toBe(true);
     // (on the write head: at=0, or a whole length round)
-    for (const at of ['0', '6']) expect(buildGraph(compilePiece(src(`&h play=&tape at=${at}`))).bulbs.has('h')).toBe(false);
+    for (const at of ['0', '6']) expect(buildGraph(compilePiece(src(`&h read=&tape at=${at}`))).bulbs.has('h')).toBe(false);
     // (a head the tape records, a loop: its write edge and its play edge are both drawn)
     const loop = buildGraph(
-      compilePiece(['&reel motor=1', '&v loop=C4', '&a play=&tape at=1', '&tape step=&reel write=&a length=4', '&out loop=44k map=sample [&a * &v]'].join('\n')),
+      compilePiece(['&reel motor=1', '&v loop=C4', '&a read=&tape at=1', '&tape step=&reel write=&a length=4', '&out loop=44k map=sample [&a * &v]'].join('\n')),
     );
     expect(loop.bulbs.has('a')).toBe(false);
     expect(loop.edges.filter((e) => e.port === 'write' || e.port === 'play').map((e) => `${e.from}->${e.to}:${e.port}`)).toEqual(
@@ -326,7 +326,7 @@ describe('a parameter that takes a clock is a tap of it (delaytime=&bar*4/3, len
   it('beside a step from the same clock: a wire each', () => {
     const m = buildGraph(
       compilePiece(
-        '&bar scan(1 1 1 1) step=120bpm\n&t step=4n 0 2\n&v s=sine loop=C4 delaytime=&bar*2 delay=.3\n&w step=4n length=&bar/4 write=&t\n&h play=&w at=&bar\n&out loop=SAMPLE_RATE map=sample [&h * &v]',
+        '&bar scan(1 1 1 1) step=120bpm\n&t step=4n 0 2\n&v s=sine loop=C4 delaytime=&bar*2 delay=.3\n&w step=4n length=&bar/4 write=&t\n&h read=&w at=&bar\n&out loop=SAMPLE_RATE map=sample [&h * &v]',
       ),
     );
     expect(tapOf(m, 'bar', 'v', 'delaytime')?.transforms.map(transformLabel)).toEqual(['×2']);
@@ -337,7 +337,7 @@ describe('a parameter that takes a clock is a tap of it (delaytime=&bar*4/3, len
   });
 
   it('from a clock that is not a meter: an edge drawn, not a net', () => {
-    const m = buildGraph(compilePiece('&lfo map=lin loop=2 0 1\n&t step=1 0 2\n&v s=sine loop=C4 delaytime=&lfo/2 delay=.3\n&out loop=SAMPLE_RATE map=sample [&t * &v]'));
+    const m = buildGraph(compilePiece('&lfo ramp loop=2 0 1\n&t step=1 0 2\n&v s=sine loop=C4 delaytime=&lfo/2 delay=.3\n&out loop=SAMPLE_RATE map=sample [&t * &v]'));
     expect(tapOf(m, 'lfo', 'v', 'delaytime')).toMatchObject({ band: 'sync', transforms: [[{ kind: 'rate', by: [{ op: '÷', n: 2 }] }]] });
     expect(m.nets.some((n) => n.owner === 'cell:lfo')).toBe(false);
   });

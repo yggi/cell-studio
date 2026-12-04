@@ -67,7 +67,7 @@ describe('voices.sync wires from the flows the graph draws (#132)', () => {
       '&v s=saw',
       '&send [&n * &v * .5]',
       '&tape write=&send length=4',
-      '&h play=&tape at=1',
+      '&h read=&tape at=1',
       '&drive [&h * .3]',
       '&a body=plate loop=D3 excite=&drive couple=&b coupling=.05',
       '&b body=plate loop=A3',
@@ -106,7 +106,7 @@ describe('voices.sync wires from the flows the graph draws (#132)', () => {
       '&v s=tri loop=C4',
       '&dry [&tune * &v]',
       '&tape write=&dry length=4',
-      '&h1 play=&tape at=.5',
+      '&h1 read=&tape at=.5',
       '&wet [&h1 * .4]',
       `${OUT} [&dry, &wet] [&dry, &wet]`,
     );

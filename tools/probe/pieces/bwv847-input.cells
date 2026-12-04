@@ -69,7 +69,7 @@
 # the synthesizer: a voice for each line, as Carlos gave each its own patch
 &saw pan=.2 s=saw loop=C4 lpf=2600 lpq=6 env=&(map=adsr .002 .15 .45 .12)
 &pulse pan=.8 loop=C4 lpf=1800 env=&(map=adsr .002 .15 .5 .1) 0 0 0 1
-&reed pan=.2 s=square loop=C4 lpf=2000 env=&(map=adsr .01 .2 .6 .15) pitch=&(map=lin loop=5 0 .1 0 -.1 0)
+&reed pan=.2 s=square loop=C4 lpf=2000 env=&(map=adsr .01 .2 .6 .15) pitch=&(ramp loop=5 0 .1 0 -.1 0)
 &brass pan=.73 s=saw loop=C4 lpf=1500 lpq=4 env=&(map=adsr .02 .2 .7 .15)
 &moog pan=.67 s=saw loop=C4 lpf=700 lpq=10 env=&(map=adsr .005 .25 .5 .1)
 

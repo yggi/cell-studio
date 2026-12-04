@@ -44,22 +44,10 @@ export default ts.config(
   },
   {
     // Import from cells' entry points (`@yggi/cells`, `/edit`, `/inspect`, `/midi`, `/time`, `/library`, `/repository`), not a module path (#677,
-    // yggi/cells#830). The files below still reach a module on purpose: names no entry point has at the pin (`ORDER`, `FUNK`, `SEED`, `TIERS`, `MAX_SPLICE_DEPTH`, `fiveto12`, the scalogram's `score`).
+    // yggi/cells#830). The files below still reach a module on purpose: names no entry point has at the pin (`fiveto12`'s `dayLaw`, `KEY` and `SECONDS_PER_STEP`).
     // The list only shrinks.
     files: ['**/*.{ts,svelte,mjs}'],
-    ignores: [
-      'src/examplesIndex.slow.test.ts',
-      'src/layout/compile.drawn.test.ts',
-      'src/ui/complete.test.ts',
-      'src/ui/plugin.test.ts',
-      'src/ui/pluginView.ts',
-      'tools/examples-doc.ts',
-      'tools/examples-index.ts',
-      'tools/gallery/fragments/data.ts',
-      'tools/gallery/pieces.ts',
-      'tools/probe/scalogram.test.ts',
-      'tools/smoke-pick.ts',
-    ],
+    ignores: ['src/ui/plugin.test.ts', 'src/ui/pluginView.ts', 'tools/probe/scalogram.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
