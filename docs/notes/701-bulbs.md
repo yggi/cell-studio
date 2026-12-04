@@ -12,6 +12,10 @@ The shared rule: *a cell read only through one host's attribute is a bulb on it.
 
 Close-ups at 3× on the bar (today | text | text+attributes): [swing](701-bulbs-close-swing.jpg), [funk](701-bulbs-close-funk.jpg), [twelve](701-bulbs-close-twelve.jpg). The bulbs in the third column are drawn as stalk, disc and name over the real wheel, **too large and unplaced** (the real ones follow `subwheels.ts`); they show where, not how.
 
+## The rule exists already (found 2026-12-04)
+
+Decisions 014 and 021 (`src/layout/subwheels.ts`) already draw *a cell with one reader as a bulb on it*: four rules (section on its table, read head on its tape, voice on its kit, splice on its braid). All 77 cells this note moves (68 `bar_meter`, 7 `swing`, 2 `lean`) have exactly one reader, the meter. None is taken because of the rule's host and port, not its idea: the splice rule wants a **track** as host (`isTrack` excludes meters) and a **`braid`** edge (`swing` and `bend` are attributes), and `MeterWheel` has no room for bulbs (`reach`) or place for them (`at`). So this is a fifth rule, "a cell only a meter's own attribute reads, on its meter", not a new idea: the node count falls by the same mechanism as 014's 102 of 941.
+
 ## Numbers
 
 Flow layout, 99 pieces × 3 seeds, means. Bulbs take room round the wheel in the app and the probe gives them none, so savings are an upper bound.
