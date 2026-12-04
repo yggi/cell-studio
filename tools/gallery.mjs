@@ -9,6 +9,7 @@
 //   node tools/gallery.mjs labels                            how edges, nets, sub-wheels, nodes and belts could be labelled (#137, #274)
 //   node tools/gallery.mjs mockups                            the wheel design questions (#107)
 //   node tools/gallery.mjs uses                               how a `use` line's group is drawn: options side by side (#480)
+//   node tools/gallery.mjs bulbs                              a meter's own cells as nodes or carried by its wheel: options side by side (#597, #701)
 //   node tools/gallery.mjs modules                            how a module and a voice's jacks are drawn: a mock-up of Patchbay (#554)
 //   node tools/gallery.mjs roll [secs]                        a cell's piano roll in each state (#211)
 //   node tools/gallery.mjs keys                               the dock's on-screen keys and drum pads in each state (#255)
@@ -32,6 +33,7 @@ const SUBJECTS = [
   'zoom',
   'mockups',
   'uses',
+  'bulbs',
   'modules',
   'fragments',
   'roll',
