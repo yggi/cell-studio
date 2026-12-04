@@ -190,6 +190,9 @@ export class Studio {
       this.#feed = new SessionFeed(this.session);
       this.playback.feed = this.#feed;
       void this.playback.toggle();
+      // (the text's own first read, its compile, is this frame's: it is shown, and compiled again for the graph, on the next, a task
+      // of its own, #672)
+      return;
     }
     // (a section's switch holds the page a while: what is to play is laid first, the feed's whole lead ahead, #496)
     if (h.text.text !== this.piece.code && this.playback.playing) this.playback.player.layAhead();
