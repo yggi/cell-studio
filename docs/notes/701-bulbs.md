@@ -16,6 +16,20 @@ Close-ups at 3× on the bar (today | text | text+attributes): [swing](701-bulbs-
 
 Decisions 014 and 021 (`src/layout/subwheels.ts`) already draw *a cell with one reader as a bulb on it*: four rules (section on its table, read head on its tape, voice on its kit, splice on its braid). All 77 cells this note moves (68 `bar_meter`, 7 `swing`, 2 `lean`) have exactly one reader, the meter. None is taken because of the rule's host and port, not its idea: the splice rule wants a **track** as host (`isTrack` excludes meters) and a **`braid`** edge (`swing` and `bend` are attributes), and `MeterWheel` has no room for bulbs (`reach`) or place for them (`at`). So this is a fifth rule, "a cell only a meter's own attribute reads, on its meter", not a new idea: the node count falls by the same mechanism as 014's 102 of 941.
 
+## The wheel's bulb room, in detail
+
+`node tools/gallery.mjs bulb-detail` draws the real wheel (`MeterMock`, 148 px) with the bulbs as an overlay in the wheel's own pixels, three ways, on swing, aksak and twelve, and swing running. A bulb is its cell: the swing's disc carries the swing ring's own long and short arc at the share it leans, the meter's text a chip with the text as written (`4/4`, `2+2+3`: it is what the hub's `4/bar` and the beats already say), any other cell (`&lean`) a plain disc named. Twelve's meter is hand-written, so it has no text chip.
+
+![A at its place, B docked below, C on the rim; swing, swing running, aksak, twelve](701-bulbs-detail.jpg)
+
+| | room past the rim | a bulb sits | reads as |
+|---|---|---|---|
+| A · at its place | 38 px all round | where its value is (the swing at the first pair's split, the text at the bar's start) | the bulb says which part of the bar it leans; stalks cross the beat numbers |
+| B · docked below | 38 px, one side | in a row under the wheel, clear of the hand and the beats | tidy and predictable, but a bulb is no longer *at* anything |
+| C · on the rim | 12 px | a dot on the beats' arc, named beside it | smallest; the cell's value only shows when opened |
+
+Seen: A is the bulb rule's own picture (decision 014: a bulb sits at its time), and the cost is where two bulbs meet at one angle (a swing at the first split and the text at the start are 0.17 turn apart: fine); B keeps the graph's room cheap to reserve (`reach` below, as a tape's heads); C leaves the least to lay out round, and the least to read. The overlay's disc, chip and stalk are the mock-up's own drawing; the app's bulb would take the track bulb's (`track.ts`).
+
 ## Numbers
 
 Flow layout, 99 pieces × 3 seeds, means. Bulbs take room round the wheel in the app and the probe gives them none, so savings are an upper bound.
