@@ -14,6 +14,10 @@ device, so this measures the page, not audible glitches; use a real phone for th
     node tools/profile/open.mjs http://localhost:4173/ 4 file:/abs/path/piece.cells 4
     node tools/profile/open.mjs http://localhost:4173/ 4 fragment:techno_drums 4
 
+    # what following a Jambot session costs the page when it begins (#672): a fake host behind a fake lobby, Funk's scores;
+    # the longest task after joining, the events each of the first bars played (whole: 36, 34, 36, 29), the bars lacked
+    node tools/profile/follow.mjs http://localhost:4173/ 2 4 11
+
     # typing latency in the code view: each key from keydown to the frame that shows it, 60 keys 80 ms apart, 3 runs
     node tools/profile/typing.mjs http://localhost:4173/ 4 "Electro swing" 3
 

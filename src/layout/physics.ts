@@ -250,6 +250,26 @@ export class ForceLayout {
     return this.s.opts.rowOrders.get(rowsKey(model)) ?? bestRowOrder(model, this.s.opts);
   }
 
+  /**
+   * The trial a fresh graph would run to choose its rows' order (`rowOrderFor`), as a job another thread can do (`bestRowOrder`
+   * over `model` with `opts`, both plain data), or null where its start is decided already: by the options, or by the table of
+   * graphs worked out ahead or learned (`learnRows`). `whole` as `setGraph` takes it; `key` is the shape the answer is kept by.
+   */
+  rowTrial(whole: GraphModel): RowTrial | null {
+    if (this.s.opts.rowOrder !== 3) return null;
+    const model = sideless(whole);
+    const key = rowsKey(model);
+    if (this.s.opts.rowOrders.has(key)) return null;
+    // (the radius is a function and the table is not the trial's: each trial lays out with a fixed start)
+    const { radius: _radius, rowOrders: _rowOrders, ...opts } = this.s.opts;
+    return { key, model, opts };
+  }
+
+  /** Keep a trial's answer for the graphs of its shape from now on: the next fresh one of that shape runs no trial. It wakes nothing. */
+  learnRows(key: string, code: number): void {
+    this.s.opts = { ...this.s.opts, rowOrders: new Map([...this.s.opts.rowOrders, [key, code]]) };
+  }
+
   /** Merge a new graph in. Existing nodes keep position and velocity. */
   setGraph(whole: GraphModel, structural = true, { gentle = false, held = false }: { readonly gentle?: boolean; readonly held?: boolean } = {}): GraphDiff {
     // (notes and scopes are read in the margin, not laid among the music: side.ts)
@@ -1101,6 +1121,13 @@ export class ForceLayout {
     this.sim.on('tick', null).on('end', null);
     this.settleListeners = [];
   }
+}
+
+/** A trial for a fresh graph's rows' order, as data a worker can run (`ForceLayout.rowTrial`, `bestRowOrder`). */
+export interface RowTrial {
+  readonly key: string;
+  readonly model: GraphModel;
+  readonly opts: Partial<LayoutOptions>;
 }
 
 /**
