@@ -7,7 +7,6 @@
 import { describe, it } from 'vitest';
 import { appendFileSync } from 'node:fs';
 import { ForceLayout } from '../../src/layout/physics';
-import type { GraphModel } from '../../src/layout/graph';
 import { EXAMPLES } from '@yggi/cells';
 import { compilePiece } from '../../src/compile';
 import { buildGraph } from '../../src/layout/drawn';

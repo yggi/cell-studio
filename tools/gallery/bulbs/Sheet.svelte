@@ -13,7 +13,7 @@
   import { EXAMPLES } from '@yggi/cells';
   import { pieceOf } from '../pieces';
   import { madeUpSound } from '../sound';
-  import { OPTIONS, without, type Option } from './model';
+  import { OPTIONS, without } from './model';
 
   const PIECES = ['patchbay', 'swing', 'twelve', 'funk'] as const;
   const only = new URLSearchParams(location.search).get('only')?.split(',').filter(Boolean) ?? [];
