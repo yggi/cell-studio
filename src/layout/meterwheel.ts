@@ -14,7 +14,7 @@
 import type { CompileResult } from '@yggi/cells';
 import { selects } from '@yggi/cells/inspect';
 import { clockCell } from './meters';
-import { swungTurn } from './cellview';
+import { swungTurn } from './dial';
 
 interface Span {
   readonly t0: number;

@@ -29,6 +29,7 @@ import { effectiveShow, type Named, type Show } from './show';
 import { bulbHosts, writtenOf } from './drawn';
 import { gateOf } from './gate';
 import { bulbsOf, fanOf, type Bulb } from './track';
+import { swungTurn } from './dial';
 import { clockCell } from './meters';
 
 /**
@@ -387,20 +388,6 @@ function meterBeats(meter: Meter | null | undefined, total: number): { t0: numbe
     step += b;
   }
   return step === total ? out : undefined;
-}
-
-/**
- * Where a turn through a bar's steps is played under its swing, in turns: `swung` (Clock.swung) places each step, in
- * steps; a turn between two steps falls between where they are played, and whole turns are kept (a hand's laps).
- */
-export function swungTurn(swung: readonly number[], t: number): number {
-  const total = swung.length;
-  const laps = Math.floor(t + 1e-12);
-  const x = (t - laps) * total;
-  const i = Math.min(total - 1, Math.floor(x + 1e-9));
-  const from = swung[i] ?? i;
-  const to = swung[i + 1] ?? total;
-  return laps + (from + (x - i) * (to - from)) / total;
 }
 
 /**
