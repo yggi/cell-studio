@@ -410,3 +410,35 @@ describe('Piece: a piece taking a person’s own fragment (#626)', () => {
     expect(compileSource(p.exportFile(), undefined, { resolve: resolveSeed }).ok).toBe(true);
   });
 });
+
+describe('a piece opened with the spellings cells keeps one release of grace (#651)', () => {
+  /** Ramps and read heads as cells v0.32.1 wrote them (`map=lin`, `play=&tape`): both compile, so Migrate finds them. */
+  const ramps = (text: string) => text.replace(/ ramp wrap /g, ' map=lin ').replace(/ ramp /g, ' map=lin ');
+  const heads = (text: string) => text.replace(/ read=&/g, ' play=&');
+
+  it('opens a ramp rewritten as cells writes it, whether it is made or opened', () => {
+    const text = ramps(EXAMPLES.ramps.source);
+    expect(text).toMatch(/map=lin/);
+    const made = new Piece(text);
+    const opened = new Piece('&a 1 2');
+    opened.open(text);
+    for (const p of [made, opened]) {
+      expect(p.code).toMatch(/&swell ramp step=1m\/2/);
+      expect(p.code).not.toMatch(/map=lin/);
+    }
+  });
+
+  it('opens a read head’s play= as read=, and the piece as it was written now', () => {
+    const now = EXAMPLES.echotape.source;
+    const text = heads(now);
+    expect(text).toMatch(/play=&tape/);
+    const p = new Piece(text);
+    expect(p.code).toBe(pieceFile(now)?.text ?? now);
+    expect(p.program.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+  });
+
+  it('opens a piece with neither byte for byte as it was saved', () => {
+    const text = EXAMPLES.pop.source;
+    expect(new Piece(text).code).toBe(pieceFile(text)?.text ?? text);
+  });
+});
