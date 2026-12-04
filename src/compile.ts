@@ -13,6 +13,7 @@ import {
   compileSource,
   type Env,
   type Locked,
+  migrate,
   plan,
   planOf,
   type Resolve,
@@ -36,6 +37,17 @@ let resolver: Resolve = resolveSeed;
 export const setResolver = (resolve: Resolve): void => void (resolver = resolve);
 /** How a `from` line is read now: what a caller outside this module hands cells (a cable's patch, #626). */
 export const resolveNow: Resolve = (id, hash) => resolver(id, hash);
+
+/**
+ * A text opened, with the two spellings cells reads for one release of grace written as it writes them now (`map=lin` is
+ * `ramp`, a read head's `play=&tape` is `read=&tape`, v0.33.0): a hard rewrite, by cells' Migrate, run only where a text has
+ * one, and what opens is the rewritten text (#651: before 1.0.0 nothing older is migrated). Goes with cells' two rules, at the
+ * minor that makes the spellings errors.
+ */
+export function migrated(text: string): string {
+  if (!/\bmap=lin\b|\bplay=&/.test(text)) return text;
+  return migrate(text, { resolve: resolver }).source;
+}
 
 export const compilePiece = (text: string, env?: Env, locked?: readonly Locked[]): CompileResult =>
   withBuiltinPlugins(compileSource(text, env, { resolve: resolver, ...(locked?.length ? { locked } : {}) }));

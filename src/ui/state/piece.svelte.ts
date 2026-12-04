@@ -16,7 +16,7 @@ import {
 import { addCell, freeIndex, freeList, offProblem, setFree, setOff, setShift, withHeld } from '@yggi/cells/edit';
 import { mainTempo, pieceStats, sections } from '@yggi/cells/inspect';
 import { isMidiText, parseMidiText } from '@yggi/cells/midi';
-import { auditionOf, compilePiece, documentParts, ownLine } from '../../compile';
+import { auditionOf, compilePiece, documentParts, migrated, ownLine } from '../../compile';
 import { linksOf } from '../../references';
 import { mine } from '../../mine.svelte';
 import { exportable } from '../../extraction';
@@ -167,7 +167,7 @@ export class Piece {
     this.#prose = file?.prose ?? '';
     this.#layout = file?.layout;
     this.#bare = file?.bare;
-    const code = file?.text ?? source;
+    const code = migrated(file?.text ?? source);
     this.#code = code;
     const cells = isMidiText(code) ? cellsFromMidi(parseMidiText(code).smf, 'MIDI file', { free: false }).source : code;
     const first = compilePiece(cells, undefined, file ? lockfileOf(file) : []);
@@ -187,7 +187,7 @@ export class Piece {
     this.#prose = file?.prose ?? '';
     this.#layout = file?.layout;
     this.#bare = file?.bare;
-    this.code = file?.text ?? source;
+    this.code = migrated(file?.text ?? source);
   }
   /** Take a rewrite (Shorten's): a text, or a file (its card's migration, decision 047: what the card said of the
    * piece, its title, tags and tier, now the frontmatter's, over what the frontmatter held). */
