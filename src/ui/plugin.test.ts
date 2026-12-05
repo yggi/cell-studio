@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compilePiece } from '../compile';
 import { setAttr } from '@yggi/cells/edit';
 import { EXAMPLES } from '@yggi/cells';
-import { dayLaw } from '@yggi/cells/engine/fiveto12';
-import { pluginKey } from '@yggi/cells/inspect';
+import { lawAt, pluginKey } from '@yggi/cells/inspect';
 import { drawPlugin, loadPlugin } from './plugin';
 import { confirmed, isTrusted, revoke, trust } from './pluginTrust.svelte';
 import { attributesOf, boundedTree, h, plainAttribute, TAGS, type PNode } from './pluginTree';
@@ -157,7 +156,7 @@ describe('running a plugin', () => {
   it('gives a drawing a view it cannot change, the law too, and leaves the engine’s lists alone', () => {
     const view = viewOf(day, sun, 'day', 'u', 0, false);
     expect(Object.isFrozen(view.law) && Object.isFrozen(view.law!.blocks) && Object.isFrozen(view.law!.modeNames) && Object.isFrozen(view.law!.tonics[0])).toBe(true);
-    expect(Object.isFrozen(dayLaw().modeNames)).toBe(false);
+    expect(Object.isFrozen(lawAt(day, 'day')!.fills)).toBe(false);
   });
 
   it('copies what draw returned into a bounded tree of its own', () => {

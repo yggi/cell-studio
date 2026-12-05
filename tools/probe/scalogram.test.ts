@@ -11,9 +11,8 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildGraph } from '../../src/layout/drawn';
 import { codeShifts, compileSource, eventsBetween, EXAMPLES, plan } from '@yggi/cells';
-import { KEY, SECONDS_PER_STEP } from '@yggi/cells/engine/fiveto12';
 import { scoreBoundaries as score } from '@yggi/cells/time';
-import { pieceTime, sections } from '@yggi/cells/inspect';
+import { lawAt, pieceTime, sections } from '@yggi/cells/inspect';
 import { type Boundary, cones, grid, listening, MOST_RATE, novelty, PER_OCTAVE, reach, type Scalogram, scalograms, sectionsOver, SIGNALS, splices, swells } from '@yggi/cells/time';
 import { towerSpans } from '../../src/layout/tower';
 
@@ -107,8 +106,12 @@ describe.runIf(process.env.PROBE)('the rhythm scalogram', () => {
         ['new', inside.filter((s) => !s.repeat).map((s) => s.at)],
         ['repeats', inside.filter((s) => s.repeat).map((s) => s.at)],
       ];
-      if ([...program.cells.values()].some((c) => c.params.law === 'fiveto12')) {
-        const key = KEY * SECONDS_PER_STEP;
+      // (a law's keys: its tonic's lap, read from the law that reads any of the piece's clocks; since cells#792 no cell
+      // says law=, so the law is found by its fills)
+      const law = [...program.cells.keys()].map((n) => lawAt(program, n)).find((l) => l !== null);
+      const tonicLap = law?.fills.tonic?.lap;
+      if (law && tonicLap) {
+        const key = tonicLap * law.stepSeconds;
         const keys = Array.from({ length: Math.floor(window / key) }, (_, k) => k * key).filter((t) => t > 0 && !sets[0][1].some((b) => Math.abs(b - t) < 1));
         sets.push(['keys', keys]);
       }

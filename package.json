@@ -23,6 +23,7 @@
     "verify": "npm run check && npm run lint && npm run format:check && npm run knip && node --experimental-strip-types --no-warnings tools/heavy.ts npm test",
     "postverify": "node tools/verified.mjs end",
     "changelog": "node tools/changelog.mjs",
+    "plugins": "node tools/plugins.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
@@ -31,6 +32,7 @@
     "@types/d3-force": "^3.0.10",
     "@types/node": "^22.20.7",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
+    "assemblyscript": "0.28.21",
     "eslint": "^10.16.0",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.14.0",
