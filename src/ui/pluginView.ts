@@ -2,11 +2,9 @@
  * What a plugin's drawing is given: one plain value, a frozen copy: no handles on the program or the player. Everything
  * it may know about the cell, the piece's time and (for a day's law) the law, as data.
  */
-import { dayLaw } from '@yggi/cells/engine/fiveto12';
 import type { CompileResult } from '@yggi/cells';
-import type { ShowPlugin } from '@yggi/cells/inspect';
-import { lawAt } from '@yggi/cells/inspect';
-import { NOTE_NAMES } from '@yggi/cells/library';
+import { lawAt, type ShowPlugin } from '@yggi/cells/inspect';
+import { dayOf, type DayLaw } from '../layout/day';
 
 export interface PluginView {
   readonly name: string;
@@ -18,8 +16,11 @@ export interface PluginView {
   readonly tokens: Readonly<Record<string, string>>;
   /** Seconds: the piece's time while it plays, else where play will start. */
   readonly time: { readonly seconds: number; readonly playing: boolean };
-  /** The law that reads this cell through over= (`&cycle from five_to_twelve &day`): its day as data; null if none does. */
-  readonly law: (ReturnType<typeof dayLaw> & { readonly noteNames: readonly string[] }) | null;
+  /**
+   * The law that reads this cell through over= (`&cycle from five_to_twelve &day`): its day as data, read from its fills
+   * (`layout/day.ts`); null if none does, or it has no day.
+   */
+  readonly law: DayLaw | null;
 }
 
 /** A value frozen all the way down (its arrays and objects: a drawing must not change what the next drawing reads). */
@@ -33,8 +34,8 @@ function deepFreeze<T>(v: T): T {
 
 export function viewOf(program: CompileResult, plugin: ShowPlugin, name: string, uid: string, seconds: number, playing: boolean): PluginView {
   const cell = program.cells.get(name);
-  // (the law that reads this clock, `lawAt` of cells' fills: the day's, whose data this view carries)
-  const reads = lawAt(program, name) !== null;
+  // (the law that reads this clock, `lawAt` of cells' fills: its day, whose data this view carries)
+  const day = dayOf(lawAt(program, name));
   // (a copy, frozen: a drawing reads the piece, it does not hold it)
   return Object.freeze({
     name,
@@ -43,6 +44,6 @@ export function viewOf(program: CompileResult, plugin: ShowPlugin, name: string,
     uid,
     tokens: Object.freeze({ ...plugin.tokens }),
     time: Object.freeze({ seconds, playing }),
-    law: reads ? deepFreeze({ ...dayLaw(), noteNames: [...NOTE_NAMES] }) : null,
+    law: day ? deepFreeze(day) : null,
   });
 }
