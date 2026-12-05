@@ -12,6 +12,8 @@ import type { CompileResult, ResolvedCell } from '@yggi/cells';
 import { VOICE_KIT } from '@yggi/cells/library';
 import { drumNoteIn, drumPlaces, kitOf } from './kit';
 import { effectiveShow, pluginOf } from './show';
+import { meterBulbs, meterReach, METER_PORTS, METER_SIZE } from './meterbulbs';
+import { meterWheel } from './meterwheel';
 import { drawnAsTape, headBulbs, TAPE_SIZE, UNTURNED } from './tape';
 import { bulbHub, trackRoom } from './track';
 
@@ -144,6 +146,33 @@ const RULES: readonly Rule[] = [
       return kit && i >= 0 ? drumPlaces(size, kit, drumNoteIn(result))[i] : null;
     },
     // (a groove's wire comes into the kit, one a groove, whatever drums it names: its pieces send none of their own)
+    leaves: false,
+  },
+  {
+    // a meter's own cell, on its wheel (#597, #701; docs/notes/701-bulbs.md): the text `meter(&x)` reads, the cell its `swing=` or
+    // `bend=` alone reads: a cell only this meter's own ports read, the meter drawn as a wheel (not a scan): at its value on
+    // the wheel, past the rim (layout/meterbulbs.ts); its own edges are drawn from the meter
+    kind: "a meter's own cell, on its wheel",
+    host: (n, s) => {
+      if (n.kind !== 'cell' || n.isMeter) return null;
+      const reads = (s.reads.get(n.id) ?? []).filter((e) => e.port !== 'about');
+      const host = reads.length ? s.byId.get(reads[0]!.to) : undefined;
+      return host?.kind === 'cell' && host.isMeter && meterWheel(s.result, host.cell.name) && reads.every((e) => e.to === host.id && METER_PORTS.has(e.port)) ? host.id : null;
+    },
+    reach: (result, host, hosts) => {
+      if (host.kind !== 'cell' || !host.isMeter || !isHost(host, hosts)) return null;
+      const names = [...hosts].filter(([, h]) => h === host.cell.name).map(([b]) => b);
+      return meterReach(meterBulbs(result, host.cell.name, names), METER_SIZE * host.cell.size);
+    },
+    mine: (result, host) => meterWheel(result, host) !== null,
+    at: (result, host, bulb, hosts, size) => {
+      const names = [...hosts].filter(([, h]) => h === host).map(([b]) => b);
+      const b = meterBulbs(result, host, names).find((x) => x.name === bulb);
+      if (!b) return null;
+      const a = (b.turn - 0.25) * 2 * Math.PI;
+      const k = size / METER_SIZE;
+      return { x: Math.cos(a) * (METER_SIZE / 2 + b.dist) * k, y: Math.sin(a) * (METER_SIZE / 2 + b.dist) * k, r: b.r * k };
+    },
     leaves: false,
   },
   {

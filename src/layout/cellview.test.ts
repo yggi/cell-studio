@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { SAILOR_WITH_KIT } from './sailor.fixture';
 import { codeShifts, EXAMPLES, type Shifts } from '@yggi/cells';
 import { compilePiece } from '../compile';
-import { blank, cellView, drawnOf, hubLabel, isGrid, selectorOf, selectorRow, swungTurn, valueAt, valueSpectrum, type CellView } from './cellview';
+import { blank, cellView, drawnOf, hubLabel, isGrid, selectorOf, selectorRow, valueAt, valueSpectrum, type CellView } from './cellview';
 import { handOf } from './glyph';
+import { swungTurn } from './dial';
 
 const r = compilePiece(EXAMPLES.royal.source);
 const with_ =

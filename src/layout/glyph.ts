@@ -7,9 +7,9 @@
  */
 import type { CompileResult, ResolvedCell } from '@yggi/cells';
 import { mod, modeBrightness } from '@yggi/cells/library';
-import { swungTurn, type CellView, type Fill, type Segment } from './cellview';
+import { type CellView, type Fill, type Segment } from './cellview';
 import { BORDER, border } from './coarse';
-import { fitFont } from './dial';
+import { fitFont, swungTurn } from './dial';
 import { polar, ringSegment } from './geometry';
 import { names, noteLabel } from './show';
 import { ribbon, stepOn, trackAt, type Laid, type Track } from './track';

@@ -46,3 +46,17 @@ export function fitFont(width: number, chars: number, max: number, min = 7): num
 
 /** The size a wheel's own text tops out at: as at 128 px (17 px), scaled with it, between 9 and 17. */
 export const hubMax = (size: number, at128 = 17) => Math.max(9, Math.min(at128, (size * at128) / 128));
+
+/**
+ * Where a turn through a bar's steps is played under its swing, in turns: `swung` (Clock.swung) places each step, in
+ * steps; a turn between two steps falls between where they are played, and whole turns are kept (a hand's laps).
+ */
+export function swungTurn(swung: readonly number[], t: number): number {
+  const total = swung.length;
+  const laps = Math.floor(t + 1e-12);
+  const x = (t - laps) * total;
+  const i = Math.min(total - 1, Math.floor(x + 1e-9));
+  const from = swung[i] ?? i;
+  const to = swung[i + 1] ?? total;
+  return laps + (from + (x - i) * (to - from)) / total;
+}
