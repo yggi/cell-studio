@@ -450,7 +450,7 @@ function tokensOn(line: string): Token[] {
   const at = /\bat=([\d.]+)/.exec(text)?.[1];
   const belt = /\bbelt=/.test(text);
   const out: Token[] = [];
-  const re = /((?:degree\(|inverse\()*)&([A-Za-z_][A-Za-z0-9_]*)(\[[^\]]*\])?(\^\$?-?\d+)?/g;
+  const re = /((?:degree\(|inverse\()*)&([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)(\[[^\]]*\])?(\^\$?-?\d+)?/g;
   let first = true;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (first && m.index === text.search(/\S/)) {
@@ -523,6 +523,8 @@ function openCall(text: string): string | undefined {
 
 /** The names cells gives the cells it makes from a slot read or a moving axis (`λstyle_2`, `λmine_2_0`): not the petals' (`λ47_25`). */
 const MADE = /^λ[A-Za-z]/;
+// (a digit, `&bar.beat`, is a cell cells makes, read off its owner: it has no line of its own, cells' decision 111)
+const DIGIT = /^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** The port a name written as the value of an attribute is read through. */
 const PORT: Readonly<Record<string, string>> = { loop: 'step', generated: 'braid' };
@@ -554,8 +556,9 @@ describe('every name written is one wire carrying the transform it writes, and e
       let wires = 0;
       for (const c of program.cells.values()) {
         // (a cell compile made, `λstyle_2` for `&style[bite]` or `λmine_2_0` laid from a moving axis: it borrows the span of the line
-        // it was made from and is no line anyone wrote, so the line's tokens are not its; the petals' `λ47_25` start with a digit)
-        if (c.lambda || c.implicit || MADE.test(c.name)) continue;
+        // it was made from and is no line anyone wrote, so the line's tokens are not its; the petals' `λ47_25` start with a digit;
+        // and a digit, `&bar.beat`, made where it is written)
+        if (c.lambda || c.implicit || MADE.test(c.name) || DIGIT.test(c.name)) continue;
         // (a section its table declares has no line of its own: its name is written on the table's, decision 016)
         const table = program.sections?.get(c.name);
         if (table && program.cells.get(table)?.span.line === c.span.line) continue;
@@ -756,11 +759,13 @@ describe('every cell a line reads is a wire, from every cell of every example, t
       // reader, yggi/cells#827; cells' own test counts it so)
       const throughSlot = (reader: string, style: string) =>
         [...program.cells.values()].some((m) => m.readsSlot?.cell === style && between(style, m.name) && between(m.name, reader));
+      const throughDigit = (reader: string, owner: string) =>
+        [...program.cells.keys()].some((n) => DIGIT.test(n) && n.startsWith(`${owner}.`) && between(owner, n) && between(n, reader));
       const missing: string[] = [];
       // (every cell the piece has is a line of the expansion: the lines are read, not guessed from the source, and none is left out)
       const names = new Set(decls.map((d) => d.name));
       // (a section its table declares has no line of its own: its name is written on the table's, decision 016)
-      const lines = [...program.cells.values()].filter((c) => !c.lambda && !c.implicit && !MADE.test(c.name) && !program.sections?.has(c.name));
+      const lines = [...program.cells.values()].filter((c) => !c.lambda && !c.implicit && !MADE.test(c.name) && !DIGIT.test(c.name) && !program.sections?.has(c.name));
       expect(
         lines.filter((c) => !names.has(c.name)).map((c) => `&${c.name}`),
         'cells with no line in the expansion',
@@ -775,6 +780,8 @@ describe('every cell a line reads is a wire, from every cell of every example, t
           // (an unnamed cell, `&( … )`: drawn as a petal on what reads it, which this test, like the one above, leaves to the petals')
           if (read.lambda || program.cells.get(d.name)?.lambda) continue;
           if (throughSlot(d.name, r.name) || throughSlot(owner, r.name)) continue;
+          // (a digit read, `&bar.beat`: through the digit's own node, its owner's clock into it and it into the reader, cells' decision 111)
+          if (throughDigit(d.name, r.name) || throughDigit(owner, r.name)) continue;
           if (between(d.name, r.name) || between(owner, r.name) || aliased(d.name, r.name) || aliased(owner, r.name)) continue;
           // (a cell the graph doesn't draw as a node of its own: a bulb on its host's wheel, a petal, show=off)
           if (!nodes.has(cellId(d.name)) || !nodes.has(cellId(r.name))) continue;

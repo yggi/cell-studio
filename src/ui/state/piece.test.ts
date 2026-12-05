@@ -412,8 +412,12 @@ describe('Piece: a piece taking a person’s own fragment (#626)', () => {
 });
 
 describe('a piece opened with the spellings cells keeps one release of grace (#651)', () => {
-  /** Ramps and read heads as cells v0.32.1 wrote them (`map=lin`, `play=&tape`): both compile, so Migrate finds them. */
-  const ramps = (text: string) => text.replace(/ ramp wrap /g, ' map=lin ').replace(/ ramp /g, ' map=lin ');
+  /** Ramps and read heads as cells v0.32.1 wrote them (`map=lin`, `play=&tape`): both compile, so Migrate finds them (a label's prose is left as it is). */
+  const ramps = (text: string) =>
+    text
+      .split('\n')
+      .map((line) => (/\blabel=/.test(line) ? line : line.replace(/ ramp /g, ' map=lin ')))
+      .join('\n');
   const heads = (text: string) => text.replace(/ read=&/g, ' play=&');
 
   it('opens a ramp rewritten as cells writes it, whether it is made or opened', () => {

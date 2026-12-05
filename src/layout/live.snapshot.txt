@@ -15,10 +15,11 @@ rhythm  live 8ae0fb9fe7b1fbb9
 drums  live bfb5b8afedede7a6
 swing  live 71a748a96ddb03bd
 advanced-meter  live 541788f69a5db2a0
+digits  live 0102d90b23eaba41
 strudel  live b6a86dc19343126e
 breve  live d4c8e0199e488b41
 canon  live c6297a2da0453640
-mirrors  live 9b01de86959f3fb9
+mirrors  live a9e7f9d5d035b166
 variations  live 78736d1579e3b4ce
 chance  live 7b97a2db8c576ac5
 fifths  live 7c7272017d3ebeef

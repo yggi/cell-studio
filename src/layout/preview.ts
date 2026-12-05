@@ -156,7 +156,7 @@ export function controlsOf(text: string): Control[] {
       return [{ kind: 'sliders', name, axes }];
     }
     // (a number 0…1 after its attributes and its words, `ramp .5`: a knob; anything else as written)
-    const tokens = line.split(/\s+/).filter((t) => !/^[a-z]+=/.test(t) && t !== 'ramp' && t !== 'wrap');
+    const tokens = line.split(/\s+/).filter((t) => !/^[a-z]+=/.test(t) && t !== 'ramp' && t !== 'edge');
     const value = tokens.length === 1 ? Number(tokens[0]) : NaN;
     return [Number.isFinite(value) && value >= 0 && value <= 1 ? { kind: 'knob', name, value } : { kind: 'text', name, text: line }];
   });
