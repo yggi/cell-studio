@@ -4,6 +4,7 @@
   import { Studio, setStudio } from './ui/state/studio.svelte';
   import Picker from './ui/Picker.svelte';
   import Shorten from './ui/Shorten.svelte';
+  import { normalisePiece } from './ui/normalisePiece';
   import Transport from './ui/Transport.svelte';
   import Held from './ui/Held.svelte';
   import MidiLight from './ui/MidiLight.svelte';
@@ -60,6 +61,32 @@
   // (a cell its toggle can't switch says why, a moment: cells' offProblem, yggi/cells#686; a new one each time, so the
   // same reason said again shows again)
   let offSaid = $state<{ text: string } | null>(null);
+  // Normalise (#432): the piece written in the canonical spelling, kept as it was for one Undo until it is edited again
+  let normalised = $state<{ before: string; after: string; rewrites: number } | null>(null);
+  function normalise() {
+    offSaid = { text: 'Normalising…' };
+    // (a moment's work on a long piece: the note is drawn first)
+    setTimeout(() => {
+      const r = normalisePiece(piece.code, { resolve: mine.resolve, ...(piece.locked.length ? { locked: piece.locked } : {}) });
+      if (r.kind === 'done') {
+        normalised = { before: piece.code, after: r.source, rewrites: r.rewrites };
+        piece.take(r.source);
+        offSaid = null;
+      } else
+        offSaid = {
+          text:
+            r.kind === 'same'
+              ? 'Nothing changed: the piece is already in the canonical spelling.'
+              : r.kind === 'unsafe'
+                ? 'Normalise would change a note, so nothing was applied.'
+                : 'Normalise reads a piece that compiles: fix its errors first.',
+        };
+    }, 40);
+  }
+  function undoNormalise() {
+    if (normalised) piece.take(normalised.before);
+    normalised = null;
+  }
   $effect(() => {
     if (!offSaid) return;
     const t = setTimeout(() => (offSaid = null), 2600);
@@ -351,6 +378,15 @@
       >
         Turn into a fragment
       </button>
+      <!-- (the whole piece, never offered while it is being written: decision 017) -->
+      <button class="unstyled extract-open" onclick={normalise}>Normalise</button>
+      {#if normalised && normalised.after === piece.code}
+        <p class="normalised" role="status">
+          Normalised: {normalised.rewrites}
+          {normalised.rewrites === 1 ? 'rewrite' : 'rewrites'}, every note as it was.
+          <button class="unstyled undo" onclick={undoNormalise}>Undo</button>
+        </p>
+      {/if}
     {/if}
     {#if extracting}
       <!-- (its own chunk, fetched on first use: extraction and recognition are cells' heaviest, and the page's script stays under the offline cache's 2 MiB) -->
@@ -443,6 +479,18 @@
   .extract-open:hover,
   .extract-open:focus-visible {
     color: var(--accent);
+  }
+  .normalised {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font: 500 var(--text-sm) var(--font-ui);
+  }
+  .undo {
+    margin-left: var(--space-2);
+    color: var(--accent);
+    font-weight: 700;
   }
   .convert {
     display: flex;
