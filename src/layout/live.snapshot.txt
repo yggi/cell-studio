@@ -8,6 +8,7 @@ clock  live 44b1af9b6bd29239
 voice  live eb0de4c5bc899cf1
 effects  live 1cd2e60cf45e7061
 band-pass  live 8f540faad1183186
+compressor  live 603d139a01e6b17f
 transpose  live fcfb610f72c75cc9
 twinkle  live a1d9f1d09d729a84
 chords  live 0971f46c8755dfa2
@@ -27,9 +28,10 @@ cycle  live 64ca6cbc2f9eb1c7
 circle  live 4db72249e5a43f9b
 arrangement  live cd457f07b88bbce7
 stereo  live deef230f340245ce
-waveforms  live 584a88bb57a91477
+waveforms  live 8c93543728ba997a
 moving  live 71dbd1d1ac8398ab
 ramps  live bb882559d1d2e96b
+helix  live c0afbb8445ee56e9
 noises  live b1ed4fedd68bfbfe
 style  live 17dc54a20a4a6a78
 grids  live a4300e5a77989738

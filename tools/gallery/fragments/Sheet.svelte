@@ -110,12 +110,12 @@
   // ── selection to fragment: Kinderlieder's vamp and bass ──
   const BEFORE = [
     '&key from diatonic(mode=ionian) C',
-    '&harm over=&key step=1m cycle=8 [0,2,4]!4 [4,6,8]!4',
+    '&harm over=&key step=1m%8 [0,2,4]!4 [4,6,8]!4',
     '&bassline over=&harm step=2n 0 0',
     '&bass, &bassOut from bass_performer &bassline',
   ];
   const SELECTED = new Set([1, 2]);
-  const FRAGMENT = ['&bassline from &key', '&harm over=&key step=1m cycle=8 [0,2,4]!4 [4,6,8]!4', '&bassline over=&harm step=2n 0 0'];
+  const FRAGMENT = ['&bassline from &key', '&harm over=&key step=1m%8 [0,2,4]!4 [4,6,8]!4', '&bassline over=&harm step=2n 0 0'];
   const AFTER = ['&key from diatonic(mode=ionian) C', '&bassline from my_vamp_bass &key', '&bass, &bassOut from bass_performer &bassline'];
 </script>
 

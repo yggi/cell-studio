@@ -5,7 +5,7 @@ import { attrsOf } from '@yggi/cells/edit';
 import { EXAMPLES, patch } from '@yggi/cells';
 import { depthsOf, formatEnd, positionOf, setDepth, spanOf, valueAt } from './depth';
 
-const text = '&eg map=adsr .01 .2 .3 .1\n&lfo loop=2 sin(12)\n&wob loop=4 sin(12)\n&v s=saw loop=C2 lpf=70..4800 * &eg lpq=8 # a voice';
+const text = '&eg map=adsr .01 .2 .3 .1\n&lfo hold loop=2 sin(12)\n&wob hold loop=4 sin(12)\n&v s=saw loop=C2 lpf=70..4800 * &eg lpq=8 # a voice';
 
 describe('a moving parameter’s range, read with its cells', () => {
   it('the ranges a line scales by cells, and nothing else', () => {

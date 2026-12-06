@@ -390,7 +390,7 @@ describe('Piece: a piece taking a person’s own fragment (#626)', () => {
     '&bar from bar &tempo',
     '&tempo step=100bpm',
     '&key from diatonic(mode=ionian) C',
-    '&harm over=&key step=1m cycle=8 [0,2,4]!4 [4,6,8]!4',
+    '&harm over=&key step=1m%8 [0,2,4]!4 [4,6,8]!4',
     '&bassline over=&harm step=2n 0 0',
     '&v s=sine loop=C3',
     '&out map=sample [&bassline * &v]',

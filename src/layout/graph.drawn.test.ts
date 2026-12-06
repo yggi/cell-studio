@@ -195,7 +195,7 @@ describe('a tape’s read heads are bulbs on it (decision 021)', () => {
 
   it('a head that takes more than its tape, or reads at a clock, stays a node of its own', () => {
     const src = (head: string) =>
-      ['&reel motor=1', '&mel step=1 0 2', '&v loop=C4', '&lfo loop=1 0 1', '&tape step=&reel write=&mel length=4', head, '&out loop=44k map=sample [&h * &v]'].join('\n');
+      ['&reel motor=1', '&mel step=1 0 2', '&v loop=C4', '&lfo hold loop=1 0 1', '&tape step=&reel write=&mel length=4', head, '&out loop=44k map=sample [&h * &v]'].join('\n');
     expect(buildGraph(compilePiece(src('&h read=&tape at=1'))).bulbs.get('h')).toBe('tape');
     expect(buildGraph(compilePiece(src('&h read=&tape at=1 level=&lfo'))).bulbs.has('h')).toBe(false);
     expect(buildGraph(compilePiece(src('&h read=&tape at=&reel'))).bulbs.has('h')).toBe(false);
@@ -368,7 +368,7 @@ describe('a wire carries its transform', () => {
         { kind: 'transpose', by: -7, unit: 'semitone' },
       ],
     ]);
-    const sum = '&t step=1 0 2\n&w loop=5 0 .2 0 -.2\n&v s=sine loop=C4\n&out loop=SAMPLE_RATE map=sample [(&t - &w[1:]) * &v]';
+    const sum = '&t step=1 0 2\n&w hold loop=5 0 .2 0 -.2\n&v s=sine loop=C4\n&out loop=SAMPLE_RATE map=sample [(&t - &w[1:]) * &v]';
     expect(edge(sum, 'w', 'v')).toMatchObject({ port: 'pitch', transforms: [[{ kind: 'pick', pick: { kind: 'slice', from: 1, to: null } }, { kind: 'negate' }]] });
   });
 
