@@ -83,7 +83,7 @@ describe('graph', () => {
 });
 
 describe('modulation: &mix_ [(&theme + &vibrato) * &voice]\n&out_ loop=44k map=sample &mix_', () => {
-  const src = '&m step=1\n&t step=&m 0 7\n&vib loop=4 0 .5 0 -.5\n&v loop=440\n&mix_ [(&t + &vib) * &v]\n&out_ loop=44k map=sample &mix_';
+  const src = '&m step=1\n&t step=&m 0 7\n&vib hold loop=4 0 .5 0 -.5\n&v loop=440\n&mix_ [(&t + &vib) * &v]\n&out_ loop=44k map=sample &mix_';
   const r = compilePiece(src);
   it('draws the modulator into the voice', () => {
     const g = buildGraph(r);
