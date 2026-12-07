@@ -12,6 +12,7 @@ compressor  live 603d139a01e6b17f
 transpose  live fcfb610f72c75cc9
 twinkle  live a1d9f1d09d729a84
 chords  live 0971f46c8755dfa2
+figures  live bb420697ecb653de
 rhythm  live 8ae0fb9fe7b1fbb9
 drums  live bfb5b8afedede7a6
 swing  live 71a748a96ddb03bd
