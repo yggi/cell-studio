@@ -13,7 +13,8 @@ describe('sections (decision 016)', () => {
 
   it('a voice takes the section that plays it, not its tag: stab, hook and pad apart though all are synths', () => {
     // (&sections: bassBar stabBar hookBar padBar beatBar rollBar riseBar)
-    expect([k('bass'), k('stab'), k('sawA'), k('sawB'), k('padv'), k('riser')]).toEqual([0, 1, 2, 2, 3, 6]);
+    // (the hook one copy of an instrument, &hookV, since cells v0.36.0)
+    expect([k('bass'), k('stab'), k('hookV'), k('padv'), k('riser')]).toEqual([0, 1, 2, 3, 6]);
     // (where no section reaches, the tag's: the riser's sweep, tagged rise)
     expect(k('up')).toBe(6);
   });

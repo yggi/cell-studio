@@ -318,14 +318,15 @@ describe('the tower layout', () => {
   };
 
   it('sits a mixer over the voices, between what it mixes', () => {
+    // (Hypercell's hook: a copy of an instrument of two detuned saws, cells v0.36.0, mixing its voices)
     const { layout, layers, between, strata } = laid('hypercell');
-    const sources = between.get('cell:hookPart')!.filter((id) => layout.position(id));
-    expect(layers.get('cell:hookPart')).toBe('mixer');
+    const sources = between.get('cell:hookV')!.filter((id) => layout.position(id));
+    expect(layers.get('cell:hookV')).toBe('mixer');
     expect(sources.length).toBeGreaterThan(1);
     const mean = sources.reduce((a, id) => a + layout.position(id)!.x, 0) / sources.length;
-    expect(layout.position('cell:hookPart')!.x).toBeCloseTo(mean, 0);
+    expect(layout.position('cell:hookV')!.x).toBeCloseTo(mean, 0);
     // (its band over the voices')
-    expect(strata.get('cell:hookPart')![1]).toBeLessThanOrEqual(strata.get(sources[0])![0] + 1e-6);
+    expect(strata.get('cell:hookV')![1]).toBeLessThanOrEqual(strata.get(sources[0])![0] + 1e-6);
     layout.destroy();
   });
 
