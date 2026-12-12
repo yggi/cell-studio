@@ -54,8 +54,9 @@ describe('drawn crossings', () => {
     }
     // the whole library (117 when this was written; 145 with five more pieces; 169 at cells v0.27.0, with the song in
     // sections, the radio in sections and Electro swing's form as a selector; 179 at cells v0.32.0, where the band's
-    // click, three cells, is drawn in the radio and the song)
-    expect(total).toBeLessThanOrEqual(180);
+    // click, three cells, is drawn in the radio and the song; 185 at cells v0.36.0, with three pieces new and Hypercell
+    // and Cellular Brothers on patches, their knobs drawn)
+    expect(total).toBeLessThanOrEqual(186);
   });
 });
 
