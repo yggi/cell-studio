@@ -61,6 +61,13 @@ export function nodeSections(program: CompileResult, model: GraphModel): Map<str
     const t = n.cell?.tags.find((x) => tags.has(x));
     if (t && !out.has(n.id)) out.set(n.id, tags.get(t)!);
   }
+  // (a voice no section or tag reaches, mixed into a cell that has one, takes the mix's: a copy's inner voices, `&hookV`'s
+  // `hookV_hookA` and `hookV_hookB`, take the section that plays the copy; not into the piece's sink, which mixes them all)
+  for (const e of model.edges) {
+    if (e.port !== 'mix' || out.has(e.from) || !out.has(e.to)) continue;
+    if (model.nodes.find((n) => n.id === e.to)?.cell?.sink) continue;
+    out.set(e.from, out.get(e.to)!);
+  }
   return out;
 }
 
