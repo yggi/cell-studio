@@ -5,6 +5,7 @@
   import { getGraphContext } from '../context';
   import CellLink from '../CellLink.svelte';
   import ParamRows from '../ParamRows.svelte';
+  import { lineReading, offersReading } from '../reading';
   import Section from './Section.svelte';
 
   let {
@@ -28,6 +29,11 @@
   const cell = $derived(ctx.program.cells.get(name));
   const showing = $derived(cell ? effectiveShow(ctx.program, name) : null);
   const fits = $derived(cell ? FITS[kindOf(ctx.program, name)] : []);
+  // a line's reading (events, held, ramped): offered on a line, and on any cell written hold or ramp
+  const reading = $derived.by(() => {
+    const r = lineReading(words.braid);
+    return cell && offersReading(kindOf(ctx.program, name), r) ? r : null;
+  });
   // "Shown as a meter: …", or "Shown as braid: …" (the meaning names it, or the show does)
   const meaningOf = (show: string) => (SHOW_MEANING as Record<string, string | undefined>)[show] ?? ctx.program.plugins.get(show)?.meaning ?? 'a plugin of the piece';
   const shownAs = (show: string) => (/^(a|an|the|its|one) /.test(meaningOf(show)) ? `as ${meaningOf(show)}` : `as ${show}: ${meaningOf(show)}`);
@@ -35,7 +41,7 @@
 
 <Section title="Settings">
   {#if multiline}<p class="hint">This mix spans several lines: change it in the code.</p>{/if}
-  <ParamRows {name} {source} {names} shows={fits} audio={!!cell && !cell.sink && !cell.mix && /^loop=/m.test(words.attrs.join('\n')) && cell.freq >= 20} {onedit} />
+  <ParamRows {name} {source} {names} shows={fits} audio={!!cell && !cell.sink && !cell.mix && /^loop=/m.test(words.attrs.join('\n')) && cell.freq >= 20} {reading} {onedit} />
   {#if showing && fits.length > 1}
     <p class="aside">
       Shown {shownAs(showing.show)}{#if showing.from !== 'set' && showing.from !== 'inferred'}, as <CellLink name={showing.from} /> is{/if}.
