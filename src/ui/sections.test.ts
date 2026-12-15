@@ -15,6 +15,8 @@ describe('sections (decision 016)', () => {
     // (&sections: bassBar stabBar hookBar padBar beatBar rollBar riseBar)
     // (the hook one copy of an instrument, &hookV, since cells v0.36.0)
     expect([k('bass'), k('stab'), k('hookV'), k('padv'), k('riser')]).toEqual([0, 1, 2, 3, 6]);
+    // (the copy's inner voices, mixed into it, take its section: #749)
+    expect([k('hookV_hookA'), k('hookV_hookB')]).toEqual([2, 2]);
     // (where no section reaches, the tag's: the riser's sweep, tagged rise)
     expect(k('up')).toBe(6);
   });
