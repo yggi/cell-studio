@@ -2,7 +2,8 @@
   /**
    * A cell's parameters as rows (`over &mode`, `step &bar` …); none on an empty
    * cell. Tap a row to edit it, + add for a new one — both in the shared
-   * pop-up: the key, a smart line for the value, Delete.
+   * pop-up: the key, a smart line for the value, Delete. A line's reading (events, held, ramped) is a switch above
+   * them: its clock (step= or loop=) is a row, a rate, and holds nothing by itself (#743).
    */
   import EditPop from './EditPop.svelte';
   import { PARAM_KEYS, suggestValue } from './suggest';
@@ -11,6 +12,7 @@
   import { DOUGH_PARAMS, DOUGH_SOURCES } from '@yggi/cells/library';
   import { parse } from '@yggi/cells';
   import { canonicalParam } from '@yggi/cells/inspect';
+  import { READINGS, withReading, type LineReading } from './reading';
 
   let {
     name,
@@ -18,6 +20,7 @@
     names,
     shows = [],
     audio,
+    reading = null,
     onedit,
   }: {
     name: string;
@@ -27,6 +30,8 @@
     shows?: readonly string[];
     /** Loops at audio rate (loop= of 20 Hz or more): only then are sound parameters offered. */
     audio: boolean;
+    /** How the line reads its steps; null where the cell is no line (no switch shown). */
+    reading?: LineReading | null;
     onedit: (source: string) => void;
   } = $props();
 
@@ -79,6 +84,23 @@
     onedit(setAttr(source, name, from, null));
   }
 </script>
+
+{#if reading}
+  <div class="reading" role="radiogroup" aria-label="Reads its steps as">
+    {#each READINGS as [r, label, means] (r)}
+      <button
+        role="radio"
+        aria-checked={reading === r}
+        class="unstyled"
+        class:on={reading === r}
+        title={means}
+        onclick={() => reading !== r && onedit(withReading(source, name, r))}
+      >
+        {label}
+      </button>
+    {/each}
+  </div>
+{/if}
 
 <div class="rows">
   {#each rows as [k, v]}
@@ -146,6 +168,28 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* the reading: one of three, as the library's views are */
+  .reading {
+    display: flex;
+    align-self: flex-start;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .reading button {
+    padding: 6px 12px;
+    font: 600 13px var(--font-ui);
+    color: var(--text-muted);
+  }
+  .reading button.on {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .reading button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .add {
     align-self: flex-start;
