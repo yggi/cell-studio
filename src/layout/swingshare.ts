@@ -1,6 +1,3 @@
-import type { CompileResult } from '@yggi/cells';
-import { attrValue, splitComment } from '@yggi/cells/edit';
-
 /**
  * A meter's swing as the details set it (#701, `docs/notes/701-meter-wheel.md`): the attribute's text, `swing=8n:2/3` or
  * `swing=8n:.6,16n:.5`, read as levels with their shares, and written back with one share moved. Pure: the sheet's
@@ -84,17 +81,4 @@ export function settle(share: number): number {
 /** The `swing=` value with level `i`'s share set to `share`, the other levels as written. */
 export function withShare(levels: readonly SwingLevel[], i: number, share: number): string {
   return levels.map((l, k) => `${l.level}:${k === i ? shareText(share) : l.text}`).join(',');
-}
-
-/**
- * The `swing=` value as it is written on the line of meter `name`: its own line, or the `from` line that gives it
- * (`&bar swing=8n:2/3 from bar &tempo`, which `attrsOf` doesn't read: decision 065, a from line declares none of the text's own);
- * undefined where there is none, or the cell isn't there.
- */
-export function writtenSwing(result: CompileResult, source: string, name: string): string | undefined {
-  const take = result.takes?.find((t) => t.gave.some((n) => n.replace(/^&/, '') === name));
-  const line = take?.span.line ?? result.cells.get(name)?.span.line;
-  if (line === undefined) return undefined;
-  const text = source.split('\n')[line - 1];
-  return text === undefined ? undefined : attrValue(splitComment(text)[0], 'swing')?.base;
 }

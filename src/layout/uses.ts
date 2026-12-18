@@ -55,6 +55,15 @@ export function plateHeight(name: string, folded: readonly string[] = []): numbe
  * How a group's plate names its line (#505): as cells writes it since decision 065, `from` and the fragment's id,
  * bare where it is a word (`from gm_kit`), quoted where it is not (a host's own id with a space: every seed id is a word since cells v0.16.0).
  */
+/**
+ * Whether &name is a head of a template's copy (`&bar swing=8n:2/3 from bar &tempo`, decision 065, #725): its attributes
+ * are written on the `from` line, which declares none of the text's own, and cells' `attrsOf` reads them there. A cell a
+ * collection gives (`&kick, &hat from gm_kit`), or a line that takes no argument (`&bass from ensemble_bass`), has no
+ * head of its own, as cells' `attrsOf` reads it: its sheet writes its own line first.
+ */
+export const isTemplateHead = (result: CompileResult, name: string): boolean =>
+  !!result.takes?.some((t) => !!t.args && Object.keys(t.args).length > 0 && !!t.names?.some((n) => n.replace(/^&/, '') === name));
+
 export const fromLabel = (id: string): string => (/^[A-Za-z_][\w]*$/.test(id) ? `from ${id}` : `from "${id}"`);
 /**
  * A group's key on its cells, first among their tags: the cluster the layout lays them out in. Internal, never drawn (the

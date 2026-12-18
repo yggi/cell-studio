@@ -20,7 +20,7 @@
   import Settings from './sheet/Settings.svelte';
   import SwingShare from './sheet/SwingShare.svelte';
   import SheetName from './sheet/SheetName.svelte';
-  import { fromLabel } from '../layout/uses';
+  import { fromLabel, isTemplateHead } from '../layout/uses';
 
   let {
     name,
@@ -66,6 +66,8 @@
   const names = $derived([...ctx.program.cells.values()].filter((c) => !c.implicit && c.name !== name).map((c) => c.name));
   const words = $derived(declWords(source, name));
   const multiline = $derived(spansLines(source, name));
+  // a template copy's head (#725): no line of its own, its settings on the from line
+  const head = $derived(!words && isTemplateHead(ctx.program, name));
   // the name, edited where it's shown
   const rename = new Rename(
     () => name,
@@ -87,7 +89,7 @@
       <p class="given">
         From {#if onfragment}<button class="unstyled link" onclick={() => onfragment(given)} title="Open {given}, heard alone"><code>{fromLabel(given)}</code></button>{:else}<code>
             {fromLabel(given)}
-          </code>{/if}: an edit writes its line into the piece, in its place.
+          </code>{/if}{#if head}: its settings are written on that line.{:else}: an edit writes its line into the piece, in its place.{/if}
       </p>
     {/if}
     <CellPicture {name} />
@@ -96,7 +98,7 @@
     {#if given === undefined}<Depths {name} {source} {onedit} />{/if}
     <!-- (a taken bar's too: its head is where the swing= is written; one at 1/2 leans nothing, and still has its slider) -->
     {#if cell.meter}<SwingShare {name} {source} {onedit} />{/if}
-    {#if words}<Settings {name} {source} {words} {multiline} {names} {onedit} />{/if}
+    {#if words || head}<Settings {name} {source} {words} {multiline} {names} {onedit} />{/if}
     <Connections {name} />
     <More {name} {source} />
     <Actions {name} {source} deletable={!!words && given === undefined} {pinned} {onpin} {onshowcode} {onclose} {onedit} />
