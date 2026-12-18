@@ -39,6 +39,8 @@ const FUNCTIONS: readonly [string, string][] = [
   ['scan(27 23 26 24)', 'scan — a 4/4 bar, the first beat long'],
   ['scan(28 37 35)', 'scan — a waltz bar, beat 2 early'],
   ['sin(12, 0..1)', 'sin(n, lo..hi) — one cycle of a sine in n steps, from lo to hi (a waveform; a share reads 0..1)'],
+  ['brown(64, .06, 0..1)', 'brown(n, step, lo..hi) — a walk of n values by steps of ±step (a share of the range), from the middle, back to it at the lap'],
+  ['brown(64, .06, 0..1, .3)', 'brown(n, step, lo..hi, start) — the walk begun at start, and back to it at the lap'],
   ['degree(&x, 1)', 'degree(&x, n) — &x moved n steps up its table (a degree up the scale)'],
   ['inverse(&x)', 'inverse(&x) — &x mirrored within its table (inversion in the scale)'],
 ];

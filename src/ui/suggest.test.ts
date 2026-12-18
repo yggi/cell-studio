@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lastWord, nudge, numberToken, suggest, suggestValue } from './suggest';
+import { compilePiece } from '../compile';
 
 const names = ['theme', 'tune', 'bar', 'm1', 'm2'];
 
@@ -25,6 +26,11 @@ describe('suggest', () => {
     expect(suggest('sc', names).some((s) => s.kind === 'function')).toBe(false);
     expect(suggest('sc', names, true).map((s) => s.text)).toContain('scan(2 2 1 2 2 2 1)');
     expect(suggest('sca', names, true).map((s) => s.text)).toContain('scan(2 2 1 2 2 2 1)');
+  });
+  it('offers a walk, with a start or from the middle, and each compiles as a line', () => {
+    const walks = suggest('br', names, true).map((s) => s.text);
+    expect(walks).toEqual(['brown(64, .06, 0..1)', 'brown(64, .06, 0..1, .3)']);
+    for (const w of walks) expect(compilePiece(`&bar meter("4/4") step=100bpm\n&walk ramp step=8n seed=3 ${w}\n&v s=saw lpf=180..2400 * &walk\n&out [&v]`).diagnostics).toEqual([]);
   });
   it('finds the word being typed, brackets included', () => {
     expect(lastWord('0 2 &m1[<')).toEqual({ before: '0 2 ', word: '&m1[<' });
