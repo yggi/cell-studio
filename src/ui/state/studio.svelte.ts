@@ -12,6 +12,7 @@ import type { FoldAnswer, FoldJob } from '../fold.worker';
 import { loudness, renderLength, renderPiece, wav } from '../../audio/render';
 import { transportClock } from '../../audio/clock.svelte';
 import { installDebugHook } from '../../debugHook';
+import { decodeShared, sharedPart } from '../../shared';
 import type { RunController } from '../perfrun';
 import { Piece } from './piece.svelte';
 import { Playback } from './playback.svelte';
@@ -106,6 +107,8 @@ export class Studio {
   constructor() {
     // (the person's own fragments kept in this browser: every compile reads through them once they are read, #626)
     void mine.load();
+    // (a text the address carries, from cells' docs site: opened, and the address left without it, #761)
+    if (typeof location !== 'undefined') void this.#openShared(location.hash);
     // `window.cellStudio`, for measuring from outside (docs/testing.md): the open piece as written
     installDebugHook(
       () => this.piece.result,
@@ -393,6 +396,18 @@ export class Studio {
    * `name` is: the piece open now, laid out afresh, stopped; what was open is replaced as a file replaces it, unasked
    * and unsaved (a piece saved here stays saved). A card or a file still being read gives way to it.
    */
+  /** The text an address's `#cells=` carries, opened as a piece (#761); a part that isn't one opens nothing, said. */
+  async #openShared(hash: string): Promise<void> {
+    const part = sharedPart(hash);
+    if (part === null) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const mine = this.#choice;
+    const text = await decodeShared(part);
+    if (mine !== this.#choice) return;
+    if (text === null) this.view.message = 'The link carries no text this can read.';
+    else this.openSource(text, 'shared.cells');
+  }
+
   openSource(source: string, name = fileName(source)): void {
     ++this.#choice;
     this.#opened({ kind: 'file', name }, source);
