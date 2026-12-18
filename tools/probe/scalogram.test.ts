@@ -10,7 +10,7 @@ import { describe, it } from 'vitest';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildGraph } from '../../src/layout/drawn';
-import { codeShifts, compileSource, eventsBetween, EXAMPLES, plan } from '@yggi/cells';
+import { codeShifts, compileSource, eventsBetween, EXAMPLES, plan, resolveSeed } from '@yggi/cells';
 import { scoreBoundaries as score } from '@yggi/cells/time';
 import { lawAt, pieceTime, sections } from '@yggi/cells/inspect';
 import { type Boundary, cones, grid, listening, MOST_RATE, novelty, PER_OCTAVE, reach, type Scalogram, scalograms, sectionsOver, SIGNALS, splices, swells } from '@yggi/cells/time';
@@ -56,6 +56,7 @@ describe.runIf(process.env.PROBE)('the rhythm scalogram', () => {
     log(`a peak matches a cell when within 1/6 octave of its step or its turn; * a match, ½ a half (or ⅓) of a peak that matches\n`);
     const tally = Object.fromEntries(SIGNALS.map((s) => [s, { peaks: 0, matched: 0, harmonic: 0, slow: 0 }]));
     const short: string[] = [];
+    const failed: string[] = [];
     // (the cones against the boundaries: a row a piece and a set of boundaries)
     const scored: { key: string; set: string; n: number; tolerance: number; chance: number; by: Record<string, { precision: number; recall: number }> }[] = [];
     // (the same boundaries against the novelty and the swells: each signal alone, and the three of the combined chart)
@@ -69,8 +70,12 @@ describe.runIf(process.env.PROBE)('the rhythm scalogram', () => {
     for (const [key, p] of Object.entries(EXAMPLES)) {
       if (only && !only.includes(key)) continue;
       if (tag && !new RegExp(`tags="[^"]*\\b${tag}\\b`).test(p.source)) continue;
-      const program = compileSource(p.source);
-      if (!program.ok) continue;
+      // (with the seed library's resolver, so a piece with a from line compiles, #734; one that still doesn't is named below)
+      const program = compileSource(p.source, undefined, { resolve: resolveSeed });
+      if (!program.ok) {
+        failed.push(`${key}: ${program.diagnostics.find((d) => d.severity === 'error')?.message ?? 'no plan'}`);
+        continue;
+      }
       // (one length of the piece, as the transport has it: the whole piece if it ends, its cycle if it loops)
       const time = pieceTime(program);
       // (LENGTH=s: a length of its own instead, from the start: a day's first ten minutes, say)
@@ -221,6 +226,7 @@ describe.runIf(process.env.PROBE)('the rhythm scalogram', () => {
       if (sheets) writeFileSync(join(sheets, `${key}.json`), JSON.stringify(out));
     }
     log(`\nleft out, shorter than ${SHORTEST} s: ${short.join(', ') || 'none'}`);
+    log(`left out, not compiled: ${failed.join('; ') || 'none'}`);
     log('\nsignal     peaks  on a cell  a harmonic  at ≥ 4 s');
     for (const s of SIGNALS) {
       const t = tally[s];
