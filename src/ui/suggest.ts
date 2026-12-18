@@ -2,7 +2,7 @@
  * Autocomplete for the braid editors: what the word being typed could become.
  * Pure, so it's tested on its own.
  */
-import { CORE } from '@yggi/cells/inspect';
+import { ATTRIBUTES, CORE } from '@yggi/cells/inspect';
 
 export interface Suggestion {
   /** What replaces the word. */
@@ -106,6 +106,13 @@ export function nudge(t: string, by: number): string {
 
 /** The parameters a cell can have, in the order the editor offers them, with what each means. */
 export const PARAM_KEYS: readonly [string, string][] = Object.entries(CORE).map(([k, a]) => [k, a.help]);
+
+/**
+ * The settings offered for a template copy's head on its `from` line (#725): what the piece overrides on this use, the
+ * keys the examples write on a head (label, tags, swing, loop) and the two a meter's or a line's head reads (show, legato).
+ * `off` is the sheet's toggle, not a row.
+ */
+export const HEAD_KEYS: readonly [string, string][] = (['label', 'tags', 'show', 'swing', 'legato', 'loop'] as const).map((k) => [k, ATTRIBUTES[k]?.help ?? '']);
 
 /**
  * Suggestions for a parameter's value, by key: cells and scales for over=;

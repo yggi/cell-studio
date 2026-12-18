@@ -3,10 +3,11 @@
    * A cell's parameters as rows (`over &mode`, `step &bar` …); none on an empty
    * cell. Tap a row to edit it, + add for a new one — both in the shared
    * pop-up: the key, a smart line for the value, Delete. A line's reading (events, held, ramped) is a switch above
-   * them: its clock (step= or loop=) is a row, a rate, and holds nothing by itself (#743).
+   * them: its clock (step= or loop=) is a row, a rate, and holds nothing by itself (#743). A template copy's head (`head`,
+   * #725) lists what its `from` line writes, and offers only what a head takes (`HEAD_KEYS`).
    */
   import EditPop from './EditPop.svelte';
-  import { PARAM_KEYS, suggestValue } from './suggest';
+  import { HEAD_KEYS, PARAM_KEYS, suggestValue } from './suggest';
   import { SHOW_MEANING } from '../layout/show';
   import { attrsOf, setAttr, setTiming } from '@yggi/cells/edit';
   import { DOUGH_PARAMS, DOUGH_SOURCES } from '@yggi/cells/library';
@@ -21,6 +22,7 @@
     shows = [],
     audio,
     reading = null,
+    head = false,
     onedit,
   }: {
     name: string;
@@ -32,13 +34,15 @@
     audio: boolean;
     /** How the line reads its steps; null where the cell is no line (no switch shown). */
     reading?: LineReading | null;
+    /** A template copy's head: its settings are its `from` line's. */
+    head?: boolean;
     onedit: (source: string) => void;
   } = $props();
 
   const attrs = $derived(attrsOf(source, name));
   const rows = $derived([...attrs].filter(([k]) => k !== 'off'));
-  const allKeys = $derived<readonly [string, string][]>(audio ? [...PARAM_KEYS, ...Object.entries(DOUGH_PARAMS)] : PARAM_KEYS);
-  const meanings = new Map<string, string>([...PARAM_KEYS, ...Object.entries(DOUGH_PARAMS)]);
+  const allKeys = $derived<readonly [string, string][]>(head ? HEAD_KEYS : audio ? [...PARAM_KEYS, ...Object.entries(DOUGH_PARAMS)] : PARAM_KEYS);
+  const meanings = new Map<string, string>([...PARAM_KEYS, ...Object.entries(DOUGH_PARAMS), ...HEAD_KEYS]);
   // (an alias, Strudel's or dough's name, means ours: cutoff is lpf)
   const meaning = { get: (k: string) => meanings.get(k) ?? meanings.get(canonicalParam(k)) };
   // what is set, by our names: lpf isn't offered beside a cutoff

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { setAttr } from '@yggi/cells/edit';
+import { attrsOf, setAttr } from '@yggi/cells/edit';
 import { compilePiece } from '../compile';
-import { DETENTS, SHARE_RANGE, settle, shareText, swingLevels, withShare, writtenSwing } from './swingshare';
+import { DETENTS, SHARE_RANGE, settle, shareText, swingLevels, withShare } from './swingshare';
 
 describe('a meter’s swing as the details set it (#701)', () => {
   it('reads the levels of a swing= value, each with its share', () => {
@@ -46,10 +46,10 @@ describe('a meter’s swing as the details set it (#701)', () => {
 
   const PIECE = (head: string) => `${head}\n&tempo step=free(120bpm, 60..240)\n&a step=8n 0 2\n&v s=sine loop=C4\n&out loop=SAMPLE_RATE map=sample [&a * &v]\n`;
 
-  it('reads the swing= as written on a taken bar’s head, its own line, and a cell’s', () => {
+  it('reads the swing= as written on a taken bar’s head, its own line, and a cell’s (cells’ attrsOf)', () => {
     const at = (head: string) => {
       const source = PIECE(head);
-      return writtenSwing(compilePiece(source), source, 'bar');
+      return attrsOf(source, 'bar').get('swing');
     };
     expect(at('&bar swing=8n:2/3 from bar &tempo')).toBe('8n:2/3');
     expect(at('&bar meter("4/4") step=&tempo swing=8n:.6,16n:.5')).toBe('8n:.6,16n:.5');
@@ -59,7 +59,7 @@ describe('a meter’s swing as the details set it (#701)', () => {
 
   it('rewrites the swing= of a taken bar, and the piece plays the share it was moved to', () => {
     const source = PIECE('&bar swing=8n:2/3 from bar &tempo');
-    const levels = swingLevels(writtenSwing(compilePiece(source), source, 'bar'))!;
+    const levels = swingLevels(attrsOf(source, 'bar').get('swing'))!;
     expect(levels.length).toBe(1);
     for (const share of [0.5, 0.58, 2 / 3, 0.72]) {
       const next = setAttr(source, 'bar', 'swing', withShare(levels, 0, share));

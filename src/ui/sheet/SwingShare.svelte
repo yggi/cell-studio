@@ -6,16 +6,15 @@
    * value is shown and nothing is written. A share that is a cell's (`swing=8n:&lean`) says whose it is: that cell's own
    * control (its sheet) moves it, and a free one has its slider in the sheet's free values. The wheel has no handle for it.
    */
-  import { setAttr } from '@yggi/cells/edit';
-  import { DETENTS, SHARE_RANGE, settle, shareText, swingLevels, withShare, writtenSwing } from '../../layout/swingshare';
-  import { getGraphContext } from '../context';
+  import { attrsOf, setAttr } from '@yggi/cells/edit';
+  import { DETENTS, SHARE_RANGE, settle, shareText, swingLevels, withShare } from '../../layout/swingshare';
   import CellLink from '../CellLink.svelte';
   import Section from './Section.svelte';
 
   let { name, source, onedit }: { name: string; source: string; onedit: (source: string) => void } = $props();
-  const ctx = getGraphContext();
 
-  const written = $derived(writtenSwing(ctx.program, source, name));
+  // (its own line, or the from line that gives it: cells' attrsOf reads both, #725)
+  const written = $derived(attrsOf(source, name).get('swing'));
   const levels = $derived(swingLevels(written));
   // (`swing=&swing`: the whole attribute is a cell's)
   const wholeCell = $derived(/^&([\w.-]+)$/.exec(written ?? '')?.[1] ?? null);

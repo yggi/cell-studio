@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { compilePiece } from '../compile';
 import { buildGraph, usesOf } from './drawn';
-import { fromLabel, groupKey, groupOfTag, plateHeight, useGroups } from './uses';
+import { EXAMPLES } from '@yggi/cells';
+import { attrsOf, setAttr } from '@yggi/cells/edit';
+import { fromLabel, groupKey, groupOfTag, isTemplateHead, plateHeight, useGroups } from './uses';
 
 const KIT = '&bd, &rim, &sd, &cp, &lt, &hh, &ph, &mt, &oh, &ht, &cr, &rd, &claves from gm_kit\n&bar meter("4/4") step=100bpm\n&beat step=8n &bd ~ &hh ~ &sd ~ &hh [&bd,&hh]';
 const IDLE = ['rim', 'cp', 'lt', 'ph', 'mt', 'oh', 'ht', 'cr', 'rd', 'claves'];
@@ -64,5 +66,43 @@ describe('a use’s plate (#505)', () => {
   it('names its line as cells writes it since decision 065: from and the id, quoted where the id is not a word', () => {
     expect(fromLabel('gm_kit')).toBe('from gm_kit');
     expect(fromLabel('4/4 swung on 8n')).toBe('from "4/4 swung on 8n"');
+  });
+});
+
+describe("a template copy's head and its settings (#725)", () => {
+  // every example's from lines that take an argument, with the heads they name
+  const lines = Object.entries(EXAMPLES).flatMap(([key, { source }]) => {
+    const r = compilePiece(source);
+    return (r.takes ?? []).flatMap((t) =>
+      t.args && Object.keys(t.args).length && t.names?.length ? [{ key, source, r, names: (t.names ?? []).map((n) => n.replace(/^&/, '')), line: t.span.line }] : [],
+    );
+  });
+
+  it('every head an example writes attributes on lists them all as its settings', () => {
+    let written = 0;
+    for (const { key, source, r, names, line } of lines) {
+      for (const n of names) expect(isTemplateHead(r, n), `${key} &${n}`).toBe(true);
+      // what the from line writes before `from`, word by word: each key=value is a row of one of its heads
+      const before = source.split('\n')[line - 1]!.split(/\sfrom\s/)[0]!;
+      const keys = [...before.matchAll(/(?:^|\s)([a-z]+)=/g)].map((m) => m[1]!);
+      if (keys.length) written++;
+      expect(names.flatMap((n) => [...attrsOf(source, n).keys()]).sort(), key).toEqual(keys.sort());
+    }
+    // (about 36 heads carried attributes over the 96 examples of #725: far fewer means the count tests nothing)
+    expect(written).toBeGreaterThan(20);
+  });
+  it("an edit of a head's setting rewrites its from line alone, the other lines byte for byte", () => {
+    for (const { source, names, line } of lines) {
+      const next = setAttr(source, names[0]!, 'label', '"moved"').split('\n');
+      const was = source.split('\n');
+      expect(next.length).toBe(was.length);
+      for (let i = 0; i < was.length; i++) if (i !== line - 1) expect(next[i]).toBe(was[i]);
+      expect(next[line - 1]).toContain('label="moved"');
+    }
+  });
+  it('a cell a collection gives, or one of its own, is no head', () => {
+    const r = compilePiece(KIT);
+    expect(isTemplateHead(r, 'bd')).toBe(false);
+    expect(isTemplateHead(r, 'beat')).toBe(false);
   });
 });
