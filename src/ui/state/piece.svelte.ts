@@ -13,7 +13,7 @@ import {
   withLockfile,
   writePiece,
 } from '@yggi/cells';
-import { addCell, freeIndex, freeList, offProblem, setFree, setOff, setShift, withHeld } from '@yggi/cells/edit';
+import { addCell, controlsOf, freeIndex, freeList, offProblem, setFree, setOff, setShift, withHeld } from '@yggi/cells/edit';
 import { mainTempo, pieceStats, sections } from '@yggi/cells/inspect';
 import { isMidiText, parseMidiText } from '@yggi/cells/midi';
 import { auditionOf, compilePiece, documentParts, migrated, ownLine } from '../../compile';
@@ -150,6 +150,8 @@ export class Piece {
   /** Its numbers (engine/stats.ts), for the sidebar's Stats: a MIDI text's are the cells it plays through. */
   readonly stats = $derived(pieceStats(this.program, this.graph, this.good.source.code));
   readonly shifts = $derived(codeShifts(this.program));
+  /** Its free()s as controls, each with the address MIDI learn binds (cells' `controlsOf`, #747). */
+  readonly controls = $derived(controlsOf(this.program, this.good.source.code));
   readonly muted = $derived(this.program.off);
   /** What can sound (engine/routing.ts). */
   readonly routed = $derived(routing(this.program, this.muted));

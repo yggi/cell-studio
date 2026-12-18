@@ -1,10 +1,9 @@
 /**
- * MIDI learn, the pure part: which knob a message comes from, where a free() is (its cell and what it sets, which an
- * edit elsewhere doesn't move), what a knob or a pad makes of it (through the control's own scale: `free.ts`), and soft
- * takeover. The state that uses it is `state/learn.svelte.ts`; the page is docs/ui/midi.md.
+ * MIDI learn, the pure part: which knob a message comes from, what a knob or a pad makes of a control (through its own
+ * scale), and soft takeover. A control and its address (its cell and what it sets, which an edit elsewhere doesn't
+ * move) are cells' (`controlsOf`, `controlAt`, #747). The state that uses it is `state/learn.svelte.ts`; the page is docs/ui/midi.md.
  */
-import type { FreeSpec } from '@yggi/cells';
-import { freeAt, freePosition, freeSteps } from './free';
+import { controlPosition, controlValue, type Control } from '@yggi/cells/edit';
 
 /** A knob, fader or pad: a control change or a note, on a channel (0–15); and the controller it was learned from (its input's name), where known. */
 export interface Knob {
@@ -29,40 +28,13 @@ export const sameKnob = (a: Knob, b: Knob) => a.kind === b.kind && a.channel ===
 /** A knob in words: "CC 7", "note 36", on a channel other than the first "CC 7 ch 2". */
 export const knobName = (k: Knob) => `${k.kind === 'cc' ? 'CC' : 'note'} ${k.number}${k.channel ? ` ch ${k.channel + 1}` : ''}`;
 
-type Cells = ReadonlyMap<string, { readonly name: string; readonly frees: readonly FreeSpec[] }>;
-
-const what = (f: FreeSpec) => (f.key === 'param' ? `param:${f.param ?? ''}` : f.key);
-
-/**
- * Where a free() is: its cell and what it sets ("bar/step", "fx/param:lpf"; a second of the same in one cell "…#1").
- * Not its place in reading order, which an edit above it moves. The free() is found by where it's written; '' if it isn't.
- */
-export function freePlace(cells: Cells, spec: Pick<FreeSpec, 'span'>): string {
-  for (const c of cells.values()) {
-    const i = c.frees.findIndex((f) => f.span.line === spec.span.line && f.span.col === spec.span.col);
-    if (i < 0) continue;
-    const f = c.frees[i]!;
-    const nth = c.frees.slice(0, i).filter((g) => what(g) === what(f)).length;
-    return `${c.name}/${what(f)}${nth ? `#${nth}` : ''}`;
-  }
-  return '';
-}
-
-/** The free() at a place (`freePlace`), as the code is now. */
-export function freeAtPlace(cells: Cells, place: string): FreeSpec | undefined {
-  const slash = place.indexOf('/');
-  const c = cells.get(place.slice(0, slash));
-  return c?.frees.find((f) => freePlace(cells, f) === place);
-}
-
 /**
  * A pad's value: the pad learned picks the first choice (or step), the ones above it the next ones
  * (a keypad's sixteen keys on sixteen pads). A pad below or past the end picks nothing.
  */
-export function padValue(f: FreeSpec, learned: number, note: number): number | null {
+export function padValue(c: Control, learned: number, note: number): number | null {
   const i = note - learned;
-  const steps = freeSteps(f);
-  return i < 0 || i > steps ? null : freeAt(f, i / steps);
+  return i < 0 || i > c.steps ? null : controlValue(c, i / c.steps);
 }
 
 /** Soft takeover: where the knob was last (0..1, null before it moved), and the value it set last (null if none yet). */
@@ -79,18 +51,18 @@ export const LOOSE: Takeover = { knob: null, set: null };
  * the value or lands within a knob's step of it; until then the value stays (nothing jumps) and the knob's place is
  * the gap to show.
  */
-export function takeover(f: FreeSpec, state: Takeover, at: number, now: number): { value: number | null; state: Takeover } {
-  const here = freePosition(f, now);
+export function takeover(c: Control, state: Takeover, at: number, now: number): { value: number | null; state: Takeover } {
+  const here = controlPosition(c, now);
   const held = state.set !== null && state.set === now;
   const passed = state.knob !== null && (state.knob - here) * (at - here) <= 0;
   if (held || passed || Math.abs(at - here) <= 1 / 127) {
-    const value = freeAt(f, at);
+    const value = controlValue(c, at);
     return { value, state: { knob: at, set: value } };
   }
   return { value: null, state: { knob: at, set: state.set } };
 }
 
-/** What this browser keeps: the knobs learned, by piece title and free() place, and whether moves are sent back. */
+/** What this browser keeps: the knobs learned, by piece title and control address, and whether moves are sent back. */
 export interface Learned {
   readonly echo: boolean;
   readonly pieces: Readonly<Record<string, Readonly<Record<string, Knob>>>>;
