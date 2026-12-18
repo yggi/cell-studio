@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
-import { freePosition } from '../free';
-import { freeAtPlace, freePlace, knobOf, LOOSE, padValue, readLearned, sameKnob, takeover, type Knob, type Learned, type Takeover } from '../learn';
+import { controlAt, controlPosition } from '@yggi/cells/edit';
+import { controlOf } from '../free';
+import { knobOf, LOOSE, padValue, readLearned, sameKnob, takeover, type Knob, type Learned, type Takeover } from '../learn';
 import { storageKey } from '../../storageKey';
 import type { FreeSpec } from '@yggi/cells';
 import type { Midi } from './midi.svelte';
@@ -146,7 +147,7 @@ export class Learn {
 
   /** Where a free() is, as bindings name it ('' if it isn't in the piece). */
   placeOf(spec: Pick<FreeSpec, 'span'>): string {
-    return freePlace(this.#piece.program.cells, spec);
+    return controlOf(this.#piece.controls, spec)?.address ?? '';
   }
 
   /** Wait for a knob for the control at a place (Esc, or `cancel`, stops waiting); asked again, stop waiting. */
@@ -187,10 +188,11 @@ export class Learn {
   moved(spec: FreeSpec, value: number): void {
     if (!this.echo) return;
     this.#fresh();
-    const place = this.placeOf(spec);
+    const control = controlOf(this.#piece.controls, spec);
+    const place = control?.address ?? '';
     const knob = this.bindings[place];
-    if (knob?.kind !== 'cc') return;
-    const at = freePosition(spec, value);
+    if (!control || knob?.kind !== 'cc') return;
+    const at = controlPosition(control, value);
     this.#midi.echo(knob.from, [0xb0 | knob.channel, knob.number, Math.round(at * 127)]);
     this.#takeover.set(place, { knob: at, set: null });
     this.#gap(place, null);
@@ -205,10 +207,10 @@ export class Learn {
     const m = knobOf(data);
     if (!m) return false;
     if (this.learning !== null) return true;
-    const cells = this.#piece.program.cells;
+    const controls = this.#piece.controls;
     return this.#bound({ kind: m.kind, channel: m.channel, number: m.number }).some(([place, bound]) => {
-      const f = freeAtPlace(cells, place);
-      return !!f && f.key !== 'text' && f.key !== 'braid' && (m.kind === 'cc' || padValue(f, bound.number, m.number) !== null);
+      const c = controlAt(controls, place);
+      return !!c && c.scale !== 'text' && (m.kind === 'cc' || padValue(c, bound.number, m.number) !== null);
     });
   }
 
@@ -226,17 +228,17 @@ export class Learn {
       this.cancel();
       return;
     }
-    const cells = this.#piece.program.cells;
+    const controls = this.#piece.controls;
     for (const [place, bound] of this.#bound(knob)) {
-      const f = freeAtPlace(cells, place);
-      if (!f || f.key === 'text' || f.key === 'braid') continue;
+      const c = controlAt(controls, place);
+      if (!c || c.scale === 'text') continue;
       if (m.kind === 'note') {
-        const v = padValue(f, bound.number, m.number);
+        const v = padValue(c, bound.number, m.number);
         if (v !== null) this.#hold(place, v);
         continue;
       }
-      const now = this.#pending.get(place) ?? f.value;
-      const r = takeover(f, this.#takeover.get(place) ?? LOOSE, m.value / 127, now);
+      const now = this.#pending.get(place) ?? c.value;
+      const r = takeover(c, this.#takeover.get(place) ?? LOOSE, m.value / 127, now);
       this.#takeover.set(place, r.state);
       if (r.value === null) this.#gap(place, m.value / 127);
       else {
@@ -271,13 +273,13 @@ export class Learn {
     const pending = [...this.#pending];
     this.#pending.clear();
     for (const [place, v] of pending) {
-      const f = freeAtPlace(this.#piece.program.cells, place);
-      if (f) this.#piece.hold(f, v);
+      const c = controlAt(this.#piece.controls, place);
+      if (c) this.#piece.hold(c.spec, v);
     }
     // the value as it reads back now (written in the code it's rounded as the code writes it): a knob that set it holds it
     for (const [place] of pending) {
       const t = this.#takeover.get(place);
-      const now = freeAtPlace(this.#piece.program.cells, place)?.value;
+      const now = controlAt(this.#piece.controls, place)?.value;
       if (t && now !== undefined) this.#takeover.set(place, { ...t, set: now });
     }
   }

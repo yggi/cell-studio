@@ -1,10 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import type { FreeSpec } from '@yggi/cells';
+import { controlAt, controlsOf, type Control } from '@yggi/cells/edit';
 import { compilePiece } from '../compile';
-import { freeAtPlace, freePlace, knobName, knobOf, LOOSE, padValue, readLearned, takeover, type Takeover } from './learn';
+import { knobName, knobOf, LOOSE, padValue, readLearned, takeover, type Takeover } from './learn';
 
 const span = { line: 1, col: 1, len: 1 };
-const free = (o: Partial<FreeSpec>): FreeSpec => ({ key: 'param', value: 0, unit: '', lo: 0, hi: 1, span, ...o });
+const control = (o: Partial<Control>): Control => ({
+  address: 'x/param:',
+  index: 0,
+  cell: 'x',
+  key: 'value',
+  label: 'value',
+  value: 0,
+  lo: 0,
+  hi: 1,
+  unit: '',
+  scale: 'linear',
+  step: 0.01,
+  steps: 100,
+  played: false,
+  written: true,
+  spec: { key: 'param', value: 0, unit: '', lo: 0, hi: 1, span },
+  ...o,
+});
 
 describe('a knob, from a message', () => {
   it('reads control changes and note-ons, on their channel', () => {
@@ -21,28 +38,31 @@ describe('a knob, from a message', () => {
   });
 });
 
-describe("a free()'s place: its cell and what it sets", () => {
+describe("a control's address, as bindings keep it: its cell and what it sets (cells' controlsOf)", () => {
   const code = (above: string) =>
     `${above}&bar scan(4 4 4 4) step=free(90bpm, 60..240)\n&fx lpf=free(1200, 200..5000) swing=free(.2, 0..1)\n&mix map=sample [&bar * free(.4, 0..1), &fx * free(.8, 0..1)]\n`;
 
   it('names each free() by cell and key, a second of a kind by its count', () => {
-    const r = compilePiece(code(''));
-    const places = [...r.cells.values()].flatMap((c) => c.frees.map((f) => freePlace(r.cells, f))).sort();
+    const places = controlsOf(compilePiece(code('')), code(''))
+      .map((c) => c.address)
+      .sort();
     expect(places).toEqual(['bar/step', 'fx/param:lpf', 'fx/param:swing', 'mix/gain', 'mix/gain#1']);
   });
   it('finds the same free() after an edit that moves its place in reading order', () => {
-    const before = compilePiece(code(''));
-    const after = compilePiece(code('&first scan(4) step=free(2hz, 1..4)\n'));
-    expect(freeAtPlace(before.cells, 'fx/param:lpf')?.span.line).toBe(2);
-    const moved = freeAtPlace(after.cells, 'fx/param:lpf');
-    expect(moved?.span.line).toBe(3);
+    const controls = (text: string) => controlsOf(compilePiece(text), text);
+    const before = controls(code(''));
+    const after = controls(code('&first scan(4) step=free(2hz, 1..4)\n'));
+    expect(controlAt(before, 'fx/param:lpf')?.spec.span.line).toBe(2);
+    const moved = controlAt(after, 'fx/param:lpf');
+    expect(moved?.spec.span.line).toBe(3);
     expect(moved?.value).toBe(1200);
-    expect(freeAtPlace(after.cells, 'gone/step')).toBeUndefined();
+    expect(controlAt(after, 'gone/step')).toBeUndefined();
   });
 });
 
 describe('pads', () => {
-  const pad = free({ key: 'choice', lo: 0, hi: 30, labels: '1 2 3 A 4 5 6 B 7 8 9 C * 0 # D'.split(' ') });
+  const choices = '1 2 3 A 4 5 6 B 7 8 9 C * 0 # D'.split(' ');
+  const pad = control({ key: 'choice', scale: 'choice', lo: 0, hi: 30, step: 1, steps: choices.length - 1, choices });
   it('the pad learned picks the first choice, the ones above the next', () => {
     expect([36, 37, 39, 51].map((n) => padValue(pad, 36, n))).toEqual([0, 2, 6, 30]);
     expect(padValue(pad, 36, 35)).toBeNull();
@@ -51,7 +71,7 @@ describe('pads', () => {
 });
 
 describe('soft takeover: nothing jumps', () => {
-  const level = free({ key: 'gain', value: 0.5, lo: 0, hi: 1 });
+  const level = control({ key: 'level', value: 0.5 });
   const turn = (state: Takeover, cc: number, now: number) => takeover(level, state, cc / 127, now);
 
   it('leaves the value while the knob is elsewhere, and moves it once the knob passes through it', () => {

@@ -7,11 +7,11 @@
    * free (free(0 2 4 ~)) shows its steps, a take's while one is held, with Keep and Revert for it.
    */
   import type { FreeSpec } from '@yggi/cells';
-  import { freeIndex } from '@yggi/cells/edit';
+  import { controlPosition, controlValue, freeIndex } from '@yggi/cells/edit';
   import Keypad from './Keypad.svelte';
   import LearnButton from './LearnButton.svelte';
   import { getStudio } from './state/studio.svelte';
-  import { freeAmount, freeAt, freeKey, freeLabel, freePosition, freeSteps, freeValue } from './free';
+  import { controlOf, freeAmount, freeValue } from './free';
 
   let {
     f,
@@ -29,11 +29,14 @@
   const { learn, piece, recorder } = getStudio();
   // a braid: a take held in its place (Keep writes it, Revert lets it go)
   const held = $derived(f.key === 'braid' && piece.held.has(freeIndex(piece.program, f)));
-  // the slider runs over whole steps 0…n, through the control's own scale (free.ts: a knob goes the same way)
-  const steps = $derived(freeSteps(f));
-  const at = $derived(Math.round(freePosition(f, f.value) * steps));
+  // its control (cells' controlsOf): its words, and the slider over whole steps 0…n through its own scale, as a knob goes
+  const control = $derived(controlOf(piece.controls, f));
+  const key = $derived(control?.key ?? f.key);
+  const heading = $derived(control?.label ?? key);
+  const steps = $derived(control?.steps || 1);
+  const at = $derived(control ? Math.round(controlPosition(control, f.value) * steps) : 0);
   const slide = (i: number) => {
-    const v = freeAt(f, i / steps);
+    const v = control ? controlValue(control, i / steps) : f.value;
     onfree(f, v);
     learn.moved(f, v);
   };
@@ -41,13 +44,13 @@
     onfree(f, v);
     learn.moved(f, v);
   };
-  const place = $derived(learn.connected && f.key !== 'text' && f.key !== 'braid' ? learn.placeOf(f) : '');
-  const name = $derived(owner ? `${owner}: ${freeKey(f)}` : freeKey(f));
+  const place = $derived(learn.connected && control && control.scale !== 'text' ? control.address : '');
+  const name = $derived(owner ? `${owner}: ${key}` : key);
   // a knob that hasn't reached the value yet: the stretch between the two, in % of the slider
   const gap = $derived.by(() => {
     const knob = place ? learn.gaps.get(place) : undefined;
     if (knob === undefined) return null;
-    const here = freePosition(f, f.value);
+    const here = control ? controlPosition(control, f.value) : 0;
     return { left: Math.min(knob, here) * 100, width: Math.abs(knob - here) * 100, knob: knob * 100 };
   });
 </script>
@@ -87,13 +90,13 @@
   {@render braid()}
 {:else if variant === 'row'}
   <div class="ctl" class:midi={!!place}>
-    <span class="k">{freeKey(f)}</span>
+    <span class="k">{key}</span>
     {#if f.key === 'text'}
       <input class="text" type="text" value={f.text ?? ''} spellcheck="false" autocomplete="off" aria-label="{owner}: text" oninput={(e) => onfree(f, e.currentTarget.value)} />
     {:else if f.labels}
       <Keypad labels={f.labels} value={f.value} lo={f.lo} hi={f.hi} onpick={pick} />
     {:else}
-      {@render range(`${owner}: ${freeKey(f)}`)}
+      {@render range(`${owner}: ${key}`)}
       <output>{freeValue(f)}</output>
     {/if}
     {#if place}<LearnButton {learn} {place} {name} />{/if}
@@ -111,13 +114,13 @@
   </label>
 {:else if f.labels}
   <div class="keys">
-    <span class="what">{freeLabel(f)}</span><Keypad labels={f.labels} value={f.value} lo={f.lo} hi={f.hi} size="large" onpick={pick} />
+    <span class="what">{heading}</span><Keypad labels={f.labels} value={f.value} lo={f.lo} hi={f.hi} size="large" onpick={pick} />
     {#if place}<span class="learnrow"><LearnButton {learn} {place} {name} wide /></span>{/if}
   </div>
 {:else}
   <div class="slider">
     <label>
-      <span class="what">{freeLabel(f)}</span>
+      <span class="what">{heading}</span>
       <output>{freeAmount(f)}</output>
       {@render range()}
     </label>

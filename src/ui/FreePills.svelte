@@ -5,10 +5,13 @@
    */
   import type { FreeSpec } from '@yggi/cells';
   import { getGraphContext } from './context';
-  import { freeKey, freeValue } from './free';
+  import { controlsOf } from '@yggi/cells/edit';
+  import { controlOf, freeValue } from './free';
 
   let { frees, name }: { frees: readonly FreeSpec[]; name: string } = $props();
   const ctx = getGraphContext();
+  // (each free()'s words from its control, cells' `controlsOf`: the source is only asked for what is written, unused here)
+  const controls = $derived(controlsOf(ctx.program, ''));
 </script>
 
 <div class="pills nodrag nopan" role="group" aria-label="free values of &{name}">
@@ -19,7 +22,7 @@
       onpointerdown={(e) => e.stopPropagation()}
       title="Change it: in the sidebar, or the cell's details"
     >
-      <span class="k">{freeKey(f)}:</span> <span class="v">{freeValue(f)}</span>
+      <span class="k">{controlOf(controls, f)?.key ?? f.key}:</span> <span class="v">{freeValue(f)}</span>
     </button>
   {/each}
 </div>
