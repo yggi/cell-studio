@@ -24,7 +24,7 @@ Gates that show themselves only by failing, each with its fix in [testing.md](te
 ## Map of src/
 
 - `@yggi/cells` (the package, not a folder here): the language, parse, compile, realize (plan → events), edit, Shorten, physics, FM, the examples and the MIDI corpus; the app gets an index of the examples at build time and loads sources on demand → [architecture.md](architecture.md)
-- `@yggi/webmidi` (the package, `github:yggi/webmidi#v0.12.0`): the family's MIDI layer, `core`, `web`, `ui` (the MIDI page's components) and `testing` (the fake Web MIDI, for tests only); its changelog says what moving the pin changes → [architecture.md](architecture.md)
+- `@yggi/webmidi` (the package, `github:yggi/webmidi#v0.19.0`): the family's MIDI layer, `core`, `web`, `ui` (the MIDI page's components, drawn by `@yggi/cell-ui` at `v0.11.0`, its peer, in `--cell-ui-*` tokens mapped in `app.css`) and `testing` (the fake Web MIDI, for tests only); its changelog says what moving the pin changes → [architecture.md](architecture.md)
 - `layout/` pure layout of the graph, the library, wheels, labels
 - `audio/` player, engine (local or Web Worker), voices (parts in `audio/voice/`), clock, offline render
 - `midi/` a played note as webmidi's `OutNote` (`played.ts`), and the tests' fake Web MIDI → [ui/midi.md](ui/midi.md)
@@ -33,7 +33,7 @@ Gates that show themselves only by failing, each with its fix in [testing.md](te
 
 ## The language
 
-The cells language is its own repository, [yggi/cells](https://github.com/yggi/cells), which this app depends on at a pinned tag (`@yggi/cells` in package.json, `github:yggi/cells#v0.37.2`). Its cheatsheet, its pages (`docs/language/`), its examples and its decisions about the language are there: start with [its MEMORY.md](https://github.com/yggi/cells/blob/main/docs/MEMORY.md). A change to what the language means is a pull request there; this app takes it by moving the pin, with `npm install @yggi/cells@github:yggi/cells#vX.Y.Z` (an edit of package.json can leave the lockfile installing the old tag: `tools/pins.test.ts`, #546).
+The cells language is its own repository, [yggi/cells](https://github.com/yggi/cells), which this app depends on at a pinned tag (`@yggi/cells` in package.json, `github:yggi/cells#v0.37.1`). Its cheatsheet, its pages (`docs/language/`), its examples and its decisions about the language are there: start with [its MEMORY.md](https://github.com/yggi/cells/blob/main/docs/MEMORY.md). A change to what the language means is a pull request there; this app takes it by moving the pin, with `npm install @yggi/cells@github:yggi/cells#vX.Y.Z` (an edit of package.json can leave the lockfile installing the old tag: `tools/pins.test.ts`, #546).
 
 ## Decisions
 

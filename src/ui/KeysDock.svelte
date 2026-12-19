@@ -12,8 +12,9 @@
   import { FIXED_VELOCITY } from './state/dock.svelte';
   import { cellId } from '@yggi/cells/inspect';
   import { keyName, keyRange, octavesFor } from '@yggi/webmidi/core';
-  import PianoKeys from './PianoKeys.svelte';
-  import DrumPads from './DrumPads.svelte';
+  import { Keys, Pads } from '@yggi/cell-ui/widgets';
+  import { playKeys, playPads } from './onscreen';
+  import { palette } from './palette';
 
   const { keys, dock, playback } = getStudio();
 
@@ -33,6 +34,11 @@
     if (latched && keys.pedal) keys.sustain(false);
   });
   const voices = $derived(playback.playing ? playback.heads.voices : null);
+  // the kit's pads lit while held (here, MIDI in, the computer keys), and faintly while the plan plays their member
+  const padsDown = $derived(new Set(keys.pads.filter((p) => keys.lit.has(cellId(p.member))).map((p) => p.note)));
+  const padsSounding = $derived(new Set(keys.pads.filter((p) => voices?.has(cellId(p.member))).map((p) => p.note)));
+  // (C4 is the palette's octave 0, as the piano roll's rows)
+  const swatch = (note: number) => palette('pitch', note - 60, { cycle: 12 });
 </script>
 
 <section class="dock" aria-label="Keys and pads">
@@ -74,25 +80,28 @@
   <div class="body" bind:clientWidth={width}>
     {#if dock.tab === 'keys'}
       {#if width > 0}
-        <PianoKeys
+        <Keys
           low={range.low}
           high={range.high}
-          held={keys.held}
-          scale={keys.scale}
-          velocity={dock.velocity}
-          fixed={FIXED_VELOCITY}
-          onpress={(n, v) => keys.press(n, v)}
-          onrelease={(n) => keys.release(n)}
+          fit={false}
+          sounding={keys.held}
+          marked={keys.scale}
+          velocity={dock.velocity === 'height' ? 'along' : FIXED_VELOCITY}
+          name={keyName}
+          colourOf={swatch}
+          height="100%"
+          label="Keyboard, {keyName(range.low)} to {keyName(range.high)}"
+          onnote={playKeys(keys)}
         />
       {/if}
     {:else if keys.pads.length}
-      <DrumPads
-        pads={keys.pads}
-        down={(m) => keys.lit.has(cellId(m))}
-        sounding={(m) => !!voices?.has(cellId(m))}
+      <Pads
+        pads={keys.pads.map((p) => ({ note: p.note, label: `&${p.member}` }))}
+        label="Drum pads"
+        sounding={padsDown}
+        shown={padsSounding}
         velocity={FIXED_VELOCITY}
-        onpress={(n, v) => keys.pressPad(n, v)}
-        onrelease={(n) => keys.releasePad(n)}
+        onnote={playPads(keys)}
       />
     {:else}
       <p class="none">This piece has no kit, so there are no pads.</p>

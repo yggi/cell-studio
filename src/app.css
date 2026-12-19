@@ -235,23 +235,25 @@
   --text-sm: 13px;
   --text-md: 15px;
 
-  /* webmidi's patchbay components (`@yggi/webmidi/ui`, the MIDI page: MidiPanel.svelte) take their colours and fonts
-     from `--wm-*`: this theme's, so they don't fall back to their own palette (light, under a light system theme) */
-  --wm-text: var(--text);
-  --wm-muted: var(--text-muted);
-  --wm-faint: var(--text-faint);
-  --wm-off: var(--text-faint); /* a light that is off */
-  --wm-line: var(--line);
-  --wm-panel: var(--code-bg); /* the card the components sit on … */
-  --wm-panel-2: var(--surface-2); /* … and what is raised on it: an output's head, a chip */
-  --wm-surface: var(--code-bg); /* the matrix's sticky row names, over the card */
-  --wm-accent: var(--accent);
-  --wm-chip-on-ink: var(--accent-ink); /* the built-in's ON chips: ink on the accent (webmidi v0.4.0) */
-  --wm-live: var(--meter-1);
-  --wm-warn: var(--warning);
-  --wm-chip-ink: var(--ink-on-note);
-  --wm-font: var(--font-ui);
-  --wm-font-num: var(--font-code);
+  /* webmidi's patchbay components (`@yggi/webmidi/ui`, the MIDI page: MidiPanel.svelte) are drawn by cell-ui and take
+     their colours and fonts from `--cell-ui-*`: this theme's, so they don't fall back to cell-ui's own */
+  --cell-ui-text: var(--text);
+  --cell-ui-soft: var(--text-muted);
+  --cell-ui-faint: var(--text-faint);
+  --cell-ui-line-strong: var(--text-faint); /* a light that is off */
+  --cell-ui-line: var(--line);
+  --cell-ui-panel: var(--code-bg); /* the card the components sit on … */
+  --cell-ui-raise: var(--surface-2); /* … and what is raised on it: an output's head, a chip */
+  --cell-ui-accent: var(--accent);
+  --cell-ui-ok: var(--meter-1);
+  --cell-ui-look: var(--warning);
+  --cell-ui-sans: var(--font-ui);
+  --cell-ui-mono: var(--font-code);
+  /* the on-screen keys (cell-ui's `Keys`: KeysDock.svelte and the MIDI page's panels) */
+  --cell-ui-key-white: var(--key-white);
+  --cell-ui-key-black: var(--key-black);
+  --cell-ui-key-ink: var(--ink-on-note);
+  --cell-ui-key-held: var(--accent);
 
   color-scheme: dark;
 }
