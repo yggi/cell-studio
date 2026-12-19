@@ -2,14 +2,14 @@
  * One palette (docs/notes/nets.md, #34): a value and the band it travels in make a colour, and nothing else does —
  * kinds of edge have no colour of their own. The band sets the stroke (dotted, solid, rippling: edges.css), the width
  * the strands, the value the colour:
- *  - pitch (CV): the pitch-class rainbow on its grid (noteColour), muted by octave;
+ *  - pitch (CV): the pitch-class rainbow on its grid (noteColour: the hub's pitch-colour v2), its octave its lightness;
  *  - level (CV: an envelope, a gain, lpf=): lightness on one neutral hue (theme.ts LEVEL);
  *  - sync: the meter's levels (app.css --meter-0 the bar … --meter-3 the finest), the tick's;
  *  - audio: the hue of its fundamental on its grid, as bright as it is loud (theme.ts SOUND).
  * The grid is what the colours follow: a voice's, or a mix's by the owner's rule (layout/show.ts heardGrid); null when
  * it hears several (no one rule): then pitch and sound are neutral. Pure; the numbers are theme.ts's.
  */
-import { LEVEL, noteHsl, octaveMute, SOUND } from './theme';
+import { LEVEL, noteColour, noteHsl, octaveMute, SOUND } from './theme';
 
 export type Band = 'pitch' | 'level' | 'sync' | 'audio';
 
@@ -64,6 +64,11 @@ export function paletteHsl<B extends Exclude<Band, 'sync'>>(band: B, value: Valu
 /** The colour of a value in its band, on its grid (pitch and audio; null: several grids, neutral). */
 export function palette<B extends Band>(band: B, value: Values[B], grid: PaletteGrid | null = null): string {
   if (band === 'sync') return `var(--meter-${clamp(Math.round(value as number), 0, 3)})`;
+  if (band === 'pitch' && grid && Number.isFinite(value)) {
+    // (the hub's pitch colour exactly, as the keys and the roll draw it)
+    const { hue, octave } = place(value as number, grid);
+    return noteColour(hue, false, octave);
+  }
   const hsl = paletteHsl(band as Exclude<Band, 'sync'>, value as Values[Exclude<Band, 'sync'>], grid);
   // (a value that is not a number draws as the neutral resting level, never as `hsl(NaN …)`)
   const [h, s, l] = hsl.every(Number.isFinite) ? hsl : neutral(0);
