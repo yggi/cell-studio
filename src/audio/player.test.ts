@@ -258,7 +258,10 @@ describe('a feed: a song another clock lays (#478, rung 3)', () => {
     const page = performance.now() / 1000;
     let asks = 0;
     // (the first ask: A's second bar, heard 1 s from now, its second stretched to 1.5; the next: B's first)
-    await p.feed({ next: () => (asks++ ? [{ plan: pb, window: win(pb, 0, 1), time: page + 2.5, scale: 1 }] : [{ plan: pa, window: win(pa, 1, 2), time: page + 1, scale: 1.5 }]) });
+    await p.feed({
+      next: () =>
+        asks++ ? [{ plan: pb, code: 'b', window: win(pb, 0, 1), time: page + 2.5, scale: 1 }] : [{ plan: pa, code: 'a', window: win(pa, 1, 2), time: page + 1, scale: 1.5 }],
+    });
     expect(state()).toBe('playing');
     tick();
     tick();

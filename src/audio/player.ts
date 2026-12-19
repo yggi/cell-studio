@@ -29,14 +29,14 @@ const WINDOW = 0.25; // transport quarters = code seconds
 const TAIL = 2.5;
 
 /** How often a feed is asked what to play next (transport quarters: seconds at 60 bpm), and how far ahead of now it is asked to. */
-const FEED_EVERY = 0.125;
+export const FEED_EVERY = 0.125;
 // (a host tells a bar's start a beat before it, 0.33 s at 180 bpm: a note laid within that has its bar's end)
-const FEED_LEAD = 0.35;
+export const FEED_LEAD = 0.35;
 /**
  * How far ahead a section's switch is laid, through the bars the host has told (#513): past the work that holds the page
  * at a switch (its longest task 1.5 s with Jambot's performer-spelled texts), and at most the bar the switch starts.
  */
-const SWITCH_LEAD = 2;
+export const SWITCH_LEAD = 2;
 
 /**
  * A song another clock lays (a Jambot session's, #478 rung 3), played in place of the transport's run: asked, every
@@ -50,6 +50,10 @@ export interface Feed {
 /** A window of a plan, and where its start is heard on the page's clock (`performance.now()`, in seconds), stretched by `scale`. */
 export interface Fed {
   readonly plan: Plan;
+  /** The text the plan was compiled from: what cells' live player loads to sound it (decision 141). */
+  readonly code: string;
+  /** The fragments its `from` lines read by their lock, where a session sent them (a version 2 score's): the live player reads them first. */
+  readonly fragments?: readonly { readonly id: string; readonly text: string }[];
   readonly window: Window;
   readonly time: number;
   readonly scale: number;

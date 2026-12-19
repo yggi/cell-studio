@@ -84,7 +84,8 @@ export class SessionFeed implements Feed {
       const begins = Math.abs(x.from - (x.bar - x.text.bar) * seconds) < 1e-9;
       const switched = begins && this.#lastText !== null && x.text !== this.#lastText;
       if (begins) this.#lastText = x.text;
-      return { plan: p, window, time: x.at - s.shift, scale: x.scale, ...(begins ? { starts: { bar: x.bar, switched } } : {}) };
+      const fragments = isReadScore(x.text) ? { fragments: x.text.reads } : {};
+      return { plan: p, code: x.text.text, ...fragments, window, time: x.at - s.shift, scale: x.scale, ...(begins ? { starts: { bar: x.bar, switched } } : {}) };
     });
   }
 
