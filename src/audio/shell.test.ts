@@ -1,0 +1,132 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { codeShifts, plan } from '@yggi/cells';
+import { compilePiece } from '../compile';
+import { transportClock } from './clock.svelte';
+
+/** What the page asked of the shell, call by call: cells' live player stood in for (no audio in node). */
+const calls: [string, ...unknown[]][] = [];
+const fake = {
+  context: {
+    currentTime: 1,
+    outputLatency: 0,
+    state: 'running',
+    sampleRate: 48000,
+    resume: async () => {},
+    createGain: () => ({ gain: { value: 1 }, connect() {} }),
+    destination: {},
+  },
+  sampleRate: 48000,
+  latency: 0.032,
+  fallback: null,
+  heard: () => null,
+  onsets: () => [],
+  stats: async () => ({ clock: null }),
+  close: async () => void calls.push(['close']),
+  load: async (code: string, at?: number, how?: object) => (
+    calls.push(['load', how ?? null]),
+    { ok: true, diagnostics: [], at: 2, ...(how && 'from' in how ? { from: (how as { from: number }).from } : {}) }
+  ),
+  play: async () => (calls.push(['play']), { ok: true, frame: 96000 }),
+  pause: async () => (calls.push(['pause']), { ok: true, frame: 144000 }),
+  tap: async (source: string, ask?: object) => (calls.push(['tap', source, ask ?? null]), { ok: !source.startsWith('voice:mixer') }),
+  untap: async () => ({ ok: true }),
+  press: async (...a: unknown[]) => (calls.push(['press', ...a]), { ok: true, frame: 0 }),
+  release: async (...a: unknown[]) => (calls.push(['release', ...a]), { ok: true, frame: 0 }),
+  strike: async (...a: unknown[]) => (calls.push(['strike', ...a]), { ok: true, frame: 0 }),
+  damp: async (...a: unknown[]) => (calls.push(['damp', ...a]), { ok: true, frame: 0 }),
+  bow: async (...a: unknown[]) => (calls.push(['bow', ...a]), { ok: true, frame: 0 }),
+  grab: async (...a: unknown[]) => (calls.push(['grab', ...a]), { ok: true, frame: 0 }),
+  scrub: async (...a: unknown[]) => (calls.push(['scrub', ...a]), { ok: true, frame: 0 }),
+};
+vi.mock('@yggi/cells/web', () => ({ HANDS_RING: 1536, createLivePlayer: async () => fake }));
+vi.stubGlobal(
+  'AudioContext',
+  class {
+    constructor() {
+      return fake.context;
+    }
+  },
+);
+const { ShellPlayer } = await import('./shell');
+
+const SOURCE = '&bar meter("4/4") step=120bpm\n&tune step=8n 0 2 4 7\n&lead s=saw loop=C4\n&mixer mix=1 [&lead]\n&out map=sample [&tune * &mixer * .5]\n';
+const make = () => {
+  const p = new ShellPlayer(() => ({ postMessage() {} }) as unknown as Worker);
+  const r = compilePiece(SOURCE, { SAMPLE_RATE: 48000, A4: 440 });
+  p.load(plan(r, codeShifts(r)), { code: SOURCE });
+  return p;
+};
+const settle = () => new Promise((done) => setTimeout(done, 0));
+
+describe("cells' live player, as the app plays it (#755)", () => {
+  beforeEach(() => ((calls.length = 0), (transportClock.state = 'stopped'), (transportClock.seconds = 0)));
+  afterEach(() => (transportClock.state = 'stopped'));
+
+  it('loads the piece standing when it wakes, plays on from there, and pauses where it is heard', async () => {
+    const p = make();
+    await p.start(0);
+    expect(calls.filter((c) => c[0] !== 'tap')).toEqual([['load', { paused: true, from: 0 }], ['play']]);
+    expect(transportClock.state).toBe('playing');
+    p.pause();
+    await settle();
+    expect(transportClock.state).toBe('paused');
+    expect(calls.at(-1)).toEqual(['pause']);
+  });
+
+  it('starts a piece moved while it stood from where it was moved to, a seek', async () => {
+    const p = make();
+    p.scroll(0, 5, false);
+    expect(transportClock.state).toBe('paused');
+    await p.start(5);
+    expect(calls.filter((c) => c[0] === 'load').at(-1)).toEqual(['load', { from: 5 }]);
+  });
+
+  it('sends a key in semitones from C4 and its velocity over 127, and lets it go on the same key', async () => {
+    const p = make();
+    const id = p.press('lead', 440, 127);
+    expect(transportClock.state).toBe('paused');
+    await settle();
+    p.release(id);
+    await settle();
+    const [press, release] = calls.filter((c) => c[0] === 'press' || c[0] === 'release');
+    expect(press![1]).toBe('lead');
+    expect(press![2]).toBeCloseTo(9, 3);
+    expect(press![3]).toBe(1);
+    expect(release).toEqual(['release', 'lead', press![2]]);
+  });
+
+  it('lays each hand on the shell: strike, damp, bow, and once awake grab and scrub', async () => {
+    const p = make();
+    p.strike('res', 0.5, 1);
+    p.damp('res', true);
+    p.bow('res', 0.3);
+    await settle();
+    p.grab('belt', 0.5);
+    p.scrub('tape', 2);
+    await settle();
+    expect(calls.filter((c) => !['tap', 'load'].includes(c[0]))).toEqual([
+      ['strike', 'res', 0.5, 1],
+      ['damp', 'res', true],
+      ['bow', 'res', 0.3],
+      ['grab', 'belt', 0.5],
+      ['scrub', 'tape', 2],
+    ]);
+  });
+
+  it("taps what a view names: a voice, a mix cell's sum, the card's mix, asking only for what the view reads", async () => {
+    const p = make();
+    await p.start(0);
+    calls.length = 0;
+    p.waveform('lead');
+    p.freqs('mixer');
+    p.waveform('out');
+    await settle();
+    await settle();
+    expect(calls).toEqual([
+      ['tap', 'voice:lead', { wave: 2048 }],
+      ['tap', 'voice:mixer', { spectrum: 8192, smoothing: 0.5 }],
+      ['tap', 'mix', { wave: 2048 }],
+      ['tap', 'mix:mixer', { spectrum: 8192, smoothing: 0.5 }],
+    ]);
+  });
+});

@@ -33,11 +33,15 @@ const SPECTRUM = 8192;
 const SMOOTHING = 0.5;
 /** The scope's spectrum (`spectrum`), in bins: the own chain's analyser's 1024, each the loudest of the tap's it spans. */
 const SCOPE_BINS = 1024;
+/** Tap readings a second: as often as the live views are drawn (`onFrames`' 40 ms), not the shell's 30. */
+const TAP_HZ = 25;
+/** How long one reading of where the player is heard serves the views (ms): a frame's work, not one a view. */
+const HEARD_FOR = 4;
 /** A tap no view has read for this long (ms) is closed: what the graph shows changes as it scrolls and folds. */
 const UNREAD_MS = 3000;
 /** Onsets kept a voice, for `note`: its latest started. */
 const NOTES_KEPT = 8;
-/** How many of the latest periods say where the player is heard (`heardNow`): a second of them at 30 a second. */
+/** How many of the latest periods say where the player is heard (`heardNow`): a second of them. */
 const OFFSETS_KEPT = 30;
 /** MIDI out's windows (code seconds), and how far ahead of what is heard they are sent (seconds), as player.ts lays its own. */
 const MIDI_WINDOW = 0.25;
@@ -55,6 +59,10 @@ interface Held {
 interface Tap {
   source: string | null;
   read: number;
+  /** What it was asked to read besides its levels, and whether it was asked at all. */
+  wave: boolean;
+  spectrum: boolean;
+  asked?: boolean;
 }
 
 /** What `start` plays, and from where: the piece's second heard at the player's second (the run's beat, moved by edits). */
@@ -91,10 +99,15 @@ export class ShellPlayer implements LiveSource {
   /** Periods heard: what the smoke test reads as windows played (`engineStats`). */
   private periods = 0;
   private readings = new Map<string, ShellTapReading>();
+  /** A reading's scope spectrum, worked out once however many views draw it. */
+  private scopes = new WeakMap<ShellTapReading, { left: Float32Array; right: Float32Array; sampleRate: number }>();
   private taps = new Map<string, Tap>();
   private notes = new Map<string, ShellHeardOnset[]>();
   private keys = new Map<number, Held>();
   private lastKey = 0;
+  /** When each voice's latest key was pressed (the context's second), and each key's press to its first frame played (ms): decision 124's bound, measured. */
+  private pressedAt = new Map<string, number>();
+  readonly keyLags: number[] = [];
   private heard = true;
 
   /** Told when a piece that ends (`laps=`) has rung out and the transport paused itself there. */
@@ -144,8 +157,11 @@ export class ShellPlayer implements LiveSource {
       out.connect(context.destination);
       this.out = out;
       this.worker = this.makeWorker();
-      const live = await createLivePlayer({ worker: this.worker, context, destination: out, ring: HANDS_RING, voices: true, probe: true });
+      const live = await createLivePlayer({ worker: this.worker, context, destination: out, ring: HANDS_RING, voices: true, probe: true, hz: TAP_HZ });
       this.live = live;
+      // (the views' clock from now on, playing or not: what rings, the probe's notes, a key's)
+      this.stopFrames = onFrames(this.tick, () => 40, 'clock');
+      if (live.fallback) console.warn(`cells live player: on the page's thread, not a worklet: ${live.fallback}`);
       // (the mix's levels always: its periods are the clock the views are drawn on)
       await live.tap('mix');
       if (this.code !== null) await this.send(live, this.code, { paused: true, from: this.standsAt });
@@ -211,6 +227,17 @@ export class ShellPlayer implements LiveSource {
   private heardNow(): number | null {
     const live = this.live;
     if (!live) return null;
+    // (asked by every view each frame: worked out once a frame)
+    const ms = typeof performance === 'undefined' ? 0 : performance.now();
+    if (ms - this.heardCache.ms < HEARD_FOR && this.heardCache.live === live) return this.heardCache.value;
+    const value = this.heardFresh(live);
+    this.heardCache = { ms, live, value };
+    return value;
+  }
+
+  private heardCache: { ms: number; live: LivePlayer | null; value: number | null } = { ms: -Infinity, live: null, value: null };
+
+  private heardFresh(live: LivePlayer): number | null {
     const context = live.context as AudioContext;
     const heard = context.currentTime - (context.outputLatency || 0);
     const f = live.heard();
@@ -292,6 +319,9 @@ export class ShellPlayer implements LiveSource {
 
   private takeOnsets(live: LivePlayer): void {
     for (const o of live.onsets()) {
+      const pressed = o.pressed ? this.pressedAt.get(o.voice) : undefined;
+      if (pressed !== undefined) (this.pressedAt.delete(o.voice), this.keyLags.push((o.time - pressed) * 1000));
+      if (this.keyLags.length > 64) this.keyLags.shift();
       noteStats.played++;
       const kept = this.notes.get(o.voice) ?? [];
       kept.push(o);
@@ -314,8 +344,6 @@ export class ShellPlayer implements LiveSource {
     this.midiAsked = Math.round(at * 4) / 4;
     this.placed = true;
     this.move('play');
-    this.stopFrames();
-    this.stopFrames = onFrames(this.tick, () => 40, 'clock');
   }
 
   /** Pause: the piece's clock stands still where it is heard; what rings rings on, and hands still work. */
@@ -329,9 +357,6 @@ export class ShellPlayer implements LiveSource {
     if (T) this.sink?.stop(T);
     transportClock.seconds = 0;
     this.move('pause');
-    this.stopFrames();
-    // (the views go on reading what rings, and the probe's notes)
-    this.stopFrames = onFrames(this.tick, () => 40, 'clock');
     void this.live?.pause();
   }
 
@@ -357,6 +382,7 @@ export class ShellPlayer implements LiveSource {
   async retune(to: Tuning | null): Promise<void> {
     this.stop();
     this.tuning = to ?? readTuning();
+    this.stopFrames();
     const live = this.live;
     this.live = null;
     this.waking = null;
@@ -386,7 +412,7 @@ export class ShellPlayer implements LiveSource {
   audioInfo(): AudioInfo {
     const c = this.live?.context as AudioContext | undefined;
     const t = this.tuning;
-    const tuning = `${typeof t.latencyHint === 'number' ? `${t.latencyHint} s` : t.latencyHint}, cells' live player (ring ${this.live ? Math.round(this.live.latency * 1000) : '–'} ms)`;
+    const tuning = `${typeof t.latencyHint === 'number' ? `${t.latencyHint} s` : t.latencyHint}, cells' live player (ring ${this.live ? Math.round(this.live.latency * 1000) : '–'} ms${this.live?.fallback ? `, on the page's thread: ${this.live.fallback}` : ''})`;
     const notes = { ...noteStats };
     noteStats.worstLateMs = 0;
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -411,6 +437,7 @@ export class ShellPlayer implements LiveSource {
     const id = ++this.lastKey;
     const key = 12 * Math.log2(freq / C4);
     this.keys.set(id, { voice, key });
+    if (this.live) this.pressedAt.set(voice, this.live.context.currentTime);
     void this.wake().then((live) => live.press(voice, key, Math.min(1, Math.max(0, velocity / 127))));
     return id;
   }
@@ -451,36 +478,45 @@ export class ShellPlayer implements LiveSource {
     return [`voice:${name}`, `mix:${name}`];
   }
 
-  /** The reading of what a view names, its tap opened on the first ask (null until it reads). */
-  private reading(name: string): ShellTapReading | null {
+  /**
+   * The reading of what a view names, its tap opened on the first ask (null until it reads), and asked again for more
+   * where a view needs what it doesn't read yet: a waveform, a spectrum, or its levels alone (a tape's meter). Each is
+   * sent to the page 30 times a second, so a tap reads only what its views draw.
+   */
+  private reading(name: string, need: 'wave' | 'spectrum' | 'level'): ShellTapReading | null {
     const live = this.live;
     if (!live) return null;
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     let tap = this.taps.get(name);
-    if (!tap) {
-      tap = { source: null, read: now };
-      this.taps.set(name, tap);
-      const opened = tap;
+    if (!tap) this.taps.set(name, (tap = { source: null, read: now, wave: false, spectrum: false }));
+    tap.read = now;
+    if ((need === 'wave' && !tap.wave) || (need === 'spectrum' && !tap.spectrum) || (need === 'level' && !tap.asked)) {
+      tap.asked = true;
+      if (need === 'wave') tap.wave = true;
+      if (need === 'spectrum') tap.spectrum = true;
+      const asked = tap;
+      const ask = { ...(tap.wave ? { wave: WAVE } : {}), ...(tap.spectrum ? { spectrum: SPECTRUM, smoothing: SMOOTHING } : {}) };
       void (async () => {
-        for (const source of this.sourceOf(name)) if ((await live.tap(source, { wave: WAVE, spectrum: SPECTRUM, smoothing: SMOOTHING })).ok) return void (opened.source = source);
+        for (const source of asked.source ? [asked.source] : this.sourceOf(name)) if ((await live.tap(source, ask)).ok) return void (asked.source = source);
       })();
     }
-    tap.read = now;
     this.heardNow();
     return tap.source ? (this.readings.get(tap.source) ?? null) : null;
   }
 
   waveform(name: string): Float32Array | null {
-    return this.reading(name)?.wave ?? null;
+    return this.reading(name, 'wave')?.wave ?? null;
   }
   freqs(name: string): { db: Float32Array; hz: number } | null {
-    const r = this.reading(name);
+    const r = this.reading(name, 'spectrum');
     return r?.spectrum && this.live ? { db: r.spectrum, hz: this.live.sampleRate / SPECTRUM } : null;
   }
   spectrum(voice: string): { left: Float32Array; right: Float32Array; sampleRate: number } | null {
     if (this.state === 'stopped') return null;
-    const r = this.reading(voice);
+    const r = this.reading(voice, 'spectrum');
     if (!r?.spectrum || !this.live) return null;
+    const cached = this.scopes.get(r);
+    if (cached) return cached;
     const scope = new Float32Array(SCOPE_BINS);
     const per = r.spectrum.length / SCOPE_BINS;
     for (let i = 0; i < SCOPE_BINS; i++) {
@@ -488,12 +524,14 @@ export class ShellPlayer implements LiveSource {
       for (let k = i * per; k < (i + 1) * per; k++) top = Math.max(top, r.spectrum[k]!);
       scope[i] = top;
     }
-    return { left: scope, right: scope, sampleRate: this.live.sampleRate };
+    const read = { left: scope, right: scope, sampleRate: this.live.sampleRate };
+    this.scopes.set(r, read);
+    return read;
   }
   resonance(name: string): { modes: number[]; exciters: number[] } | null {
     const c = this.plan?.result.cells.get(name);
     if (!c || typeof c.params.body !== 'string' || !this.live) return null;
-    const r = this.reading(name);
+    const r = this.reading(name, 'spectrum');
     return r?.spectrum ? resonanceIn(r.spectrum, this.live.sampleRate / SPECTRUM, bodyTunings(c, c.params.body)) : null;
   }
   note(voice: string): number | null {
@@ -514,7 +552,7 @@ export class ShellPlayer implements LiveSource {
     if (!this.plan || this.state === 'stopped') return null;
     const src = this.plan.result.cells.get(tape)?.params.write;
     const o = typeof src === 'string' ? this.plan.result.outputs.find((x) => x.cell === src) : undefined;
-    const r = o ? this.reading(o.voice) : null;
+    const r = o ? this.reading(o.voice, 'level') : null;
     if (!r) return 0;
     const peak = Math.max(r.peak[0], r.peak[1]);
     const db = peak > 0 ? 20 * Math.log10(peak) : -Infinity;

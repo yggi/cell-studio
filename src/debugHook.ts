@@ -66,6 +66,8 @@ export function installDebugHook(
     // where the piece is heard (code seconds) at a moment on the page's clock (ms, as a MIDI message's timeStamp), or
     // null while not playing: what a take reads a key's time through (the smoke test stamps its keys by it, not by a frame)
     heardAt: (ms: number) => player.heardAt(ms),
+    // cells' live player (`?player=cells`): each key's press to its first frame played, in ms (#755: decision 124's 40 to 80 ms)
+    keyLags: () => ('keyLags' in player ? [...player.keyLags] : null),
     // a take: the recorder's state and the step its pass starts on (null until placed)
     take: () => ({ state: recorder.state, start: recorder.start }),
     // a Jambot session (#478): join(lobby, session, name), leave(), and state(): its status, the bar heard, the text
