@@ -78,7 +78,16 @@ describe("cells' live player, as the app plays it (#755)", () => {
     p.scroll(0, 5, false);
     expect(transportClock.state).toBe('paused');
     await p.start(5);
-    expect(calls.filter((c) => c[0] === 'load').at(-1)).toEqual(['load', { from: 5 }]);
+    expect(calls.filter((c) => c[0] !== 'tap').slice(-2)).toEqual([['load', { paused: true, from: 5 }], ['play']]);
+  });
+
+  it('jumps while playing: the piece loaded standing where it jumps to, then played on from there (a load while paused stands)', async () => {
+    const p = make();
+    await p.start(0);
+    p.pause();
+    await p.start(7);
+    expect(calls.filter((c) => c[0] !== 'tap').slice(-3)).toEqual([['pause'], ['load', { paused: true, from: 7 }], ['play']]);
+    expect(transportClock.state).toBe('playing');
   });
 
   it('sends a key in semitones from C4 and its velocity over 127, and lets it go on the same key', async () => {

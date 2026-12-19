@@ -337,7 +337,9 @@ export class ShellPlayer implements LiveSource {
     const at = Math.max(0, from);
     let player: number | null;
     if (this.placed && Math.abs(at - this.standsAt) < 1e-6 && this.code === this.sent) player = (await live.play()).frame / live.sampleRate;
-    else player = this.code === null ? null : await this.send(live, this.code, { from: at });
+    else if (this.code === null || (await this.send(live, this.code, { paused: true, from: at })) === null) player = null;
+    // (a load while paused stands where it takes over, decision 138: a seek is a load standing there, then Play)
+    else player = (await live.play()).frame / live.sampleRate;
     if (player === null) return;
     this.anchor = { player, piece: at };
     this.midiFrom = at;
