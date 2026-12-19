@@ -6,12 +6,11 @@ import { LocalEngine } from './engine';
 const src = EXAMPLES.bwv847.source;
 
 describe('the local engine: the plan here', () => {
-  it("gives the plan's windows, and counts them", () => {
+  it("gives the plan's windows", () => {
     const e = new LocalEngine();
     const p = planOf(src, undefined, { resolve: resolveSeed });
     e.load(p);
     expect(e.window(1, 0.25)).toEqual(windowAt(p, 1, 0.25));
-    expect(e.stats()).toMatchObject({ kind: 'local', windows: 1 });
   });
 
   it('a drone (decision 028) starts where the run began', () => {

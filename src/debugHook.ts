@@ -51,7 +51,7 @@ export function installDebugHook(
     },
     // the default render length in seconds
     length: () => renderLength(openPiece()),
-    // how the engine's windows went: where they were worked out, how long they took (#15)
+    // how many periods the live player has been heard playing (the smoke test's sign that a piece sounds)
     engine: () => player.engineStats(),
     // render(source, seconds) renders any source by cells, a text or a piece file (not just the open piece), with a hash of the
     // samples and the level of every block of them: for checking a change leaves every piece sounding the same (`tools/golden.mjs`)

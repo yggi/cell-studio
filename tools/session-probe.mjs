@@ -124,7 +124,7 @@ await studio.addInitScript((clips) => {
           context,
           context.audioWorklet.addModule(url).then(() => {
             const node = new AudioWorkletNode(context, 'level-tap', { numberOfInputs: 1, numberOfOutputs: 0 });
-            // (each context's levels apart, on its own clock: the app replaces Tone's first, audio/device.ts, and makes
+            // (each context's levels apart, on its own clock: the app may make more than one context, and makes
             // others that close in seconds; the one that runs on is the one that plays)
             const mine = (window.__tapped = (window.__tapped ?? 0) + 1);
             window.__quantum = 128 / context.sampleRate;

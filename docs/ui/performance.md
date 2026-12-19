@@ -29,8 +29,7 @@ Since the first phone reports it also says:
   new per-frame work you want to see; the minified build makes the browser's own script names useless.
 - **Main-thread responsiveness**: how long a message to ourselves waited for the main thread (every 100 ms): the
   closest thing to "how busy is the page" without a profiler; a p95 over 50 ms is a stalled page.
-- **Notes**: scheduled, started a little late (shifted by the player), and left out for being more than 50 ms late
-  (audible). The real-device glitch proxy while `playoutStats` is not reported.
+- **Notes**: how many the live player sounded (its onsets). Its blocks are rendered in a worker, so a busy page makes no note late; underruns show in the audio rows.
 - The verdict also flags a frame rate under 45 fps and frames longer than 50 ms taking more than 5 % of the time,
   which can happen with zero long tasks: work in many tasks under 50 ms still halves the frame rate.
 
@@ -46,36 +45,35 @@ Three different delays, easily confused:
   delay between a hand (strike, bow) and its sound. Lowering it risks **underruns on the audio thread**.
 - **The ring** (the live player's, cells decision 124): how far ahead of the worklet its worker renders, the margin the
   *worker* has before a block is late. A stalled page doesn't reach it; a stalled worker (a long compile) can.
-  (`?lookahead=` below reaches nothing of it.)
 - **Heard offset** (reported as "made-to-heard"): the difference between the engine's clock and what is heard now, from
-  `getOutputTimestamp()`. The pictures are held back by exactly this (`audio/heard.ts`, smoothed; the report's **Latency tuning** row
+  `getOutputTimestamp()`. The pictures are held back by what is heard (the live player's periods heard, `audio/shell.ts` `heardNow`; the report's **Latency tuning** row
   shows "pictures held back"), so the position, the highlighted notes and the lit cells show what is heard now, at any latency. What is
   *not* held back: the live views of the sound itself (scopes, spectra, tape levels read the signal as it is made), so they run ahead
   of the speaker by the same lag: about 55 ms with the default.
 
 **Measured (Android 10, Chrome 154, the full test, 4 pieces × 4 settings, 25 s each):** output latency `playback` 280 ms,
-`balanced` 56 ms, `interactive` 24 ms (look-ahead 0.1 s the same). No late or left-out notes, a steady audio clock and an idle main thread in all
+`balanced` 56 ms, `interactive` 24 ms. No late or left-out notes, a steady audio clock and an idle main thread in all
 16 runs; the audio-thread report was not available on that phone (no `renderCapacity`), so underruns inside the audio thread were not
-visible: that is why `balanced`, with twice `interactive`'s buffer, is the default. `?latency=interactive` is there to try; if a piece clicks, `?latency=playback`.
+visible: that is why `balanced`, with twice `interactive`'s buffer, is the default. (Measured with the app's own chain, before cells' live player, #755.) `?latency=interactive` is there to try; if a piece clicks, `?latency=playback`.
 
 **The automated test.** In the overlay (the sidebar’s Files page → Performance report, or `?perf`), **▶ Run full test** does all of this and
 gives one report. It plays Hypercell, Bach's Prelude and Fugue, Test Tones on Tape and Baustelle II: Resonanz for 25 s each (after the 3 s start-up that
-reports leave out) on four settings, from the safest down: `playback` (the old default), `balanced` (the default now), `interactive`, and `interactive` with a
-0.1 s look-ahead, about 8 minutes in all. Before each setting it makes a new audio context (a context's latency is fixed when it is
+reports leave out) on three settings, from the safest down: `playback` (the old default), `balanced` (the default now) and `interactive`,
+about 6 minutes in all. Before each setting it makes a new audio context (a context's latency is fixed when it is
 made; it starts without another tap because the page has been tapped before), and it asks the phone to keep the screen on. Keep the page in front and
 leave it alone: a test during which the page was in the background is marked, and a cancelled or cut-off series reports what ran.
-The report names the lowest setting that stayed clean on every piece (nothing left out, no note more than 30 ms late, no missed
-deadlines or underruns where the browser reports them, a steady audio clock), then a row for each piece and setting. It runs on the
+The report names the lowest setting that stayed clean on every piece (no missed deadlines or underruns where the browser reports
+them, a steady audio clock), then a row for each piece and setting. It runs on the
 graph view, the heaviest. The piece and tuning in use before are put back afterwards, and nothing is kept, so a reload is back to the defaults.
 For trying it out, `?runseconds=10&runsettings=playback,interactive&runpieces=hypercell` shortens it
-(settings: `playback`, `balanced`, `interactive`, `interactive-la100`; pieces: `hypercell`, `bwv847`, `testtones`, `resonanz`).
+(settings: `playback`, `balanced`, `interactive`; pieces: `hypercell`, `bwv847`, `testtones`, `resonanz`).
 
-By hand, to try a setting, open the app with `?latency=interactive` (or `balanced`, `playback`, or seconds such as `0.05`) and/or
-`?lookahead=0.1`. They are kept until `?latency=off` / `?lookahead=off`. The report's **Latency tuning** row shows what is in force and the
+By hand, to try a setting, open the app with `?latency=interactive` (or `balanced`, `playback`, or seconds such as `0.05`). It is kept
+until `?latency=off`. The report's **Latency tuning** row shows what is in force and the
 made-to-heard time; **Audio thread (renderCapacity)** (Chrome 126+, where present) shows the render thread's load and the share of
-blocks that missed their deadline, which is the underrun measure (where the browser has none, the row says whether `renderCapacity` exists on the prototype and on the context, whether it started and how many `update` events came); **Notes** shows late and dropped notes. A setting is safe on a
+blocks that missed their deadline, which is the underrun measure (where the browser has none, the row says whether `renderCapacity` exists on the prototype and on the context, whether it started and how many `update` events came); **Notes** shows how many notes the live player sounded. A setting is safe on a
 device when, over a few pieces played for 30 s each (a heavy one: Hypercell, Bach Prelude and Fugue, Test Tones on Tape, Baustelle II), the audio
-thread's peak stays well under 80 % with no missed deadlines (or, without renderCapacity, nothing left out and the clock ratio
+thread's peak stays well under 80 % with no missed deadlines (or, without renderCapacity, the clock ratio
 at 1.00×), and you hear no clicks.
 
 ## Caveats

@@ -18,7 +18,7 @@ import { heardLatency, readTuning, watchCapacity, type AudioInfo } from './devic
 import { DEFAULT_TUNING, type Tuning } from './tuning';
 import { noteStats } from './stats';
 import { bodyTunings, resonanceIn } from './bodies';
-import { LocalEngine, type EngineStats, type MineMessage, type PieceSource } from './engine';
+import { LocalEngine, type MineMessage, type PieceSource } from './engine';
 import { FEED_EVERY, FEED_LEAD, SWITCH_LEAD, type BarLaid, type Feed, type NoteSink } from './feed';
 import type { LiveSource } from './live';
 
@@ -216,8 +216,9 @@ export class ShellPlayer implements LiveSource {
     });
   }
 
-  engineStats(): EngineStats {
-    return { kind: 'worker', windows: this.periods, computeMs: 0, computeMax: 0, roundTripMs: 0, roundTripMax: 0, late: 0, loadMs: 0 };
+  /** How many periods the live player has been heard playing (`cellStudio.engine()`: the smoke test's sign that a piece sounds). */
+  engineStats(): { windows: number } {
+    return { windows: this.periods };
   }
 
   /** A hand on anything, or a move in time: a stopped transport is paused from now on. */
@@ -521,7 +522,6 @@ export class ShellPlayer implements LiveSource {
     const t = this.tuning;
     const tuning = `${typeof t.latencyHint === 'number' ? `${t.latencyHint} s` : t.latencyHint}, cells' live player (ring ${this.live ? Math.round(this.live.latency * 1000) : '–'} ms${this.live?.fallback ? `, on the page's thread: ${this.live.fallback}` : ''})`;
     const notes = { ...noteStats };
-    noteStats.worstLateMs = 0;
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
     return {
       state: c?.state ?? null,
