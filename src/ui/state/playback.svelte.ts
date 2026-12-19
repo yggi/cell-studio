@@ -1,9 +1,8 @@
 import { plan } from '@yggi/cells';
 import { anchoredAt, mainLength, pieceTime } from '@yggi/cells/inspect';
 import { liveAt } from '../../layout/live';
-import { Player, type Feed } from '../../audio/player';
-import { chooseEngine } from '../../audio/engine';
-import { shellPlayer, wantsShell, type ShellPlayer } from '../../audio/shell';
+import type { Feed } from '../../audio/feed';
+import { shellPlayer, type ShellPlayer } from '../../audio/shell';
 import type { LiveSource } from '../../audio/live';
 import { transportClock } from '../../audio/clock.svelte';
 import { screenAwake } from '../wakeLock';
@@ -11,13 +10,13 @@ import type { TransportState } from '../../audio/transport';
 import type { Piece } from './piece.svelte';
 
 /**
- * Playing the piece: the Player (fed the piece's plan whenever it changes) and the transport's state
+ * Playing the piece: the player (cells' live player, audio/shell.ts: fed the piece's plan whenever it changes) and the transport's state
  * (stopped, paused, playing: audio/transport.ts), where play starts and how far it reaches. Made while a
  * component initialises (its effects belong to that component); `dispose` when it goes.
  */
 export class Playback {
-  /** The own chain, or cells' live player where the address or the kept setting asks for it (audio/shell.ts, #755). */
-  readonly player: Player | ShellPlayer = wantsShell() ? shellPlayer() : new Player(chooseEngine());
+  /** cells' live player (audio/shell.ts, #755). */
+  readonly player: ShellPlayer = shellPlayer();
   /** Where play begins, not playing (the time slider, a turned wheel). */
   cursor = $state(0);
   starting = $state(false);
@@ -43,7 +42,7 @@ export class Playback {
    */
   readonly heads = $derived.by(() => liveAt(this.piece.program, this.piece.shifts, this.piece.muted, this.playing ? transportClock.seconds : this.cursor));
 
-  /** The sound, for the views: what plays now, and hands on it (the Player takes a stopped transport to paused when one lays hold). */
+  /** The sound, for the views: what plays now, and hands on it (the player takes a stopped transport to paused when one lays hold). */
   readonly sound: LiveSource;
   readonly #awake = screenAwake();
 

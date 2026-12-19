@@ -26,7 +26,7 @@ Points 1–2 are this app's, and they hold: the bijection test covers every exam
 | Eternal jam | back together with Jambot: Cell studio plays from a cells tag and takes MIDI from yggi/webmidi; left, a jam's client loading the code a session sends, and the repository of fragments shown ([notes/eternal-jam.md](notes/eternal-jam.md)) | #449; the path: [yggi/cells#437](https://github.com/yggi/cells/issues/437), the repository [yggi/cells#49](https://github.com/yggi/cells/issues/49) |
 | Refactoring | the engine went to yggi/cells; left here: the graph's props, the nodes' pure logic into `layout/`, stricter types | #318, #319, #320 |
 | Phone and speed | what the page costs per piece, layout and device: the numbers, then the plan they order; the audio's robustness on a phone beside it | #422 (#423, #424); #56 |
-| Audio engine | parked: dropping Tone, an `AudioWorklet` (a tape's own buffer, coupled resonators, FM operator loops); FM in the voice (decision 030's app half); sound in the language (FM, physics part 2) is yggi/cells' | #16, #17 (parked), #28; the language: [yggi/cells#52](https://github.com/yggi/cells/issues/52) |
+| Audio engine | done: cells' live player plays (its worker and worklet, decision 124), Tone and the app's own chain gone; sound itself is yggi/cells' | #755; the language: [yggi/cells#52](https://github.com/yggi/cells/issues/52) |
 | Audio into cells | the app's half of the disassembler: renders as ground truth, a loader for recordings, the rendered judge | #399, #400; the epic: [yggi/cells#35](https://github.com/yggi/cells/issues/35) |
 | Library and editor | the picker and its graph, a MIDI corpus searched from the app; everything the language can say, editable in the graph, and undone | #12, #333, #33, #248 |
 

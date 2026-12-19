@@ -1,28 +1,25 @@
 /**
- * Playing through cells' live player (yggi/cells decision 124's host shell, #755): the piece's text compiled and
- * rendered in a worker, its blocks played by a worklet, in place of this app's own Tone.js chain (player.ts). The same
- * surface as `Player`, so the app picks one at page load (`choosePlayer`, `?player=cells`) and nothing else changes:
- * the transport's three states, edits that keep the beat, keys, held free()s (they are in the text it loads), the five
- * hands (decision 138), and the live views, which read the shell's taps (decision 133) where the own chain's read its
- * `AnalyserNode`s.
+ * The player: cells' live player (yggi/cells decision 124's host shell, #755), the piece's text compiled and rendered in
+ * a worker, its blocks played by a worklet: the transport's three states, edits that keep the beat, keys, held free()s
+ * (they are in the text it loads), the five hands (decision 138), and the live views, which read the shell's taps
+ * (decision 133).
  *
  * MIDI out (`sink`) is fed from the piece's plan here on the page, its windows on the context's clock where the shell's
- * are heard. Not here yet, each played by the own chain only: a followed session (`feed`), and a turntable turned while
- * stopped sounding the notes it passes (`scroll`).
+ * are heard. A followed session (`feed`) and a turntable turned while stopped (`scroll`) lay their notes into the shell
+ * (decision 141): the session's texts loaded fed, each window laid where the page's clock says it is heard.
  */
 import { HANDS_RING, createLivePlayer, type LivePlayer, type ShellHeardOnset, type ShellTapFrame, type ShellTapReading } from '@yggi/cells/web';
-import { keepBeat, retime, type Plan } from '@yggi/cells';
+import { eventsBetween, keepBeat, retime, type Plan } from '@yggi/cells';
 import { clocking, tapeMotion } from '@yggi/cells/inspect';
 import { transportClock } from './clock.svelte';
 import { transition, type TransportEvent, type TransportState } from './transport';
 import { onFrames } from '@yggi/cell-ui/web';
-import { readTuning, type AudioInfo } from './device';
+import { heardLatency, readTuning, watchCapacity, type AudioInfo } from './device';
 import { DEFAULT_TUNING, type Tuning } from './tuning';
 import { noteStats } from './stats';
-import { storageKey } from '../storageKey';
-import { bodyTunings, resonanceIn } from './voice/resonator';
+import { bodyTunings, resonanceIn } from './bodies';
 import { LocalEngine, type EngineStats, type MineMessage, type PieceSource } from './engine';
-import type { BarLaid, Feed, NoteSink } from './player';
+import { FEED_EVERY, FEED_LEAD, SWITCH_LEAD, type BarLaid, type Feed, type NoteSink } from './feed';
 import type { LiveSource } from './live';
 
 /** After a piece's end, how long its last notes ring before the transport stops (as player.ts). */
@@ -31,7 +28,7 @@ const TAIL = 2.5;
 const WAVE = 2048;
 const SPECTRUM = 8192;
 const SMOOTHING = 0.5;
-/** The scope's spectrum (`spectrum`), in bins: the own chain's analyser's 1024, each the loudest of the tap's it spans. */
+/** The scope's spectrum (`spectrum`), in bins: 1024 (a scope's resolution), each the loudest of the tap's it spans. */
 const SCOPE_BINS = 1024;
 /** Tap readings a second: as often as the live views are drawn (`onFrames`' 40 ms), not the shell's 30. */
 const TAP_HZ = 25;
@@ -43,11 +40,21 @@ const UNREAD_MS = 3000;
 const NOTES_KEPT = 8;
 /** How many of the latest periods say where the player is heard (`heardNow`): a second of them. */
 const OFFSETS_KEPT = 30;
-/** MIDI out's windows (code seconds), and how far ahead of what is heard they are sent (seconds), as player.ts lays its own. */
+/** MIDI out's windows (code seconds), and how far ahead of what is heard they are sent (seconds). */
 const MIDI_WINDOW = 0.25;
 const MIDI_LEAD = 0.3;
 /** C4, the key `press` counts its semitones from. */
 const C4 = 261.6256;
+/** How many of the latest bars a feed laid are kept (`barsLaid`): minutes of them, for measuring from outside. */
+const BARS_KEPT = 256;
+/** The most notes a turntable turned by hand sounds at a time, the nearest where the hand started. */
+const SCROLLED_NOTES = 32;
+
+/** A followed session's fragments for the worker's resolver (decision 141's fed texts): this app's own message, as `mine` is. */
+export interface FedFragmentsMessage {
+  readonly type: 'fed-fragments';
+  readonly fragments: readonly (readonly [string, string])[];
+}
 
 /** A key held: the voice and the key it was pressed on, to let it go there. */
 interface Held {
@@ -120,8 +127,13 @@ export class ShellPlayer implements LiveSource {
   private notesOut = new LocalEngine();
   private midiFrom = 0;
   private midiAsked: number | null = null;
-  /** The bars a feed laid: none, as no feed plays here. */
-  readonly barsLaid: readonly BarLaid[] = [];
+  /** The bars a feed laid lately, each where it starts on the context's clock. */
+  barsLaid: readonly BarLaid[] = [];
+  /** The feed playing, and how to ask it now (`layAhead`); its timer. */
+  private feeding: { run: number; lay: (lead?: number) => void; timer: ReturnType<typeof setInterval> } | null = null;
+  private feeds = 0;
+  /** When the hand last turned the turntable (performance.now() ms): the notes it passes spread over how long it took. */
+  private scrolledAt = 0;
   tuning: Tuning = DEFAULT_TUNING;
 
   constructor(private readonly makeWorker: () => Worker) {}
@@ -152,6 +164,7 @@ export class ShellPlayer implements LiveSource {
       this.tuning = readTuning();
       const hint = this.tuning.latencyHint as AudioContextLatencyCategory | number;
       const context = new AudioContext({ latencyHint: hint });
+      watchCapacity(context);
       const out = context.createGain();
       out.gain.value = this.heard ? 1 : 0;
       out.connect(context.destination);
@@ -212,11 +225,34 @@ export class ShellPlayer implements LiveSource {
     this.move('touch');
   }
 
-  /** Not playing, the timeline moved: Play goes on from there (a turntable turned by hand sounds no notes here yet). */
-  scroll(from: number, to: number, _hand: boolean): void {
+  /**
+   * Not playing, the timeline moved: Play goes on from there. Turned by hand, the notes it passes sound (at most
+   * SCROLLED_NOTES, the nearest where the hand started), laid into the paused piece at once, spread over how long the hand
+   * took (decision 141).
+   */
+  scroll(from: number, to: number, hand: boolean): void {
     if (this.playing) return;
     this.touch();
-    if (from !== to) ((this.standsAt = to), (this.placed = false));
+    if (from === to) return;
+    this.standsAt = to;
+    this.placed = false;
+    if (!hand) return;
+    const now = typeof performance === 'undefined' ? 0 : performance.now();
+    const took = this.scrolledAt ? Math.min(100, Math.max(8, now - this.scrolledAt)) : 16;
+    this.scrolledAt = now;
+    const plan = this.plan;
+    const live = this.live;
+    if (!plan || !live) return;
+    const [lo, hi] = from < to ? [from, to] : [to, from];
+    const scale = Math.min(1.5, Math.max(0.02, took / 1000 / (hi - lo)));
+    // (a drone's held note isn't a note a hand passes: it sounds while playing)
+    const passed = eventsBetween(plan, lo, hi, true).filter((e) => !e.held);
+    const forward = from < to;
+    // (where the hand passes each: forward from the low end, backward from the high, on a window from 0)
+    const events = (forward ? passed.slice(0, SCROLLED_NOTES) : passed.slice(-SCROLLED_NOTES))
+      .map((e) => ({ ...e, at: forward ? e.at - lo : hi - e.at }))
+      .sort((a, b) => a.at - b.at);
+    if (events.length) void live.lay({ from: 0, to: hi - lo, events, tapes: [] }, undefined, scale);
   }
 
   /**
@@ -287,24 +323,23 @@ export class ShellPlayer implements LiveSource {
         if (tap.source && tap.source !== 'mix') void live?.untap(tap.source);
       }
     const plan = this.plan;
-    if (this.playing && plan && Number.isFinite(plan.end) && transportClock.seconds > plan.end + TAIL) {
+    if (this.playing && !this.feeding && plan && Number.isFinite(plan.end) && transportClock.seconds > plan.end + TAIL) {
       const end = plan.end;
       this.pause();
       this.onEnded?.(end);
     }
   };
 
-  /** The context as MIDI out reads its clock (midi.svelte.ts reads `getContext().rawContext` and `immediate()`, as Tone's). */
-  private toneLike(): Parameters<NoteSink['play']>[0] | null {
-    const c = this.live?.context;
-    return c ? ({ getContext: () => ({ rawContext: c }), immediate: () => c.currentTime } as unknown as Parameters<NoteSink['play']>[0]) : null;
+  /** The context MIDI out reads its clock from (midi.svelte.ts). */
+  private context(): AudioContext | null {
+    return (this.live?.context as AudioContext | undefined) ?? null;
   }
 
   /** MIDI out: the plan's windows up to MIDI_LEAD past what is heard (`heard`, the player's second), each on the context's clock where it is made. */
   private sendMidi(heard: number): void {
     const sink = this.sink;
     const run = this.anchor;
-    const T = this.toneLike();
+    const T = this.context();
     const live = this.live;
     const offset = this.offset();
     if (!sink || !run || !T || !live || this.midiAsked === null || offset === null) return;
@@ -351,11 +386,12 @@ export class ShellPlayer implements LiveSource {
   /** Pause: the piece's clock stands still where it is heard; what rings rings on, and hands still work. */
   pause(): void {
     if (!this.playing) return;
+    if (this.feeding) return this.endFeed();
     const now = this.heardNow();
     this.standsAt = now === null ? this.standsAt : this.pieceAt(now);
     this.anchor = null;
     this.midiAsked = null;
-    const T = this.toneLike();
+    const T = this.context();
     if (T) this.sink?.stop(T);
     transportClock.seconds = 0;
     this.move('pause');
@@ -398,11 +434,80 @@ export class ShellPlayer implements LiveSource {
     await this.wake();
   }
 
-  /** Not played here: a followed session plays through the own chain (`?player=chain`). */
-  async feed(_feed: Feed): Promise<void> {
-    console.warn('cells live player: a followed session plays through the own chain for now (#755)');
+  /**
+   * Play what a feed lays (a session's song, #478 rung 3) in place of the piece (decision 141): each text it plays loaded
+   * fed where its first window is heard, each window laid where its time on the page's clock is heard, every FEED_EVERY;
+   * MIDI out sends it too. Pause or Stop ends it, and the piece stands where it stood.
+   */
+  async feed(feed: Feed): Promise<void> {
+    if (this.playing) return;
+    const live = await this.wake();
+    // (the piece is loaded again when Play comes back to it)
+    this.sent = null;
+    this.placed = false;
+    const run = ++this.feeds;
+    let loaded: string | null = null;
+    const lay = (lead = FEED_LEAD) => {
+      if (this.feeding?.run !== run || this.live !== live) return;
+      const now = performance.now() / 1000;
+      const heard = this.heardAtPage(live, now);
+      const offset = this.offset();
+      if (heard === null || offset === null) return;
+      const T = this.context();
+      for (const f of feed.next(now, now + FEED_LEAD, now + lead)) {
+        // (the player's second heard at the window's start on the page's clock)
+        const at = heard + (f.time - now);
+        if (f.code !== loaded) {
+          loaded = f.code;
+          this.worker?.postMessage({ type: 'fed-fragments', fragments: (f.fragments ?? []).map((x) => [x.id, x.text] as const) } satisfies FedFragmentsMessage);
+          void live.load(f.code, at, { fed: true }).then((l) => {
+            if (!l.ok) console.warn('cells live player: a text the session plays did not load', l.diagnostics);
+          });
+        }
+        const made = at - offset;
+        if (f.starts) this.barsLaid = [...this.barsLaid, { ...f.starts, at: made }].slice(-BARS_KEPT);
+        void live.lay(f.window, at, f.scale);
+        if (this.sink && T) {
+          const { events, clock } = retime(f.window, made, f.scale);
+          this.sink.play(T, events, made + (f.window.to - f.window.from) * f.scale, clock);
+        }
+      }
+    };
+    this.feeding = { run, lay, timer: setInterval(() => lay(), FEED_EVERY * 1000) };
+    this.move('play');
+    lay();
   }
-  layAhead(): void {}
+
+  /** Lay what the feed has to play at once, up to SWITCH_LEAD ahead where it is known: before work that holds the page (#513). */
+  layAhead(): void {
+    this.feeding?.lay(SWITCH_LEAD);
+  }
+
+  /** The feed's end: its timer stopped, MIDI out let go, the fed text hushed, the piece loaded again standing where it stood. */
+  private endFeed(): void {
+    const f = this.feeding;
+    if (!f) return;
+    clearInterval(f.timer);
+    this.feeding = null;
+    const T = this.context();
+    if (T) this.sink?.stop(T);
+    this.worker?.postMessage({ type: 'fed-fragments', fragments: [] } satisfies FedFragmentsMessage);
+    transportClock.seconds = 0;
+    this.move('pause');
+    const live = this.live;
+    if (live && this.code !== null) void this.send(live, this.code, { paused: true, from: this.standsAt }).then(() => (this.placed = true));
+  }
+
+  /** The player's second heard at a moment on the page's clock (seconds): the context's output timestamp where it has one. */
+  private heardAtPage(live: LivePlayer, page: number): number | null {
+    const offset = this.offset();
+    if (offset === null) return null;
+    const c = live.context as AudioContext;
+    const ts = typeof c.getOutputTimestamp === 'function' ? c.getOutputTimestamp() : null;
+    if (ts && ts.contextTime !== undefined && ts.performanceTime !== undefined && ts.performanceTime > 0) return ts.contextTime + (page - ts.performanceTime / 1000) + offset;
+    const heard = this.heardNow();
+    return heard === null ? null : heard + (page - performance.now() / 1000);
+  }
 
   /** Where the piece is heard at a moment on the page's clock (ms), while playing. */
   heardAt(ms: number): number | null {
@@ -424,9 +529,9 @@ export class ShellPlayer implements LiveSource {
       baseLatency: num(c?.baseLatency),
       outputLatency: num(c?.outputLatency),
       currentTime: num(c?.currentTime),
-      playout: null,
+      playout: playoutOf(c),
       notes,
-      heardLatency: null,
+      heardLatency: heardLatency(c ?? null),
       tuning,
       pictureLag: this.live ? this.live.latency : null,
     };
@@ -549,7 +654,7 @@ export class ShellPlayer implements LiveSource {
     const motion = tapeMotion(plan.result, clocking(plan.result, plan.statics), tape);
     return motion.pos(this.playing ? transportClock.seconds : this.standsAt);
   }
-  /** How loud what a tape records is now (0 … 1): the voice its `write=` takes, as the own chain reads a note tape's. */
+  /** How loud what a tape records is now (0 … 1): the voice its `write=` takes. */
   tapeLevel(tape: string): number | null {
     if (!this.plan || this.state === 'stopped') return null;
     const src = this.plan.result.cells.get(tape)?.params.write;
@@ -570,17 +675,17 @@ export class ShellPlayer implements LiveSource {
   }
 }
 
-/** Which player plays (#755): cells' live player where the address says `?player=cells` (kept from then on), the own chain where `?player=chain`, or as kept. */
-export function wantsShell(): boolean {
-  let want: string | null = null;
-  try {
-    const asked = new URLSearchParams(location.search).get('player');
-    if (asked === 'cells' || asked === 'chain') localStorage.setItem(storageKey('cell-studio:player'), asked);
-    want = asked ?? localStorage.getItem(storageKey('cell-studio:player'));
-  } catch {
-    // (no address or storage here: the own chain)
-  }
-  return want === 'cells' && typeof Worker !== 'undefined' && typeof AudioWorkletNode !== 'undefined';
+/** The browser's playout statistics for a context, where it keeps them (Chromium's `playoutStats`). */
+function playoutOf(c: AudioContext | undefined): AudioInfo['playout'] {
+  const st = (c as unknown as { playoutStats?: Record<string, number> } | undefined)?.playoutStats;
+  if (!st) return null;
+  return {
+    underrunEvents: st.underrunEvents ?? 0,
+    underrunDuration: st.underrunDuration ?? 0,
+    totalDuration: st.totalDuration ?? 0,
+    averageLatency: st.averageLatency ?? 0,
+    maximumLatency: st.maximumLatency ?? 0,
+  };
 }
 
 /** cells' live player, its worker this app's (shell.worker.ts). */

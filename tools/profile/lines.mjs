@@ -1,7 +1,7 @@
 // Inclusive time by source line of an unminified build: node lines.mjs <profile.json> <dist/assets/index-*.js> [top=14]
 import fs from 'fs';
 const [pf, jsf, top = '14'] = process.argv.slice(2);
-// only frames of this file count: the build has several chunks (Tone is lazy), each with its own line numbers
+// only frames of this file count: the build has several chunks (the workers are their own), each with its own line numbers
 const file = jsf.split('/').pop();
 const html = fs.readFileSync(jsf, 'utf8').split('\n');
 const pr = JSON.parse(fs.readFileSync(pf));

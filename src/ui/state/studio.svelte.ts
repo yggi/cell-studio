@@ -9,9 +9,8 @@ import { mine } from '../../mine.svelte';
 import { shortTitle } from '../../layout/library';
 import { creditLines, loadMidiFile, MIDI_FILES } from '../../corpus';
 import type { FoldAnswer, FoldJob } from '../fold.worker';
-import { loudness, renderLength, renderPiece, wav } from '../../audio/render';
+import { renderLength } from '../../audio/render';
 import { exportWav } from '../../audio/export';
-import { ShellPlayer } from '../../audio/shell';
 import { transportClock } from '../../audio/clock.svelte';
 import { installDebugHook } from '../../debugHook';
 import { decodeShared, sharedPart } from '../../shared';
@@ -507,35 +506,23 @@ export class Studio {
     }
   }
 
-  /**
-   * Render the piece as written to a WAV (offline: faster than it plays) and download it: through cells' render where
-   * the live player plays (`?player=cells`, #755), else through the own chain's.
-   */
+  /** Render the piece as written to a WAV (offline: faster than it plays) through cells' render (#755), and download it. */
   async render(): Promise<void> {
     const result = this.piece.result;
     if (this.rendering || !result.ok) return;
     this.rendering = true;
     this.view.message = `Rendering ${Math.round(renderLength(result))} s…`;
     try {
-      let file: Blob;
-      let said: string;
-      if (this.playback.player instanceof ShellPlayer) {
-        const filed = mine.layer.filed;
-        const r = await exportWav({
-          code: this.piece.code,
-          env: this.piece.env,
-          locked: this.piece.locked,
-          ...(filed.length ? { mine: filed.map((f) => [f.fragment.id, f.fragment.text] as const) } : {}),
-        });
-        if (!r.ok) throw new Error(r.why);
-        file = new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: 'audio/wav' });
-        said = `Rendered by cells: ${r.seconds.toFixed(0)} s, ${r.rms.toFixed(1)} dB average, peak ${r.peak.toFixed(1)} dB.`;
-      } else {
-        const buf = await renderPiece(result, codeShifts(result));
-        const l = loudness(buf);
-        file = wav(buf);
-        said = `Rendered: ${buf.duration.toFixed(0)} s, ${l.rms.toFixed(1)} dB average, peak ${l.peak.toFixed(1)} dB.`;
-      }
+      const filed = mine.layer.filed;
+      const r = await exportWav({
+        code: this.piece.code,
+        env: this.piece.env,
+        locked: this.piece.locked,
+        ...(filed.length ? { mine: filed.map((f) => [f.fragment.id, f.fragment.text] as const) } : {}),
+      });
+      if (!r.ok) throw new Error(r.why);
+      const file = new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: 'audio/wav' });
+      const said = `Rendered: ${r.seconds.toFixed(0)} s, ${r.rms.toFixed(1)} dB average, peak ${r.peak.toFixed(1)} dB.`;
       const url = URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = url;

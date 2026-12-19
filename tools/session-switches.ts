@@ -26,7 +26,7 @@ export const WINDOW = { from: -500, to: 1500 } as const;
 
 /**
  * #493's bounds: main-thread work per switch under `work` ms (chosen: the 350 ms the session's sound is laid ahead,
- * `FEED_LEAD` in `audio/player.ts`, less a 100 ms margin, so a switch never holds the sound past its lead), frame time
+ * `FEED_LEAD` in `audio/feed.ts`, less a 100 ms margin, so a switch never holds the sound past its lead), frame time
  * at the 95th percentile under `frame` ms (a 60 Hz frame) give or take `jitter` (a frame's time is the display's
  * interval, 16.67 ms and its jitter, never under it: chosen, half a millisecond, a frame dropped being 16 ms more), and
  * the cells that stay moved by `moved` px.

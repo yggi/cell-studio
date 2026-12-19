@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { codeShifts, plan } from '@yggi/cells';
 import { compilePiece } from '../compile';
 import { transportClock } from './clock.svelte';
@@ -20,10 +20,12 @@ const fake = {
   fallback: null,
   heard: () => null,
   onsets: () => [],
-  stats: async () => ({ clock: null }),
+  /** The worklet's clock: the player's frame less the context's, 9 s, where a test sets it. */
+  clock: null as { frame: number; context: number } | null,
+  stats: async () => ({ clock: fake.clock }),
   close: async () => void calls.push(['close']),
   load: async (code: string, at?: number, how?: object) => (
-    calls.push(['load', how ?? null]),
+    calls.push(how && 'fed' in how ? ['load', how, code, at] : ['load', how ?? null]),
     { ok: true, diagnostics: [], at: 2, ...(how && 'from' in how ? { from: (how as { from: number }).from } : {}) }
   ),
   play: async () => (calls.push(['play']), { ok: true, frame: 96000 }),
@@ -37,6 +39,7 @@ const fake = {
   bow: async (...a: unknown[]) => (calls.push(['bow', ...a]), { ok: true, frame: 0 }),
   grab: async (...a: unknown[]) => (calls.push(['grab', ...a]), { ok: true, frame: 0 }),
   scrub: async (...a: unknown[]) => (calls.push(['scrub', ...a]), { ok: true, frame: 0 }),
+  lay: async (...a: unknown[]) => (calls.push(['lay', ...a]), { ok: true, frame: 0 }),
 };
 vi.mock('@yggi/cells/web', () => ({ HANDS_RING: 1536, createLivePlayer: async () => fake }));
 vi.stubGlobal(
@@ -59,7 +62,7 @@ const make = () => {
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
 describe("cells' live player, as the app plays it (#755)", () => {
-  beforeEach(() => ((calls.length = 0), (transportClock.state = 'stopped'), (transportClock.seconds = 0)));
+  beforeEach(() => ((calls.length = 0), (fake.clock = null), (transportClock.state = 'stopped'), (transportClock.seconds = 0)));
   afterEach(() => (transportClock.state = 'stopped'));
 
   it('loads the piece standing when it wakes, plays on from there, and pauses where it is heard', async () => {
@@ -137,5 +140,70 @@ describe("cells' live player, as the app plays it (#755)", () => {
       ['tap', 'mix', { wave: 2048 }],
       ['tap', 'mix:mixer', { spectrum: 8192, smoothing: 0.5 }],
     ]);
+  });
+  it('follows a feed (decision 141): each text loaded fed where its first window is heard, every window laid there stretched; Pause ends it and the piece stands again', async () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(5_000);
+    onTestFinished(() => clock.mockRestore());
+    fake.clock = { frame: 480_000, context: 48_000 };
+    const p = make();
+    const r = compilePiece(SOURCE, { SAMPLE_RATE: 48000, A4: 440 });
+    const pl = plan(r, codeShifts(r));
+    const win = { from: 0, to: 1, events: [], tapes: [] };
+    let asks = 0;
+    // (a window of A heard 1 s from now, stretched; then one of B 2.5 s from now)
+    await p.feed({
+      next: () =>
+        [[{ plan: pl, code: 'A', window: win, time: 6, scale: 1.5, starts: { bar: 3, switched: false } }], [{ plan: pl, code: 'B', window: win, time: 7.5, scale: 1 }]][asks++] ??
+        [],
+    });
+    expect(transportClock.state).toBe('playing');
+    await settle();
+    p.layAhead();
+    p.layAhead();
+    // (heard now: the context's 1 s and the worklet's 9 s ahead of it; a window 1 s from now is the player's 11 s)
+    expect(calls.filter((c) => (c[0] === 'load' && c[2] !== undefined) || c[0] === 'lay')).toEqual([
+      ['load', { fed: true }, 'A', 11],
+      ['lay', win, 11, 1.5],
+      ['load', { fed: true }, 'B', 12.5],
+      ['lay', win, 12.5, 1],
+    ]);
+    expect(p.barsLaid).toEqual([{ bar: 3, switched: false, at: 2 }]);
+    p.pause();
+    await settle();
+    expect(transportClock.state).toBe('paused');
+    expect(calls.at(-1)).toEqual(['load', { paused: true, from: 0 }]);
+    // (Play then plays the piece loaded again, standing where it stood: not the session's text)
+    calls.length = 0;
+    await p.start(0);
+    expect(calls.filter((c) => c[0] !== 'tap')).toEqual([['play']]);
+  });
+
+  it('a turntable turned by hand while it stands lays the notes it passes into the paused piece at once, spread over how long the hand took', async () => {
+    const p = make();
+    const played = '&bar meter("4/4") step=120bpm\n&tune step=8n 0 2 4 7\n&lead s=saw loop=C4\n&out map=sample [&tune * &lead * .5]\n';
+    const r = compilePiece(played, { SAMPLE_RATE: 48000, A4: 440 });
+    p.load(plan(r, codeShifts(r)), { code: played });
+    await p.start(0);
+    p.pause();
+    await settle();
+    calls.length = 0;
+    // (forward over the first second: 0 2 4 7 at 8n, 120 bpm, are 0, .25, .5, .75)
+    p.scroll(0, 1, true);
+    const laid = calls.filter((c) => c[0] === 'lay');
+    expect(laid).toHaveLength(1);
+    const [, w, at, scale] = laid[0] as [string, { events: { at: number }[] }, undefined, number];
+    expect(at).toBeUndefined();
+    expect(w.events.map((e) => e.at)).toEqual([0, 0.25, 0.5, 0.75]);
+    // (the first turn is taken as 16 ms: the second of piece passed in 16 ms)
+    expect(scale).toBeCloseTo(0.02);
+    // (backward, the nearest the hand started first)
+    calls.length = 0;
+    p.scroll(1, 0.5, true);
+    const back = calls.find((c) => c[0] === 'lay') as [string, { events: { at: number }[] }];
+    expect(back[1].events.map((e) => e.at)).toEqual([0.25, 0.5]);
+    // (not by hand: nothing laid)
+    calls.length = 0;
+    p.scroll(0.5, 0, false);
+    expect(calls.filter((c) => c[0] === 'lay')).toEqual([]);
   });
 });

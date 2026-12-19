@@ -4,7 +4,7 @@ Entrypoint for humans and agents: slow-change, shared knowledge about Cell studi
 
 ## The project
 
-A minimal language for music where everything is a **cell**: a helix (pitch classes over octaves, beats over bars) with a **braid** sitting in its grid. A browser app (Svelte, TypeScript, Tone.js) with a code editor and a graph that are two views of the same text. Built as a PWA (manifest, service worker, relative `base`): installable on Android and desktop, offline after the first visit; Tone is a lazily loaded chunk.
+A minimal language for music where everything is a **cell**: a helix (pitch classes over octaves, beats over bars) with a **braid** sitting in its grid. A browser app (Svelte, TypeScript; sound by cells' live player, decision 124) with a code editor and a graph that are two views of the same text. Built as a PWA (manifest, service worker, relative `base`): installable on Android and desktop, offline after the first visit.
 
 ## The family
 
@@ -26,7 +26,7 @@ Gates that show themselves only by failing, each with its fix in [testing.md](te
 - `@yggi/cells` (the package, not a folder here): the language, parse, compile, realize (plan → events), edit, Shorten, physics, FM, the examples and the MIDI corpus; the app gets an index of the examples at build time and loads sources on demand → [architecture.md](architecture.md)
 - `@yggi/webmidi` (the package, `github:yggi/webmidi#v0.19.0`): the family's MIDI layer, `core`, `web`, `ui` (the MIDI page's components, drawn by `@yggi/cell-ui` at `v0.11.0`, its peer, in `--cell-ui-*` tokens mapped in `app.css`) and `testing` (the fake Web MIDI, for tests only); its changelog says what moving the pin changes → [architecture.md](architecture.md)
 - `layout/` pure layout of the graph, the library, wheels, labels
-- `audio/` player, engine (local or Web Worker), voices (parts in `audio/voice/`), clock, offline render
+- `audio/` player (cells' live player, `shell.ts`), MIDI out's windows, clock, cells' render (WAV, measuring)
 - `midi/` a played note as webmidi's `OutNote` (`played.ts`), and the tests' fake Web MIDI → [ui/midi.md](ui/midi.md)
 - `ui/` Svelte components; `App.svelte`, `library.ts`, `theory/`
 - `tools/` generators (Python) and profiling scripts → [testing.md](testing.md)

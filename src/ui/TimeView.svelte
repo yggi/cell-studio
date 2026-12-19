@@ -16,6 +16,7 @@
   import { cellId, pieceTime } from '@yggi/cells/inspect';
   import { listening, peaks, sectionsOver, SIGNALS, splices, structure } from '@yggi/cells/time';
   import { transportClock } from '../audio/clock.svelte';
+  import { renderStretch } from '../audio/export';
   import { follow, frameFor, pan, resized, tOf, xOf, yOf, zoom, type Frame } from '../layout/timeview';
   import {
     cellSpans,
@@ -225,12 +226,11 @@
   // length), the waveform filling in as it comes, the waterfall once it's all there; only when one of them is on
   $effect(() => {
     if (!active || !(settings.layers.waveform || settings.layers.waterfall) || !piece.program.ok) return;
-    const [program, muted, seconds] = [piece.program, new Set(piece.muted), Math.min(length, MOST_SOUND)];
+    const [program, source, muted, seconds] = [piece.program, piece.good.source, new Set(piece.muted), Math.min(length, MOST_SOUND)];
     let gone = false;
     const timer = setTimeout(async () => {
       sounding = 'rendering';
       try {
-        const { renderStretch } = await import('../audio/render');
         const shifts = codeShifts(program);
         let mono: Float32Array | null = null;
         let rate = 0;
@@ -238,12 +238,14 @@
         const all = new Float32Array(2 * columns);
         for (let from = 0; from < seconds && !gone; from += STRETCH) {
           const len = Math.min(STRETCH, seconds - from);
-          const buffer = await renderStretch(program, shifts, from, len, muted);
+          // (cells' render, in a worker: what the live player plays)
+          const stretch = await renderStretch({ ...source, stretch: { from, seconds: len, muted: [...muted] } });
           if (gone) return;
-          rate = buffer.sampleRate;
+          if (!stretch.ok) throw new Error(stretch.why);
+          rate = stretch.sampleRate;
           mono ??= new Float32Array(Math.round(seconds * rate));
-          const left = buffer.getChannelData(0);
-          const right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+          const left = stretch.channels[0]!;
+          const right = stretch.channels[1] ?? left;
           const at = Math.round(from * rate);
           const n = Math.min(Math.round(len * rate), mono.length - at, left.length);
           for (let i = 0; i < n; i++) mono[at + i] = 0.5 * (left[i] + right[i]);

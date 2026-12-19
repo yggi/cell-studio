@@ -1,17 +1,14 @@
 // Golden renders: every example rendered offline in the browser; per piece its level block by block (2048 samples)
-// and a hash of its samples. For refactors of the audio code that must not change the sound: record on the base
-// commit, check on the change.
+// and a hash of its samples. For changes that must not change the sound: record on the base commit, check on the change.
 //
 //   npm run build && node tools/golden.mjs 6 > /tmp/golden.json          # record (6 s per piece)
 //   npm run build && node tools/golden.mjs 6 --check /tmp/golden.json    # compare; exit 1 on any difference
 //
-// Math.random is seeded afresh before each piece (noise, the reverb's impulse, the bow). Even so a render is not
-// bit-repeatable in Chromium: a finished note's nodes are disconnected from its `onended` handler on the main
-// thread while the offline context renders on, so where a tail far below hearing is cut varies a little. So the
-// check compares the block levels: a piece passes when no block differs by more than TOL (default 1e-4, −80 dB
-// of full scale); the hash only says whether it was bit-identical. A piece that differs is rendered up to twice
-// more before it counts: the resonator pieces (forks, kalimba) vary by up to about −45 dB from run to run on their
-// own (their feedback loops, #65). In a cloud session set CHROME_PATH=/opt/pw-browsers/chromium. Not a CI check (yet): see #18.
+// Each piece is rendered by cells (`window.cellStudio.render`: `pieceAudio`, what the live player plays, #755), in the
+// built page, as a pin move or a change to how the page compiles a piece would reach it. cells' render repeats to the
+// bit, so a hash that moves is a sound that moved; the check still compares the block levels (a piece passes when no
+// block differs by more than TOL, default 1e-4, −80 dB of full scale), so it says how far. Math.random is seeded afresh
+// before each piece all the same. In a cloud session set CHROME_PATH=/opt/pw-browsers/chromium. Not a CI check (yet): see #18.
 import { readFileSync, readdirSync } from 'node:fs';
 import { preview } from 'vite';
 import { chromium } from './profile/playwright.mjs';
@@ -56,7 +53,7 @@ for (const f of files) {
   if (!check) continue;
   const was = check[f];
   let w = was ? worst(was, out[f]) : Infinity;
-  // (resonator pieces vary from run to run on their own: a difference that is real is there every time)
+  // (a difference that is real is there every time)
   for (let again = 0; again < 2 && was && w > TOL; again++) w = Math.min(w, worst(was, print(await render(source))));
   const same = w <= TOL;
   if (!same) diff++;

@@ -12,5 +12,5 @@ Play, pause, stop, seek and render: the controls in the header (`src/ui/Transpor
 - **Sections.** When a selector plays the piece, its sections are marked on the track and named by the selector's `label=`; each mark is a jump, and the current one is lit. On a phone the track sits below the title.
 - **Tempo.** The tempo of the meter that drives the piece is shown, and is a slider when it is a `free()` value, as in the graph ([../language/free.md](https://github.com/yggi/cells/blob/main/docs/language/free.md)).
 - **Save its notes as MIDI** (the Files page) writes them as MIDI out sends them, the tempo map as tempos ([midi.md](midi.md#midi-files)).
-- **Render to WAV** renders the piece offline, faster than it plays, and reports its average and peak level in dB (`src/audio/render.ts`; the same `loudness` the console's `cellStudio.measure` uses, [../testing.md](../testing.md)).
+- **Render to WAV** renders the piece offline by cells, in a worker, faster than it plays (what the live player plays), and reports its average and peak level in dB (`src/audio/export.ts`; the console's `cellStudio.measure` measures the same render, [../testing.md](../testing.md)).
 - **The screen stays awake** while playing, where the browser has the Wake Lock API.

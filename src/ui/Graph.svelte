@@ -129,7 +129,7 @@
     /** Open the fragment a `from` line takes, by its id (#623); absent where there is nowhere to open it. */
     onfragment?: (id: string) => void;
     source: string;
-    /** The sound while it plays, and hands on it (the Player). */
+    /** The sound while it plays, and hands on it (the player). */
     sound: LiveSource;
     /** Write a changed source (the editor edits the code). */
     onedit: (source: string) => void;

@@ -13,12 +13,12 @@ const files = (dir: string): string[] =>
     e.isDirectory() ? files(join(dir, e.name)) : /\.ts$/.test(e.name) && !/\.test\.ts$/.test(e.name) ? [join(dir, e.name)] : [],
   );
 
-const FORBIDDEN = [/^svelte(\/|$)/, /^tone(\/|$)/, /^@xyflow\//, /\/(audio|ui)\//, /^\.\.\/(audio|ui)$/];
+const FORBIDDEN = [/^svelte(\/|$)/, /^@xyflow\//, /\/(audio|ui)\//, /^\.\.\/(audio|ui)$/];
 const importsOf = (src: string): string[] => [...src.matchAll(/(?:^|\n)\s*(?:import|export)\s[^'";]*?from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
 
 describe('layering: layout/ and session/ are pure', () => {
   for (const file of [...files('layout'), ...files('session')])
-    it(`${file} imports nothing from svelte, tone, audio/ or ui/`, () => {
+    it(`${file} imports nothing from svelte, audio/ or ui/`, () => {
       const bad = importsOf(readFileSync(join(SRC, file), 'utf8')).filter((s) => FORBIDDEN.some((re) => re.test(s)));
       expect(bad).toEqual([]);
     });

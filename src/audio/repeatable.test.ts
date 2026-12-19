@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * A piece sounds the same every time (#37): none of our code that makes sound may draw on chance of its own. The same
- * promise is checked end to end, in a browser, by `tools/repeatable.mjs` (two renders, bit-identical); this is
+ * promise is checked end to end, in a browser, by `tools/repeatable.mjs` (two of cells' renders, bit-identical); this is
  * its cheap first line, and it names the line.
  */
 const sources = (dir: string): string[] =>
@@ -13,13 +13,13 @@ const sources = (dir: string): string[] =>
     return e.isDirectory() ? sources(p) : /\.ts$/.test(e.name) && !/\.test\.ts$/.test(e.name) ? [p] : [];
   });
 
-/** What is random behind our back. (Tone's own Reverb and Noise draw on Math.random too; Tone is left alone: tools/repeatable.mjs seeds around it.) */
+/** What is random behind our back. */
 const CHANCE = [/\bMath\.random\b/, /\bcrypto\.getRandomValues\b/];
 
 describe('none of our code that sounds is random', () => {
   // (the language, yggi/cells, holds its own engine to the same line)
   for (const dir of ['src/layout', 'src/audio']) {
-    it(`${dir} draws on no chance of its own (use the cell's seed: @yggi/cells' engine/realize.ts chanceOf, audio/voice/noise.ts)`, () => {
+    it(`${dir} draws on no chance of its own (use the cell's seed: @yggi/cells' engine/realize.ts chanceOf)`, () => {
       const found: string[] = [];
       for (const file of sources(dir))
         readFileSync(file, 'utf8')

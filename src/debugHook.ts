@@ -5,7 +5,6 @@
 import { compilePiece } from './compile';
 import { codeShifts, type CompileResult } from '@yggi/cells';
 import { blockLevels, loudness, renderLength, renderPiece, sampleHash } from './audio/render';
-import type { Player } from './audio/player';
 import type { ShellPlayer } from './audio/shell';
 import type { Recorder } from './ui/state/record.svelte';
 import { transportClock } from './audio/clock.svelte';
@@ -22,7 +21,7 @@ export interface SessionHook {
 
 export function installDebugHook(
   openPiece: () => CompileResult,
-  player: Player | ShellPlayer,
+  player: ShellPlayer,
   recorder: Recorder,
   openSource: (source: string, name?: string) => void,
   session?: SessionHook,
@@ -30,10 +29,10 @@ export function installDebugHook(
 ): void {
   if (typeof window === 'undefined') return;
   (window as unknown as { cellStudio: unknown }).cellStudio = {
-    // measure(seconds?) renders the open piece and returns {rms, peak, clipped} in dB below full scale
+    // measure(seconds?) renders the open piece by cells and returns {rms, peak, clipped} in dB below full scale
     measure: async (seconds?: number) => {
       const r = openPiece();
-      return loudness(await renderPiece(r, codeShifts(r), seconds));
+      return loudness(renderPiece(r, codeShifts(r), seconds));
     },
     // open(source, name?) opens a string of code as the open piece, as opening a file does (`name` its file's name, by
     // default from its title): the editor, the graph and Play follow it; returns whether it compiled, and its errors
@@ -54,11 +53,11 @@ export function installDebugHook(
     length: () => renderLength(openPiece()),
     // how the engine's windows went: where they were worked out, how long they took (#15)
     engine: () => player.engineStats(),
-    // render(source, seconds) renders any source, a text or a piece file (not just the open piece), with a hash of the samples and
-    // the level of every block of them: for checking a refactor leaves every piece sounding the same (`tools/golden.mjs`)
+    // render(source, seconds) renders any source by cells, a text or a piece file (not just the open piece), with a hash of the
+    // samples and the level of every block of them: for checking a change leaves every piece sounding the same (`tools/golden.mjs`)
     render: async (source: string, seconds?: number) => {
       const r = compilePiece(textOf(source), { SAMPLE_RATE: 44100, A4: 440 });
-      const buf = await renderPiece(r, codeShifts(r), seconds);
+      const buf = renderPiece(r, codeShifts(r), seconds);
       return { ...loudness(buf), hash: sampleHash(buf), blocks: blockLevels(buf) };
     },
     // the transport: its state and where it is heard (code seconds), as the views read it (the smoke test times keys by it)
@@ -66,8 +65,8 @@ export function installDebugHook(
     // where the piece is heard (code seconds) at a moment on the page's clock (ms, as a MIDI message's timeStamp), or
     // null while not playing: what a take reads a key's time through (the smoke test stamps its keys by it, not by a frame)
     heardAt: (ms: number) => player.heardAt(ms),
-    // cells' live player (`?player=cells`): each key's press to its first frame played, in ms (#755: decision 124's 40 to 80 ms)
-    keyLags: () => ('keyLags' in player ? [...player.keyLags] : null),
+    // the live player: each key's press to its first frame played, in ms (#755: decision 124's 40 to 80 ms)
+    keyLags: () => [...player.keyLags],
     // a take: the recorder's state and the step its pass starts on (null until placed)
     take: () => ({ state: recorder.state, start: recorder.start }),
     // a Jambot session (#478): join(lobby, session, name), leave(), and state(): its status, the bar heard, the text

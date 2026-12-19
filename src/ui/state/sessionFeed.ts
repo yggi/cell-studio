@@ -5,7 +5,7 @@ import { barSeconds, type Stating } from '../../session/follow';
 import { isReadScore } from '../../session/follow-v2';
 import { PlayedLog, type PlayedEvent } from '../../session/played';
 import type { Lack, Place } from '../../session/sound';
-import type { Fed, Feed } from '../../audio/player';
+import type { Fed, Feed } from '../../audio/feed';
 import type { SessionClient } from './session.svelte';
 
 /** How many texts are kept compiled: a section's and the next few. */
@@ -84,7 +84,8 @@ export class SessionFeed implements Feed {
       const begins = Math.abs(x.from - (x.bar - x.text.bar) * seconds) < 1e-9;
       const switched = begins && this.#lastText !== null && x.text !== this.#lastText;
       if (begins) this.#lastText = x.text;
-      return { plan: p, window, time: x.at - s.shift, scale: x.scale, ...(begins ? { starts: { bar: x.bar, switched } } : {}) };
+      const fragments = isReadScore(x.text) ? { fragments: x.text.reads } : {};
+      return { plan: p, code: x.text.text, ...fragments, window, time: x.at - s.shift, scale: x.scale, ...(begins ? { starts: { bar: x.bar, switched } } : {}) };
     });
   }
 

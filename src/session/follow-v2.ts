@@ -46,6 +46,8 @@ export interface ReadScore extends Score {
   readonly missing: string | null;
   /** Its frame's parts, where it compiled to a meter. */
   readonly framing: Framing | null;
+  /** The text each fragment it locks was read as (by its hash, else the seed's or the session's by its id): what another compiler reads it with. */
+  readonly reads: readonly { readonly id: string; readonly text: string }[];
 }
 
 /** Whether a text followed is a version 2 score as read. */
@@ -88,9 +90,15 @@ function read(score: Score, fragments: readonly Fragment[]): ReadScore {
       ...score,
       result: null,
       framing: null,
+      reads: [],
       missing: missing.length ? `its score locks ${missing.map((id) => `“${id}”`).join(', ')}, which neither this pin nor the session holds` : null,
     };
-  const options: CompileOptions = { resolve: resolverOf(fragments), locked: score.lock };
+  const resolve = resolverOf(fragments);
+  const options: CompileOptions = { resolve, locked: score.lock };
+  const reads = score.lock.flatMap((l) => {
+    const text = resolve(l.id, l.hash);
+    return text ? [{ id: l.id, text }] : [];
+  });
   const result = compileSource(score.text, undefined, options);
   const meter = meterOf(result);
   const seconds = barSeconds(result);
@@ -104,7 +112,7 @@ function read(score: Score, fragments: readonly Fragment[]): ReadScore {
           }),
         }
       : null;
-  return { ...score, result, framing, missing: null };
+  return { ...score, result, framing, reads, missing: null };
 }
 
 /** Each score as read, by the score told, with the fragments it was read with (one read short of a fragment is read again once more come). */
