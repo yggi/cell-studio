@@ -72,3 +72,9 @@ jobs:
         run: node tools/repeatable.mjs 4
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      # The same over cells' render (#755: what its live player plays and its export writes), in Node: no browser.
+      - name: cells' renders repeat, under the loudness ceiling
+        if: ${{ !cancelled() }}
+        run: node tools/repeatable.mjs 4
+        env:
+          PLAYER: cells

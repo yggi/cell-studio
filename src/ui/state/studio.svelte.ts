@@ -10,6 +10,8 @@ import { shortTitle } from '../../layout/library';
 import { creditLines, loadMidiFile, MIDI_FILES } from '../../corpus';
 import type { FoldAnswer, FoldJob } from '../fold.worker';
 import { loudness, renderLength, renderPiece, wav } from '../../audio/render';
+import { exportWav } from '../../audio/export';
+import { ShellPlayer } from '../../audio/shell';
 import { transportClock } from '../../audio/clock.svelte';
 import { installDebugHook } from '../../debugHook';
 import { decodeShared, sharedPart } from '../../shared';
@@ -505,15 +507,36 @@ export class Studio {
     }
   }
 
-  /** Render the piece as written to a WAV (offline: faster than it plays) and download it. */
+  /**
+   * Render the piece as written to a WAV (offline: faster than it plays) and download it: through cells' render where
+   * the live player plays (`?player=cells`, #755), else through the own chain's.
+   */
   async render(): Promise<void> {
     const result = this.piece.result;
     if (this.rendering || !result.ok) return;
     this.rendering = true;
     this.view.message = `Rendering ${Math.round(renderLength(result))} s…`;
     try {
-      const buf = await renderPiece(result, codeShifts(result));
-      const url = URL.createObjectURL(wav(buf));
+      let file: Blob;
+      let said: string;
+      if (this.playback.player instanceof ShellPlayer) {
+        const filed = mine.layer.filed;
+        const r = await exportWav({
+          code: this.piece.code,
+          env: this.piece.env,
+          locked: this.piece.locked,
+          ...(filed.length ? { mine: filed.map((f) => [f.fragment.id, f.fragment.text] as const) } : {}),
+        });
+        if (!r.ok) throw new Error(r.why);
+        file = new Blob([r.bytes as Uint8Array<ArrayBuffer>], { type: 'audio/wav' });
+        said = `Rendered by cells: ${r.seconds.toFixed(0)} s, ${r.rms.toFixed(1)} dB average, peak ${r.peak.toFixed(1)} dB.`;
+      } else {
+        const buf = await renderPiece(result, codeShifts(result));
+        const l = loudness(buf);
+        file = wav(buf);
+        said = `Rendered: ${buf.duration.toFixed(0)} s, ${l.rms.toFixed(1)} dB average, peak ${l.peak.toFixed(1)} dB.`;
+      }
+      const url = URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = url;
       a.download = fileName(this.piece.file, '.wav');
@@ -521,8 +544,7 @@ export class Studio {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      const l = loudness(buf);
-      this.view.message = `Rendered: ${buf.duration.toFixed(0)} s, ${l.rms.toFixed(1)} dB average, peak ${l.peak.toFixed(1)} dB.`;
+      this.view.message = said;
     } catch (e) {
       this.view.message = `Couldn’t render: ${(e as Error).message}`;
     } finally {
