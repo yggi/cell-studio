@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * The keys sheet (#255): the dock's on-screen keyboard and drum pads, by the real components (`PianoKeys`,
-   * `DrumPads`), in each state: at rest, scale dots (a pentatonic, a mode, a scale over 19-EDO, read by
+   * The keys sheet (#255): the dock's on-screen keyboard and drum pads, by the real components (cell-ui's
+   * `Keys` and `Pads`, as `KeysDock` draws them), in each state: at rest, scale dots (a pentatonic, a mode, a scale over 19-EDO, read by
    * `engine/keys.ts` `scaleKeys` from a piece), keys held (white, black, a chord, lit in their pitch's colour), the
    * pads at rest, held and glowing with the plan, and a phone's width. Nothing sounds: the presses go nowhere.
    */
-  import PianoKeys from '../../../src/ui/PianoKeys.svelte';
-  import DrumPads from '../../../src/ui/DrumPads.svelte';
+  import { Keys, Pads } from '@yggi/cell-ui/widgets';
+  import { palette } from '../../../src/ui/palette';
   import { codeShifts, compileSource } from '@yggi/cells';
   import { kitPads, scaleKeys } from '@yggi/cells/midi';
   import { keyRange } from '@yggi/webmidi/core';
@@ -23,8 +23,16 @@
     `&bar step=4\n&drums step=&bar &kick &hat &snare &hat &clap &rim &tom &ride\n&kick note=36 s=sine loop=A1\n&snare note=38 s=white\n&hat s=white hpf=7000\n&clap note=39 s=white\n&rim note=37 s=white\n&tom note=45 s=sine loop=A2\n&ride note=51 s=white hpf=5000\n&mix map=sample [&drums]`,
     { SAMPLE_RATE: 48000, A4: 440 },
   );
-  const PADS = kitPads(kit, 'drums');
-  const none = () => {};
+  const PADS = kitPads(kit, 'drums').map((p) => ({ note: p.note, label: `&${p.member}` }));
+  const noteOf = (...members: string[]) =>
+    new Set(
+      kitPads(kit, 'drums')
+        .filter((p) => members.includes(p.member))
+        .map((p) => p.note),
+    );
+  const none = new Set<number>();
+  // (as KeysDock colours the keys: C4 is the palette's octave 0)
+  const swatch = (note: number) => palette('pitch', note - 60, { cycle: 12 });
   const two = keyRange(4, 2);
   const one = keyRange(4, 1);
 
@@ -46,7 +54,7 @@
     {#each KEYS as k (k.kind)}
       <figure data-kind={k.kind}>
         <figcaption>{k.label}</figcaption>
-        <div class="frame wide"><PianoKeys low={two.low} high={two.high} held={new Set(k.held)} scale={k.scale} onpress={none} onrelease={none} /></div>
+        <div class="frame wide"><Keys low={two.low} high={two.high} fit={false} sounding={new Set(k.held)} marked={k.scale} colourOf={swatch} height="100%" /></div>
       </figure>
     {/each}
   </div>
@@ -54,28 +62,28 @@
   <div class="list">
     <figure data-kind="pads-rest">
       <figcaption>at rest</figcaption>
-      <div class="frame pads"><DrumPads pads={PADS} down={() => false} sounding={() => false} onpress={none} onrelease={none} /></div>
+      <div class="frame pads"><Pads pads={PADS} label="Drum pads" sounding={none} /></div>
     </figure>
     <figure data-kind="pads-held">
       <figcaption>held: &amp;kick and &amp;snare (here, MIDI in or the computer keys)</figcaption>
       <div class="frame pads">
-        <DrumPads pads={PADS} down={(m) => m === 'kick' || m === 'snare'} sounding={() => false} onpress={none} onrelease={none} />
+        <Pads pads={PADS} label="Drum pads" sounding={noteOf('kick', 'snare')} />
       </div>
     </figure>
     <figure data-kind="pads-sounding">
-      <figcaption>playing: &amp;hat glows with the plan, &amp;kick held</figcaption>
-      <div class="frame pads"><DrumPads pads={PADS} down={(m) => m === 'kick'} sounding={(m) => m === 'hat' || m === 'kick'} onpress={none} onrelease={none} /></div>
+      <figcaption>playing: &amp;hat lit faintly with the plan, &amp;kick held</figcaption>
+      <div class="frame pads"><Pads pads={PADS} label="Drum pads" sounding={noteOf('kick')} shown={noteOf('hat')} /></div>
     </figure>
   </div>
   <h2>A phone's width · 412 px</h2>
   <div class="list">
     <figure data-kind="phone-keys">
       <figcaption>one octave, D Dorian, D4 + A4 held</figcaption>
-      <div class="frame phone"><PianoKeys low={one.low} high={one.high} held={new Set([62, 69])} scale={DORIAN} onpress={none} onrelease={none} /></div>
+      <div class="frame phone"><Keys low={one.low} high={one.high} fit={false} sounding={new Set([62, 69])} marked={DORIAN} colourOf={swatch} height="100%" /></div>
     </figure>
     <figure data-kind="phone-pads">
       <figcaption>the pads</figcaption>
-      <div class="frame phone"><DrumPads pads={PADS} down={(m) => m === 'snare'} sounding={() => false} onpress={none} onrelease={none} /></div>
+      <div class="frame phone"><Pads pads={PADS} label="Drum pads" sounding={noteOf('snare')} /></div>
     </figure>
   </div>
 </main>
