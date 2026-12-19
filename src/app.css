@@ -74,24 +74,8 @@
   /* one value, nothing to tell apart (theme.ts UNIT): white, all colours — colours appear only where things differ */
   --unit: #d4d7e0;
 
-  /* the note rainbow: saturation and lightness of notes, and the gradient */
-  --note-s: 70%;
-  --note-l: 58%;
-  --rainbow: linear-gradient(
-    90deg,
-    hsl(0 80% 62%),
-    hsl(30 85% 60%),
-    hsl(60 80% 55%),
-    hsl(90 70% 52%),
-    hsl(120 60% 50%),
-    hsl(150 60% 50%),
-    hsl(180 65% 50%),
-    hsl(210 75% 60%),
-    hsl(240 70% 66%),
-    hsl(270 70% 66%),
-    hsl(300 65% 62%),
-    hsl(330 75% 62%)
-  );
+  /* the note rainbow: the twelve pitch classes in the natural range, the hub's pitch-colour v2 (theme.ts noteColour) */
+  --rainbow: linear-gradient(90deg, #ff68a0, #ff735f, #ef8600, #c89f00, #98b300, #00c55b, #00bfa8, #00b9cf, #0eafff, #829eff, #b688ff, #ff41f7);
 
   /* the code, coloured: quiet, so the music's colours stay the loudest */
   --tok-comment: #6f7484;

@@ -1,3 +1,4 @@
+import { maxChroma, oklchRgb, pitchLight } from '@yggi/cell-ui/dsp';
 import { JUNCTION, METER, MIX, QUIET, VOICE } from '../layout/miniature';
 /**
  * The theme, for colours computed in code (SVG fill attributes can't read CSS
@@ -16,22 +17,41 @@ export function miniPaint(colour: number): { fill: string; ring: boolean } {
   return { fill: noteColour(colour), ring: false };
 }
 
-const NOTE_S = 70;
-const NOTE_L = 58;
+/** How much OKLCH lightness a dim note (a default, a locked step) gives up. */
+const DIM = 0.12;
 
-/** How much an octave away from the natural range mutes a note's colour (its saturation, × this): 1 in it, less further off. */
+/** How much an octave away from the natural range mutes a sound's colour (its saturation, × this; the palette's audio band). */
 export const octaveMute = (octave: number) => (octave === 0 ? 1 : 0.6 - 0.1 * (Math.abs(octave) - 1));
 
-/** A note's colour as hue, saturation and lightness (s, l in %): noteColour's numbers, for the palette (palette.ts). */
-export const noteHsl = (hue: number, dim = false, octave = 0): [number, number, number] => {
-  const o = Math.max(-3, Math.min(3, Math.round(octave)));
-  return [hue, Math.round(NOTE_S * octaveMute(o)), Math.max(18, Math.min(88, (dim ? NOTE_L - 16 : NOTE_L) + o * 11))];
+/**
+ * A note's colour as rgb, 0 … 255: the hub's pitch-colour contract, version 2 (cell-ui's `dsp`), its hue in degrees
+ * round the OKLCH wheel (30 a semitone, C at 0), its lightness its octave's alone, its chroma the most vivid sRGB shows.
+ */
+const noteRgb = (hue: number, dim = false, octave = 0): [number, number, number] => {
+  const L = pitchLight(Math.round(octave)) - (dim ? DIM : 0);
+  return oklchRgb(L, maxChroma(L, hue), hue);
 };
 
+/** rgb (0 … 255) as hue, saturation and lightness (s, l in %). */
+function rgbHsl([r, g, b]: readonly number[]): [number, number, number] {
+  const [R, G, B] = [r! / 255, g! / 255, b! / 255];
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, +(l * 100).toFixed(1)];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === R ? ((G - B) / d + 6) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return [+(h * 60).toFixed(1), +(s * 100).toFixed(1), +(l * 100).toFixed(1)];
+}
+
+/** A note's colour as hue, saturation and lightness (s, l in %): noteRgb's, for the palette (palette.ts) and canvases. */
+export const noteHsl = (hue: number, dim = false, octave = 0): [number, number, number] => rgbHsl(noteRgb(hue, dim, octave));
+
 /**
- * A note's colour: its hue the pitch class (C red …). In the natural range (0 … 12, C4 to C5: octave 0)
- * full colour; an octave away, muted — lighter above, darker below, more so the further. (dim: a fainter one, for
- * defaults and locked steps.)
+ * A note's colour, as `#rrggbb`: noteRgb's, the hub's v2. In the natural range (0 … 12, C4 to C5: octave 0) its
+ * lightness the contract's 0.72; an octave away, lighter above, darker below. (dim: a darker one, for defaults and
+ * locked steps.)
  */
 /**
  * A selector's part k of n, by its place round the colour wheel: its barrel's ring (show=matrix) and, on a table of
@@ -59,8 +79,8 @@ export function hslRgb(h: number, s: number, l: number): [number, number, number
   return [f(0), f(8), f(4)];
 }
 
-/** A pitch class's colour lit up (the tower layout's sky, a band where a spire sounds): saturated and bright. */
-export const litRgb = (hue: number) => hslRgb(hue, 95, 62);
+/** A pitch class's colour lit up (the tower layout's sky, a band where a spire sounds): the hub's v2 an octave up, brighter. */
+export const litRgb = (hue: number) => noteRgb(hue, false, 1);
 
 /** sectionTint as rgb (oklab's mix approximated in rgb), for a canvas: a section's colour on the tower layout's strip. */
 export const sectionTintRgb = (k: number, n: number): readonly [number, number, number] => {
@@ -79,10 +99,10 @@ export const channelColour = (k: number) => noteColour((((k % 12) + 12) % 12) * 
 /** A fragment's facet (#624): a note's hue, the facets spread evenly round the circle in the order `facets` lists them. */
 export const facetColour = (facet: string, facets: readonly string[]) => noteColour((Math.max(0, facets.indexOf(facet)) / Math.max(1, facets.length)) * 360);
 
-export const noteColour = (hue: number, dim = false, octave = 0) => {
-  const [h, s, l] = noteHsl(hue, dim, octave);
-  return `hsl(${h} ${s}% ${l}%)`;
-};
+export const noteColour = (hue: number, dim = false, octave = 0) =>
+  `#${noteRgb(hue, dim, octave)
+    .map((c) => c.toString(16).padStart(2, '0'))
+    .join('')}`;
 
 /**
  * The palette's neutral (palette.ts): one hue for what has a level but no pitch (an envelope, a gain, a filter), and for

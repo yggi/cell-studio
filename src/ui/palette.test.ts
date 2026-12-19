@@ -15,7 +15,7 @@ const hsl = (c: string) =>
     .map(Number);
 
 describe('palette: one function from (band, value, grid) to colour', () => {
-  it('pitch: the pitch-class colour on its grid, muted by octave', () => {
+  it('pitch: the pitch-class colour on its grid, its octave its lightness', () => {
     expect(palette('pitch', 0, TWELVE)).toBe(noteColour(0));
     expect(palette('pitch', 7, TWELVE)).toBe(noteColour(210));
     // (12 is still the natural range: C5 closes it; 13 an octave up, -1 one down)
@@ -23,7 +23,7 @@ describe('palette: one function from (band, value, grid) to colour', () => {
     expect(palette('pitch', 19, TWELVE)).toBe(noteColour(210, false, 1));
     expect(palette('pitch', -5, TWELVE)).toBe(noteColour(210, false, -1));
     // on 19 to the octave, a rainbow per period: position 1 is 360/19°
-    expect(hsl(palette('pitch', 1, { cycle: 19 }))[0]).toBeCloseTo(360 / 19, 1);
+    expect(palette('pitch', 1, { cycle: 19 })).toBe(noteColour(360 / 19));
     expect(palette('pitch', 19, { cycle: 19 })).toBe(noteColour(0));
   });
   it('several grids (no grid): neutral, the same hue as a level', () => {
