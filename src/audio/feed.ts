@@ -45,9 +45,6 @@ export interface BarLaid {
   readonly switched: boolean;
 }
 
-/** How many of the latest bars laid are kept (`Player.barsLaid`): minutes of them, for measuring from outside. */
-const BARS_KEPT = 256;
-
 /**
 
 /** Where the notes played also go (MIDI out, #205): each window's notes and MIDI clock ticks (#206), retimed onto the audio clock, and the stops. */
