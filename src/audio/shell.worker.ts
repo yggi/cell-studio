@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 // cells' live player in a worker (#755): the shell's `serve`, its `from` lines read through the seed library and the
-// person's own fragments, as the engine's worker reads them (engine.ts `workerHost`, #626).
+// person's own fragments (#626), sent before each load (`MineMessage`).
 import { resolveSeed } from '@yggi/cells';
 import { serve, type WorkerScope } from '@yggi/cells/web/worker';
 import type { MineMessage } from './engine';

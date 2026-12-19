@@ -8,7 +8,6 @@
 //   (here)           npm run build && node tools/session-probe.mjs           # 10 minutes
 //   node tools/session-probe.mjs --minutes 2 --jambot http://localhost:4317/ --lobby ws://localhost:4319
 //   node tools/session-probe.mjs --throttle 4                               # Cell studio's CPU slowed, as a phone's
-//   PLAYER=cells node tools/session-probe.mjs --minutes 2                  # followed through cells' live player (#755)
 //
 // The host is driven by the names Jambot's e2e drives it by (`e2e/audio.ts`: `useLobby`, `host`, "Start the band"), and
 // Cell studio joins through `cellStudio.session.join`. Every 2 s both logs are read (`window.jambot.played(from)`,
@@ -213,8 +212,7 @@ await studio.addInitScript((clips) => {
   };
   requestAnimationFrame(frame);
 }, !!CLIPS);
-// (PLAYER=cells: followed through cells' live player, #755)
-await studio.goto(server.resolvedUrls.local[0] + (process.env.PLAYER ? `?player=${process.env.PLAYER}` : ''));
+await studio.goto(server.resolvedUrls.local[0]);
 await studio.waitForFunction(() => window.cellStudio?.session);
 const cdp = await studio.context().newCDPSession(studio);
 if (THROTTLE !== 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });

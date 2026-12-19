@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ResolvedCell } from '@yggi/cells';
-import { bodyTunings, resonanceIn } from './resonator';
+import { bodyTunings, resonanceIn } from './bodies';
 
 /** A resonator's cell as the tunings read it: its pitch and its exciters. */
 const cell = (freq: number, exciters?: { shift: number; params: Record<string, string | number> }[]) => ({ freq, exciters }) as unknown as ResolvedCell;

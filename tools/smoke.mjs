@@ -1,15 +1,14 @@
 // Smoke test: open every piece of the library and press Play, and fail on any page error, any console
-// error, or an AudioContext that isn't running (and, for a piece played in full, advancing). It builds
-// the audio graph of every voice kind (tapes, resonators, FM, kits …), which the unit tests can't (no
-// Web Audio in node). Every piece is started (its voices built, its first window asked for) and stopped
-// again at once; the fewest pieces that between them use every kind of audio node (tools/smoke-pick.ts)
+// error, or an AudioContext that isn't running (and, for a piece played in full, advancing). It plays every
+// voice kind (tapes, resonators, FM, kits …) through cells' live player, its worker and its worklet, which the unit
+// tests can't (no Web Audio in node). Every piece is started (loaded into the live player, its first period heard)
+// and stopped again at once; the fewest pieces that between them use every kind of sound (tools/smoke-pick.ts)
 // play in full.
 //
 //   npm run build && npm run smoke            # every piece started, the picks played 2 s each
 //   npm run smoke -- 3 Hypercell "Music Box"  # 3 s each, only titles containing these words
 //   npm run smoke -- --all                    # every piece played in full (2 s, or the seconds given)
 //   npm run smoke -- --list                   # which pieces play in full, and what each brings
-//   ENGINE=worker npm run smoke               # with the engine in a Web Worker (?engine=worker, #15)
 //
 // Then a piece from outside (#406): a string of code opened with `cellStudio.open` over a piece playing, as a file opens;
 // and one that uses the General MIDI kit (cells decision 054), which sounds on Play.
@@ -22,16 +21,11 @@
 // Then MIDI out from a piece's MIDI cards (#208): the channels its cards name, a MIDI-only voice sent and not sounded.
 // Then MIDI in (#207): keys from a fake input (`window.midiIn(bytes)`) sound the armed voice and let it go, thru echoes them.
 // Then a take (#210): Play in's braid left free, recorded from the fake input (● on the transport), held, then saved.
-// Then an instrument's filters as a stage after its voices' (#542, cells decision 067): texts from cells'
-// instruments.test.ts rendered, each as its written-out twin and within 3 dB a block of cells' own render.
-// Then a blend of two waves (#533, cells decision 066): at share 0 and 1, the plain first and second wave.
-// Then an instrument's sends (#566): its room= after its filters, each case as its written-out twin.
 //
 // Chromium: Playwright's, or CHROME_PATH=/path/to/chrome (CI uses the runner's Chrome). See tools/profile/playwright.mjs.
 import { preview, runnerImport } from 'vite';
 import { chromium } from './profile/playwright.mjs';
 import { freshBuild } from './fresh-build.mjs';
-import { codeShifts, compileSource, pieceAudio } from '@yggi/cells';
 
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f) && args.splice(args.indexOf(f), 1);
@@ -39,7 +33,6 @@ const [all, list] = [flag('--all'), flag('--list')];
 const [secs = '2', ...only] = args;
 // (the picker is TypeScript over src/engine: loaded through vite, as vite.config.ts loads the examples' index)
 const { module: pick } = await runnerImport('./tools/smoke-pick.ts', { configFile: false });
-const { module: blend } = await runnerImport('./src/audio/voice/blend.ts', { configFile: false });
 const picks = pick.smokePicks();
 if (list) {
   for (const p of picks) console.log(`${p.title}\n    ${p.brings.join(', ')}`);
@@ -48,10 +41,7 @@ if (list) {
 const full = new Set(picks.map((p) => `example:${p.key}`)); // (as the library names an example: src/App.svelte)
 freshBuild();
 const server = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
-const engine = process.env.ENGINE;
-// (PLAYER=cells: every piece through cells' live player, #755)
-const asked = new URLSearchParams({ ...(engine ? { engine } : {}), ...(process.env.PLAYER ? { player: process.env.PLAYER } : {}) }).toString();
-const url = server.resolvedUrls.local[0] + (asked ? `?${asked}` : '');
+const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 // (the library's lobby cell, #478, asks a Jambot lobby which sessions are open while the library shows: here every
 // socket is a fake lobby that lists none, so the smoke test reaches no server and depends on none)
@@ -93,7 +83,6 @@ const wanted = pieces
 if (wanted.length === 0) throw new Error('no piece matches ' + only.join(', '));
 
 const failed = [];
-let stats = null;
 for (const [i, p] of wanted.entries()) {
   problems = [];
   try {
@@ -104,7 +93,7 @@ for (const [i, p] of wanted.entries()) {
     await page.locator(`button.open[data-id="${p.id}"]`).dispatchEvent('click');
     await page.waitForTimeout(300);
     await page.locator('.transport').getByRole('button', { name: 'Play' }).first().click();
-    // until it sounds (a running AudioContext, a window asked of the engine), but at least 250 ms for errors to surface
+    // until it sounds (a running AudioContext, a period heard from the live player), but at least 250 ms for errors to surface
     await Promise.all([
       page.waitForTimeout(250),
       page.waitForFunction(() => window.__ctx.some((c) => c.state === 'running') && window.cellStudio.engine().windows > 0).catch(() => {}), // (if not, the checks below say what's missing)
@@ -116,12 +105,9 @@ for (const [i, p] of wanted.entries()) {
     if (live.length === 0) problems.push('no running AudioContext');
     else if (p.full && !live.some((c, _k) => c.t > (t0[now.indexOf(c)] ?? 0) + 0.5 * Number(secs))) problems.push('audio clock did not advance');
     await page.locator('.transport').getByRole('button', { name: 'Pause' }).first().click();
-    // the engine asked for is the one that played, and it answered (a window it misses is worked out locally)
+    // the live player played: its periods heard
     const st = await page.evaluate(() => window.cellStudio.engine());
-    if (engine && st.kind !== engine) problems.push(`engine: ${st.kind}, not ${engine}`);
-    if (st.windows === 0) problems.push('no window asked of the engine');
-    if (engine === 'worker' && st.late >= st.windows) problems.push('the worker answered no window in time');
-    stats = st;
+    if (st.windows === 0) problems.push('no period heard from the live player');
   } catch (e) {
     problems.push(String(e.message).split('\n')[0]);
     await page.goto(url); // start the next piece from a fresh page
@@ -584,7 +570,7 @@ const CARD_ONLY = { voice: 'sub', channel: 2 };
       }
     };
     // what reaches the speakers, after the master and the Stop gain: an analyser per context beside whatever connects to
-    // its destination (the page makes more than one context, and Tone more than one node into each)
+    // its destination (the page makes more than one context, and more than one node into each)
     const connect = AudioNode.prototype.connect;
     const taps = (window.__taps = new Map());
     AudioNode.prototype.connect = function (dest, ...rest) {
@@ -785,207 +771,6 @@ const CARD_ONLY = { voice: 'sub', channel: 2 };
   console.log(`${ok ? 'ok  ' : 'FAIL'} A take: Play in${ok ? `: ${note}` : '\n       ' + [...new Set(problems)].slice(0, 3).join('\n       ')}`);
   if (!ok) failed.push('A take');
 }
-// An instrument's filters (#542, cells decision 067): a stage after its voices' own chains. The texts are cells'
-// (src/engine/compiler/instruments.test.ts at v0.16.0), rendered here offline for 2 s: each instrument text as its
-// written-out twin (no block differs by more than golden.mjs's 1e-4, −80 dB), a filter on both voice and instrument
-// unlike either alone (by more than that), and each within 3 dB, block by block (2048 samples, those above −60 dB), of
-// cells' render of it, the patch with a moving, resonant filter and an echo too: a filter is one biquad in both, two
-// under ftype=24db (cells decision 074, #567; before it Tone's −24 dB low-pass put the patch up to 15 dB from cells'),
-// and a render starts at the piece's time 0, the master limiter's look-ahead cut (#590: 9 ms late, the patch's first
-// and last blocks were 2 and 4 dB from cells').
-const STAGE = (() => {
-  const lines = (...xs) => xs.join('\n');
-  const base = lines('&bar meter("4/4") step=120bpm', '&tune step=8n 0 3 7 10 12 10 7 3', '&eg map=adsr .002 .2 .1 .1', '&lfo hold loop=&bar/2 sin(12, 0..1)');
-  const filter = 'lpf=70..4800 * &eg * &lfo lpq=8 delay=.3 delaytime=&bar*3/16';
-  return {
-    flat: lines(base, `&saw s=saw loop=C2 ${filter}`, `&sub s=square loop=C1 ${filter}`, '&out map=sample [&tune * &saw * .4, &tune * &sub * .2]'),
-    patch: lines(base, '&saw s=saw loop=C2', '&sub s=square loop=C1', `&vcf ${filter} [&saw, &sub * .5]`, '&out map=sample [&tune * &vcf * .4]'),
-    both: lines(base, '&saw s=saw loop=C2 lpf=3000', '&vcf lpf=800 [&saw]', '&out map=sample [&tune * &vcf * .4]'),
-    chain: lines(base, '&saw s=saw loop=C2', '&bright lpf=3000 [&saw]', '&vcf lpf=800 [&bright]', '&out map=sample [&tune * &vcf * .4]'),
-    inner: lines(base, '&saw s=saw loop=C2 lpf=800', '&out map=sample [&tune * &saw * .4]'),
-    outer: lines(base, '&saw s=saw loop=C2 lpf=3000', '&out map=sample [&tune * &saw * .4]'),
-    split: lines(base, '&saw s=saw loop=C2', '&vcf lpf=900 [&saw]', '&out map=sample [&tune * &vcf * .4, &tune * &saw * .1]'),
-    two: lines(base, '&saw s=saw loop=C2', '&dark s=saw loop=C2 lpf=900', '&out map=sample [&tune * &dark * .4, &tune * &saw * .1]'),
-  };
-})();
-if (only.length === 0) {
-  problems = [];
-  const sp = await newPage({ viewport: { width: 1280, height: 800 } });
-  sp.setDefaultTimeout(20000);
-  sp.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  let note = '';
-  try {
-    await sp.goto(url);
-    await sp.waitForFunction(() => window.cellStudio?.render);
-    const SECS = 2;
-    const TOL = 1e-4;
-    const db = (x) => (x > 0 ? `${(20 * Math.log10(x)).toFixed(1)} dB` : '−∞');
-    // (cells' render, at the page's rate and length: the 2 s and a 2 s tail)
-    const blocks = (mix, size = 2048) => {
-      const out = [];
-      for (let at = 0; at < mix[0].length; at += size) {
-        const end = Math.min(mix[0].length, at + size);
-        let sum = 0;
-        for (const d of mix) for (let i = at; i < end; i++) sum += d[i] * d[i];
-        out.push(Math.sqrt(sum / ((end - at) * mix.length)));
-      }
-      return out;
-    };
-    const studio = {};
-    const cells = {};
-    for (const [k, src] of Object.entries(STAGE)) {
-      studio[k] = (await sp.evaluate(([s, n]) => window.cellStudio.render(s, n), [src, SECS])).blocks;
-      const r = compileSource(src, { SAMPLE_RATE: 44100, A4: 440 });
-      cells[k] = blocks(pieceAudio(r, codeShifts(r), { seconds: SECS, sampleRate: 44100 }).mix);
-    }
-    const apart = (a, b) => (a.length !== b.length ? 1 : Math.max(0, ...a.map((x, i) => Math.abs(x - b[i]))));
-    for (const [a, b] of [
-      ['patch', 'flat'],
-      ['both', 'chain'],
-      ['split', 'two'],
-    ])
-      if (apart(studio[a], studio[b]) > TOL) problems.push(`&${a} is not its written-out twin &${b}: ${db(apart(studio[a], studio[b]))} apart`);
-    for (const alone of ['inner', 'outer']) if (apart(studio.both, studio[alone]) <= TOL) problems.push(`a filter on both voice and instrument sounds as the ${alone} one alone`);
-    const off = (k) => Math.max(0, ...studio[k].map((x, i) => (cells[k][i] > 1e-3 && x > 0 ? Math.abs(20 * Math.log10(x / cells[k][i])) : 0)));
-    const near = ['flat', 'patch', 'both', 'chain', 'split', 'two'];
-    const worst = Math.max(...near.map(off));
-    for (const k of near) if (!(off(k) <= 3) || studio[k].length !== cells[k].length) problems.push(`&${k} is ${off(k).toFixed(1)} dB from cells' render`);
-    note = `patch = flat, both = chain, split = two (within ${TOL}); both unlike either filter alone (${db(Math.min(apart(studio.both, studio.inner), apart(studio.both, studio.outer)))}); within ${worst.toFixed(1)} dB a block of cells' render`;
-  } catch (e) {
-    problems.push(String(e.message).split('\n')[0]);
-  }
-  await sp.close();
-  const ok = problems.length === 0;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} An instrument's filters, a stage after its voices'${ok ? `: ${note}` : '\n       ' + [...new Set(problems)].slice(0, 3).join('\n       ')}`);
-  if (!ok) failed.push("An instrument's filters");
-}
-// An instrument's sends (#566, cells decision 067): room= and delay= on an instrument, after its filters, from each voice's way
-// through it. Each case rendered offline for 2 s, Math.random seeded before each render (the reverb's impulse draws on it,
-// as tools/golden.mjs seeds it), as its written-out twin within golden.mjs's 1e-4 a block: a voice's own room= and its
-// instrument's are two sends, as one of their sum; a voice played through the instrument and without it is sent only
-// through it, as two voices; an instrument's moving room= is moved by every note through it, as each voice's own.
-// (The echo of an instrument's own, delaytime=, is the instrument section's patch above.) cells renders sends from stage R2.
-const SENDS = (() => {
-  const lines = (...xs) => xs.join('\n');
-  const base = lines('&bar meter("4/4") step=120bpm', '&tune step=8n 0 3 7 10 12 10 7 3', '&eg map=adsr .002 .2 .1 .1');
-  return [
-    [
-      'a room= on voice and instrument',
-      lines(base, '&saw s=saw loop=C2 room=.2', '&rev room=.3 [&saw]', '&out map=sample [&tune * &rev * .4]'),
-      lines(base, '&saw s=saw loop=C2 room=.5', '&out map=sample [&tune * &saw * .4]'),
-    ],
-    [
-      'a voice through the instrument and without it',
-      lines(base, '&saw s=saw loop=C2', '&rev lpf=900 room=.3 [&saw]', '&out map=sample [&tune * &rev * .4, &tune * &saw * .1]'),
-      lines(base, '&saw s=saw loop=C2', '&wet s=saw loop=C2 lpf=900 room=.3', '&out map=sample [&tune * &wet * .4, &tune * &saw * .1]'),
-    ],
-    [
-      "an instrument's moving room=",
-      lines(base, '&saw s=saw loop=C2', '&sub s=square loop=C1', '&rev room=0..0.6 * &eg [&saw, &sub * .5]', '&out map=sample [&tune * &rev * .4]'),
-      lines(base, '&saw s=saw loop=C2 room=0..0.6 * &eg', '&sub s=square loop=C1 room=0..0.6 * &eg', '&out map=sample [&tune * &saw * .4, &tune * &sub * .2]'),
-    ],
-  ];
-})();
-if (only.length === 0) {
-  problems = [];
-  const rp = await newPage({ viewport: { width: 1280, height: 800 } });
-  rp.setDefaultTimeout(20000);
-  rp.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  await rp.addInitScript(() => {
-    let s = 1;
-    window.__seed = (n) => (s = n >>> 0 || 1);
-    // mulberry32, as tools/golden.mjs
-    Math.random = () => {
-      s = (s + 0x6d2b79f5) >>> 0;
-      let t = s;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  });
-  let note = '';
-  try {
-    await rp.goto(url);
-    await rp.waitForFunction(() => window.cellStudio?.render);
-    const TOL = 1e-4;
-    const render = async (src) => (await rp.evaluate(async ([s]) => (window.__seed(1), await window.cellStudio.render(s, 2)), [src])).blocks;
-    const apart = (a, b) => (a.length !== b.length ? 1 : Math.max(0, ...a.map((x, i) => Math.abs(x - b[i]))));
-    // (the first render on a fresh page differs from every later one, the same text −53 dB apart, seeded or not: a render
-    // to warm up, left out)
-    await render(SENDS[0][1]);
-    let worst = 0;
-    for (const [what, text, twin] of SENDS) {
-      const d = apart(await render(text), await render(twin));
-      worst = Math.max(worst, d);
-      if (d > TOL) problems.push(`${what} is not its written-out twin: ${(20 * Math.log10(d)).toFixed(1)} dB apart`);
-    }
-    note = `${SENDS.length} cases, each as its written-out twin (largest block difference ${worst > 0 ? `${(20 * Math.log10(worst)).toFixed(0)} dB` : '0'}, within ${TOL})`;
-  } catch (e) {
-    problems.push(String(e.message).split('\n')[0]);
-  }
-  await rp.close();
-  const ok = problems.length === 0;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} An instrument's sends, after its filters${ok ? `: ${note}` : '\n       ' + [...new Set(problems)].slice(0, 3).join('\n       ')}`);
-  if (!ok) failed.push("An instrument's sends");
-}
-// A blend of two waves (#533, cells decision 066): the wave a note starts on at share 0 is the plain first wave, at 1
-// the plain second, within 0.5 dB on each of harmonics 1 to 16 (those within 60 dB of the fundamental), each rendered
-// for 1 s at 220 Hz in an offline context, its harmonics read off a DFT (1 Hz a bin), against Web Audio's own oscillator.
-if (only.length === 0) {
-  problems = [];
-  const bp = await newPage({ viewport: { width: 1280, height: 800 } });
-  bp.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  let note = '';
-  try {
-    await bp.goto(url);
-    const cases = [
-      ['triangle', 'square', 0, 'triangle'],
-      ['triangle', 'square', 1, 'square'],
-      ['sine', 'sawtooth', 1, 'sawtooth'],
-    ];
-    let worst = 0;
-    for (const [a, b, w, plain] of cases) {
-      const imag = Array.from(blend.blendTerms(a, b, w));
-      const apart = await bp.evaluate(
-        async ([imag, plain]) => {
-          const harmonics = async (set) => {
-            const ctx = new OfflineAudioContext(1, 44100, 44100);
-            const o = ctx.createOscillator();
-            o.frequency.value = 220;
-            set(ctx, o);
-            o.connect(ctx.destination);
-            o.start();
-            const d = (await ctx.startRendering()).getChannelData(0);
-            return Array.from({ length: 16 }, (_, i) => {
-              const f = 220 * (i + 1);
-              let re = 0;
-              let im = 0;
-              for (let n = 0; n < d.length; n++) {
-                re += d[n] * Math.cos((2 * Math.PI * f * n) / 44100);
-                im -= d[n] * Math.sin((2 * Math.PI * f * n) / 44100);
-              }
-              return Math.hypot(re, im);
-            });
-          };
-          const wave = await harmonics((ctx, o) => o.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(imag.length), Float32Array.from(imag))));
-          const own = await harmonics((_, o) => (o.type = plain));
-          const floor = own[0] * 1e-3;
-          return Math.max(0, ...own.map((x, i) => (x > floor && wave[i] > 0 ? Math.abs(20 * Math.log10(wave[i] / x)) : x > floor ? Infinity : 0)));
-        },
-        [imag, plain],
-      );
-      if (!(apart <= 0.5)) problems.push(`${a}..${b} at ${w} is ${apart.toFixed(2)} dB from a plain ${plain} on harmonics 1–16`);
-      worst = Math.max(worst, apart);
-    }
-    note = `tri..square at 0 and 1, sine..saw at 1: within ${worst.toFixed(3)} dB of the plain wave on harmonics 1–16`;
-  } catch (e) {
-    problems.push(String(e.message).split('\n')[0]);
-  }
-  await bp.close();
-  const ok = problems.length === 0;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} A blend of two waves${ok ? `: ${note}` : '\n       ' + [...new Set(problems)].slice(0, 3).join('\n       ')}`);
-  if (!ok) failed.push('A blend of two waves');
-}
 await browser.close();
 await server.close();
 if (failed.length) {
@@ -994,4 +779,3 @@ if (failed.length) {
 }
 const played = wanted.filter((p) => p.full).length;
 console.log(`\nall ${wanted.length} pieces opened and started; ${played === wanted.length ? 'all' : played} played ${secs} s`);
-if (engine) console.log('engine:', JSON.stringify(stats));

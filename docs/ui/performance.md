@@ -44,9 +44,9 @@ Three different delays, easily confused:
   platform does with it (on Android a power-saving stream adds a deep buffer: 280 ms was measured on a phone with `playback`;
   desktop `playback` is ~70 ms, `interactive` ~30 ms). This is what makes pictures run ahead of the sound (#67), and the only
   delay between a hand (strike, bow) and its sound. Lowering it risks **underruns on the audio thread**.
-- **Look-ahead** (Tone, 0.3 s; 0.12 s for pieces with hands): how far ahead of the audio clock notes are scheduled, the
-  margin the *page* has before a note is late. It does not delay the sound or the pictures; lowering it risks **late notes** when
-  the main thread stalls.
+- **The ring** (the live player's, cells decision 124): how far ahead of the worklet its worker renders, the margin the
+  *worker* has before a block is late. A stalled page doesn't reach it; a stalled worker (a long compile) can.
+  (`?lookahead=` below reaches nothing of it.)
 - **Heard offset** (reported as "made-to-heard"): the difference between the engine's clock and what is heard now, from
   `getOutputTimestamp()`. The pictures are held back by exactly this (`audio/heard.ts`, smoothed; the report's **Latency tuning** row
   shows "pictures held back"), so the position, the highlighted notes and the lit cells show what is heard now, at any latency. What is

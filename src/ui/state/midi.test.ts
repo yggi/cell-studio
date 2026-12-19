@@ -28,7 +28,7 @@ import {
   type SetupBook,
 } from '@yggi/webmidi/core';
 import { BINDING_KINDS, PanelRuntime, type Panel } from '@yggi/webmidi/panels';
-import type { NoteSink } from '../../audio/player';
+import type { NoteSink } from '../../audio/feed';
 
 const store = new Map<string, string>();
 const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
@@ -307,7 +307,7 @@ describe('Midi: All notes off', () => {
     expect(midi.canPanic).toBe(true);
     // (a note sent there: the slot has been used)
     const p = plan(program, codeShifts(program));
-    midi.play(fakeTone(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
+    midi.play(fakeContext(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
     other.sent = [];
     comeBack();
     expect(cc123(other)).toContain(2);
@@ -405,14 +405,14 @@ describe('Midi: All notes off', () => {
   });
 });
 
-/** Tone as the sink sees it: an AudioContext at `t` whose output is heard `lag` later, `t` seconds being `t * 1000 + 5000` ms on the page. */
-function fakeTone(t: number, lag = 0.03) {
+/** The audio context as the sink sees it: one at `t` whose output is heard `lag` later, `t` seconds being `t * 1000 + 5000` ms on the page. */
+function fakeContext(t: number, lag = 0.03) {
   const native = {
     currentTime: t,
     outputLatency: lag,
     getOutputTimestamp: () => ({ contextTime: native.currentTime - lag, performanceTime: (native.currentTime - lag) * 1000 + 5000 }),
   };
-  return { getContext: () => ({ rawContext: native, lookAhead: 0.3 }), immediate: () => native.currentTime } as unknown as Parameters<NoteSink['play']>[0];
+  return native as unknown as AudioContext;
 }
 
 describe('Midi: MIDI out', () => {
@@ -499,7 +499,7 @@ describe('Midi: MIDI out', () => {
       { voice: 'bass', channel: 2, port: 1 },
     ]);
     const kit = compilePiece(EXAMPLES.sailor.source).outputs.find((o) => o.kit)!.id;
-    midi.play(fakeTone(10), [note('bass', 10.3), note('sd', 10.3, kit)], 10.5);
+    midi.play(fakeContext(10), [note('bass', 10.3), note('sd', 10.3, kit)], 10.5);
     expect(out.sent).toEqual([
       { data: [0x91, 57, 127], timestamp: 10.3 * 1000 + 5000 },
       { data: [0x99, 38, 127], timestamp: 10.3 * 1000 + 5000 },
@@ -528,9 +528,9 @@ describe('Midi: MIDI out', () => {
 
   it('stops: all notes off now, and a note-off for each note still held, then nothing held', async () => {
     const { midi, out } = await tapped();
-    midi.play(fakeTone(10), [note('bass', 10.3)], 10.4);
+    midi.play(fakeContext(10), [note('bass', 10.3)], 10.4);
     out.sent = [];
-    midi.stop(fakeTone(10.35));
+    midi.stop(fakeContext(10.35));
     expect(out.sent.map((m) => [m.data, m.timestamp])).toEqual([
       [[0xb1, 123, 0], 10.35 * 1000 + 5000],
       [[0x81, 57, 0], 10.35 * 1000 + 5000],
@@ -539,10 +539,10 @@ describe('Midi: MIDI out', () => {
 
   it('a resume or a seek just after a stop is not cut: nothing past the stop silences it', async () => {
     const { midi, out } = await tapped();
-    midi.play(fakeTone(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
-    midi.stop(fakeTone(10.35));
-    midi.play(fakeTone(10.4), [{ ...note('bass', 10.45), dur: 2 }], 10.65);
-    midi.play(fakeTone(12.4), [], 12.65);
+    midi.play(fakeContext(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
+    midi.stop(fakeContext(10.35));
+    midi.play(fakeContext(10.4), [{ ...note('bass', 10.45), dur: 2 }], 10.65);
+    midi.play(fakeContext(12.4), [], 12.65);
     const late = out.sent.filter((m) => m.timestamp! > 10.45 * 1000 + 5000 && m.timestamp! < 12.45 * 1000 + 5000);
     expect(late).toEqual([]);
     expect(out.sent.at(-1)).toEqual({ data: [0x81, 57, 0], timestamp: 12.45 * 1000 + 5000 });
@@ -550,10 +550,10 @@ describe('Midi: MIDI out', () => {
 
   it('keeps a note held through a recompile while playing (a held free() moved), and sends its note-off', async () => {
     const { midi, out, player } = await tapped();
-    midi.play(fakeTone(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
+    midi.play(fakeContext(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
     midi.attach(player, { program: compilePiece(EXAMPLES.sailor.source), title: 'Sailor' });
-    midi.play(fakeTone(10.25), [], 10.75);
-    midi.play(fakeTone(12.2), [], 12.5);
+    midi.play(fakeContext(10.25), [], 10.75);
+    midi.play(fakeContext(12.2), [], 12.5);
     expect(out.sent.map((m) => [...m.data, Math.round(m.timestamp!)])).toEqual([
       [0x91, 57, 127, 15300],
       [0x81, 57, 0, 17300],
@@ -562,9 +562,9 @@ describe('Midi: MIDI out', () => {
 
   it("silences a voice's notes when its channel changes while playing, one struck ahead at its start", async () => {
     const { midi, out } = await tapped();
-    midi.play(fakeTone(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
+    midi.play(fakeContext(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
     midi.setChannel('bass', 7);
-    midi.play(fakeTone(10.25), [], 10.75);
+    midi.play(fakeContext(10.25), [], 10.75);
     expect(out.sent.slice(1)).toEqual([
       { data: [0xb1, 123, 0], timestamp: 10.25 * 1000 + 5000 },
       { data: [0x81, 57, 0], timestamp: 10.3 * 1000 + 5000 },
@@ -574,7 +574,7 @@ describe('Midi: MIDI out', () => {
   it('lets go of a note struck ahead on All notes off, and on another output chosen, while playing', async () => {
     for (const act of [(m: Midi) => m.panic(), (m: Midi) => m.chooseOutput('none')]) {
       const { midi, out } = await tapped();
-      midi.play(fakeTone(10), [note('bass', 10.3)], 10.4);
+      midi.play(fakeContext(10), [note('bass', 10.3)], 10.4);
       act(midi);
       expect(out.sent).toContainEqual({ data: [0x81, 57, 0], timestamp: 10.3 * 1000 + 5000 });
     }
@@ -611,7 +611,7 @@ describe('Midi: MIDI out', () => {
     ]);
     const p = plan(program, codeShifts(program));
     const w = retime(windowAt(p, 0, 1), 10, 1);
-    midi.play(fakeTone(10), w.events, 11);
+    midi.play(fakeContext(10), w.events, 11);
     const ons = (port: ReturnType<typeof fakePort>) => port.sent.filter((m) => (m.data[0] & 0xf0) === 0x90).map((m) => [m.data[0] & 0x0f, m.data[1]]);
     // the reed on channel 2 of slot 1 (~ skipped 1), the sub, sent (and heard: cells decision 064), on channel 3 of slot 2; &lone on no card: not sent
     expect(new Set(ons(out).map(([c]) => c))).toEqual(new Set([1]));
@@ -619,7 +619,7 @@ describe('Midi: MIDI out', () => {
     expect(ons(other)).toEqual(w.events.filter((e) => e.voice === 'sub').map((e) => [2, Math.round(69 + 12 * Math.log2(e.freq / 440))]));
     expect(w.events.filter((e) => e.voice === 'sub').every((e) => !e.unheard && e.gains[0] === 1)).toBe(true);
     // stopped: the second slot is silenced too
-    midi.stop(fakeTone(11));
+    midi.stop(fakeContext(11));
     expect(other.sent.some((m) => m.data[0] === 0xb2 && m.data[1] === 123)).toBe(true);
   });
 
@@ -644,7 +644,7 @@ describe('Midi: MIDI out', () => {
     expect([midi.channelsOf('bass', 1), midi.channelsOf('bass', 2), midi.kitChannelsOf(2)]).toEqual([[], [5], [10]]);
     const kit = compilePiece(EXAMPLES.sailor.source).outputs.find((o) => o.kit)!.id;
     out.sent = [];
-    midi.play(fakeTone(10), [note('bass', 10.3), note('fiddle', 10.3), note('bd', 10.3, kit)], 10.5);
+    midi.play(fakeContext(10), [note('bass', 10.3), note('fiddle', 10.3), note('bd', 10.3, kit)], 10.5);
     const ons = (port: ReturnType<typeof fakePort>) => port.sent.filter((m) => (m.data[0] & 0xf0) === 0x90).map((m) => [(m.data[0] & 0x0f) + 1, m.data[1]]);
     // the bass on 5 of the second alone; the fiddle on the first alone; the kick on both, sent as each device's note
     expect(ons(out)).toEqual([
@@ -693,7 +693,7 @@ describe('Midi: MIDI out', () => {
     midi.addOutput('out-2');
     midi.attach({ sink: null, internal: true }, { program: compilePiece(EXAMPLES.sailor.source), title: 'Sailor' });
     midi.setChannel('bass', 4, 2);
-    midi.play(fakeTone(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
+    midi.play(fakeContext(10), [{ ...note('bass', 10.3), dur: 2 }], 10.5);
     other.sent = [];
     midi.removeOutput(1);
     expect(midi.columns.map((c) => [c.port, c.name])).toEqual([[1, 'Juno']]);
@@ -733,7 +733,7 @@ describe('Midi: MIDI out', () => {
     midi.setClock(2, true);
     expect([midi.sendClock, midi.clockOf(2), midi.clocking]).toEqual([false, true, true]);
     const p = plan(program, codeShifts(program));
-    midi.play(fakeTone(9.7), [], 10.25, retime(windowAt(p, 0, 0.25), 10, 1).clock);
+    midi.play(fakeContext(9.7), [], 10.25, retime(windowAt(p, 0, 0.25), 10, 1).clock);
     const ticks = (port: ReturnType<typeof fakePort>) => port.sent.filter((m) => m.data[0] === 0xf8).length;
     expect(ticks(out)).toBe(0);
     expect(ticks(other)).toBeGreaterThan(0);
@@ -784,7 +784,7 @@ describe('Midi: MIDI out', () => {
     midi.setChannel('bass', 1, 2);
     // three quarter-tone-sharp notes at once: on the Seaboard each on a channel of its own, bent for ±48
     const sharp = (at: number): Played => ({ ...note('bass', at), freq: 220 * Math.pow(2, 0.5 / 12), dur: 1 });
-    midi.play(fakeTone(10), [sharp(10.3), sharp(10.3), sharp(10.3)], 10.4);
+    midi.play(fakeContext(10), [sharp(10.3), sharp(10.3), sharp(10.3)], 10.4);
     const ons = (port: ReturnType<typeof fakePort>) => port.sent.filter((m) => (m.data[0] & 0xf0) === 0x90).map((m) => (m.data[0] & 0x0f) + 1);
     expect(ons(other)).toEqual([2, 3, 4]);
     expect(other.sent.find((m) => (m.data[0] & 0xf0) === 0xe0)!.data).toEqual([0xe1, 43, 63]); // (57.5 is 58, 50 cents down: 8192 - 85)
@@ -811,8 +811,8 @@ describe('Midi: MIDI out', () => {
     const midi = await made();
     const player = { sink: null as NoteSink | null, internal: true };
     midi.attach(player, { program: compilePiece(EXAMPLES.sailor.source), title: 'Sailor' });
-    expect(() => midi.play(fakeTone(1), [note('bass', 1.1)], 1.25)).not.toThrow();
-    expect(() => midi.stop(fakeTone(1))).not.toThrow();
+    expect(() => midi.play(fakeContext(1), [note('bass', 1.1)], 1.25)).not.toThrow();
+    expect(() => midi.stop(fakeContext(1))).not.toThrow();
   });
 });
 
@@ -829,7 +829,7 @@ describe('Midi: MIDI clock', () => {
     const p = plan(program, codeShifts(program));
     // (the player: windows of 0.25 code seconds from 0, the first heard at audio second 10)
     const play = (from: number, to: number) => {
-      for (let x = from; x < to - 1e-9; x += 0.25) midi.play(fakeTone(10 + x - 0.3), [], 10 + x + 0.25, retime(windowAt(p, x, 0.25), 10 + x, 1).clock);
+      for (let x = from; x < to - 1e-9; x += 0.25) midi.play(fakeContext(10 + x - 0.3), [], 10 + x + 0.25, retime(windowAt(p, x, 0.25), 10 + x, 1).clock);
     };
     return { midi, out, play };
   }
@@ -839,7 +839,7 @@ describe('Midi: MIDI clock', () => {
     const { midi, out, play } = await tapped();
     expect(midi.sendClock).toBe(false);
     play(0, 2);
-    midi.stop(fakeTone(12));
+    midi.stop(fakeContext(12));
     expect(clockMessages(out.sent)).toEqual([]);
   });
 
@@ -847,7 +847,7 @@ describe('Midi: MIDI clock', () => {
     const { midi, out, play } = await tapped();
     midi.sendClock = true;
     play(0, 4);
-    midi.stop(fakeTone(14));
+    midi.stop(fakeContext(14));
     const sent = clockMessages(out.sent);
     expect(sent[0]).toEqual({ data: [0xfa], timestamp: 10 * 1000 + 5000 - 2 });
     // (sailor's bar at 112 bpm: a beat of 60/112 s, 24 ticks; a 4/4 bar, 96)
@@ -884,7 +884,7 @@ describe('Midi: MIDI clock', () => {
     midi.sendClock = true;
     expect(midi.meter).toBeNull();
     play(0, 2);
-    midi.stop(fakeTone(12));
+    midi.stop(fakeContext(12));
     expect(clockMessages(out.sent)).toEqual([]);
   });
 });
@@ -1037,7 +1037,7 @@ describe('Midi: the store from before the book, migrated', () => {
     ]);
     expect(midi.table!.kits).toEqual([{ port: 1, channel: 3 }]);
     expect([midi.kitChannel, midi.bendOf(1), midi.bendOf(2), midi.clockOf(1), midi.clockOf(2), midi.inPortId, player.internal]).toEqual([3, 12, 48, false, true, 'in-1', false]);
-    midi.play(fakeTone(10), [note('bass', 10.3), note('fiddle', 10.3), note('bd', 10.3, kit())], 10.5);
+    midi.play(fakeContext(10), [note('bass', 10.3), note('fiddle', 10.3), note('bd', 10.3, kit())], 10.5);
     expect(ons(out)).toEqual([
       [1, 57],
       [3, 60],
@@ -1183,7 +1183,7 @@ describe('Midi: the patch matrix', () => {
     midi.attach({ sink: null, internal: true }, { program, title: 'Another' });
     expect([midi.clockOf(1), midi.clockOf(2)]).toEqual([false, true]);
     const p = plan(program, codeShifts(program));
-    midi.play(fakeTone(9.7), [], 10.25, retime(windowAt(p, 0, 0.25), 10, 1).clock);
+    midi.play(fakeContext(9.7), [], 10.25, retime(windowAt(p, 0, 0.25), 10, 1).clock);
     const ticks = (port: ReturnType<typeof fakePort>) => port.sent.filter((m) => m.data[0] === 0xf8).length;
     expect([ticks(out), ticks(other)]).toEqual([0, expect.any(Number)]);
     expect(ticks(other)).toBeGreaterThan(0);
@@ -1195,12 +1195,12 @@ describe('Midi: the patch matrix', () => {
     const { midi, other } = await two();
     midi.setChannel('bass', 3, 2);
     const note = { at: 10.3, dur: 0.2, voice: 'bass', freq: 220, bends: [], gains: [1, 1], levels: [] } as Played;
-    midi.play(fakeTone(10), [note], 10.5);
+    midi.play(fakeContext(10), [note], 10.5);
     expect(other.sent[0]).toEqual({ data: [0x92, 57, 127], timestamp: 10.3 * 1000 + 5000 });
-    midi.stop(fakeTone(10.6));
+    midi.stop(fakeContext(10.6));
     midi.setProfile(2, { latency: 12 });
     other.sent = [];
-    midi.play(fakeTone(11), [{ ...note, at: 11.3 }], 11.5);
+    midi.play(fakeContext(11), [{ ...note, at: 11.3 }], 11.5);
     expect(other.sent[0]).toEqual({ data: [0x92, 57, 127], timestamp: 11.3 * 1000 + 5000 - 12 });
     expect(kept().devices.Juno!.latency).toBe(12);
   });
@@ -1566,7 +1566,7 @@ describe('Midi: a voice on several channels of one output (a piece’s MIDI card
   it('sends a note of that voice twice, once on each channel, ascending (the bytes)', async () => {
     const { midi, out, program } = await cards(TWO, 'Two');
     const p = plan(program, codeShifts(program));
-    midi.play(fakeTone(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
+    midi.play(fakeContext(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
     const ons = out.sent.filter((m) => (m.data[0]! & 0xf0) === 0x90).map((m) => [m.data[0]! & 0x0f, m.data[1]!]);
     expect(ons.length).toBeGreaterThan(0);
     expect(ons.length % 2).toBe(0);
@@ -1581,7 +1581,7 @@ describe('Midi: a voice on several channels of one output (a piece’s MIDI card
     const { midi, out, program } = await cards(ONE, 'One');
     expect(activeSetup(midi.matrixBook).routes['piece:One']!.sub?.o1).toBe(1);
     const p = plan(program, codeShifts(program));
-    midi.play(fakeTone(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
+    midi.play(fakeContext(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
     expect(new Set(out.sent.filter((m) => (m.data[0]! & 0xf0) === 0x90).map((m) => m.data[0]! & 0x0f))).toEqual(new Set([0]));
   });
 
@@ -1614,7 +1614,7 @@ describe('Midi: a voice on several channels of one output (a piece’s MIDI card
     midi.attach({ sink: null, internal: true }, { program, title: 'Sailor' });
     midi.changeMatrix(withCrossing(midi.matrixBook, 'piece:Sailor', 'fiddle', 'o1', [3, 1]));
     const p = plan(program, codeShifts(program));
-    midi.play(fakeTone(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
+    midi.play(fakeContext(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
     const ons = (voiceChannels: number[]) => out.sent.filter((m) => (m.data[0]! & 0xf0) === 0x90 && voiceChannels.includes(m.data[0]! & 0x0f));
     // (the fiddle: on 1 and 3, a note on each, the bass still on 2)
     expect(ons([0]).map((m) => m.data[1])).toEqual(ons([2]).map((m) => m.data[1]));

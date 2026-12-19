@@ -90,7 +90,7 @@ export interface GraphContext {
   readonly epoch: number;
   /** Move a node (held by its axle): start, move, end — where it ends, it stays (pinned). */
   move(id: string, phase: 'start' | 'move' | 'end', x: number, y: number): void;
-  /** The sound (the Player): what plays now, and hands on it. */
+  /** The sound (the player): what plays now, and hands on it. */
   readonly sound: LiveSource;
   /** Cells sounding from the keys now (graph ids: state/keys.svelte.ts `lit`): live, as a strike's are. */
   readonly played?: ReadonlySet<string>;

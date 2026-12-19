@@ -1,5 +1,5 @@
 // Which pieces the smoke test (tools/smoke.mjs) plays in full: the fewest that, between them, build every
-// kind of audio node the library uses. Every piece is still opened and started; these are the ones that
+// kind of sound the library uses. Every piece is still opened and started; these are the ones that
 // also play for a while. Worked out from what each example compiles to, so a new example that brings a
 // new kind of sound joins the list by itself.
 //
@@ -9,7 +9,7 @@ import { ORDER } from '@yggi/cells/library';
 import { EXAMPLES_DIR, readExample } from './examples-index';
 
 /**
- * What a piece asks of the audio graph (src/audio: voices.ts, voice/*.ts): each voice's source (a braid,
+ * What a piece asks of cells' renderer, which the live player runs: each voice's source (a braid,
  * a named oscillator or noise, a resonator's body), every sound parameter it sets or moves, its exciters'
  * bodies, mixes, the sound card's level, each part of a sound tape it threads, and how its notes are
  * played (kits, gates, bends, level streams, envelopes, sends, off a tape).
@@ -25,7 +25,7 @@ export function audioFeatures(r: CompileResult): Set<string> {
     for (const k of Object.keys(c.paramCells)) f.add(`${k}= moving`);
     for (const e of c.exciters ?? []) if (e.params.body !== undefined) f.add(`exciter body=${e.params.body}`);
   }
-  // and how notes are played on them (src/audio/voice/voice.ts playNote)
+  // and how notes are played on them
   for (const o of r.outputs) {
     if (o.kit) f.add('kit');
     if (o.gate) f.add('gate');

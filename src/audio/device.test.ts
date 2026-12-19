@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { contextClock, heardLatency } from './device';
 
-type ToneNS = Parameters<typeof heardLatency>[0];
-
 /**
  * A context whose output is heard `lag` after it is made, on a page clock the test moves (`pageMs`): its pairing reads
  * the moment heard now. `suspend(s)` moves the page on `s` seconds while the context's clock stands still.
@@ -27,7 +25,7 @@ function device(lag: number, paired = true) {
     outputLatency: lag,
     ...(paired && { getOutputTimestamp: () => ({ contextTime: d.currentTime - d.lag, performanceTime: d.pageMs }) }),
   };
-  const T = { getContext: () => ({ rawContext: native }) } as unknown as ToneNS;
+  const T = native as unknown as AudioContext;
   vi.spyOn(performance, 'now').mockImplementation(() => d.pageMs);
   return { d, T };
 }
@@ -40,7 +38,7 @@ describe('contextClock', () => {
     const b = device(0.03);
     expect(contextClock(a.T)).toBe(contextClock(a.T));
     expect(contextClock(a.T)).not.toBe(contextClock(b.T));
-    expect(contextClock({ getContext: () => ({ rawContext: null }) } as unknown as ToneNS)).toBeNull();
+    expect(contextClock(null)).toBeNull();
   });
 
   it('reads the moment heard: the audio clock less the lag', () => {
@@ -91,10 +89,10 @@ describe('heardLatency', () => {
   it('is null when the context throws', () => {
     expect(
       heardLatency({
-        getContext: () => {
+        get currentTime(): number {
           throw new Error('closed');
         },
-      } as unknown as ToneNS),
+      } as unknown as AudioContext),
     ).toBeNull();
   });
 });

@@ -87,7 +87,7 @@ import {
 import type { CompileResult, Played } from '@yggi/cells';
 import { outRuns } from '../../midi/played';
 import { contextClock } from '../../audio/device';
-import type { NoteSink } from '../../audio/player';
+import type { NoteSink } from '../../audio/feed';
 import { storageKey } from '../../storageKey';
 import { Activity } from '../activity';
 import {
@@ -112,7 +112,6 @@ import {
   type OldStore,
 } from './patch';
 
-type ToneNS = Parameters<NoteSink['play']>[0];
 type Range = { readonly from: number; readonly to: number };
 type ToDeviceMs = (seconds: number) => number;
 
@@ -222,7 +221,7 @@ interface Lane {
   route: (e: Played) => Routes;
 }
 
-/** The player MIDI out taps (audio/player.ts): its sink, and whether its own sound is heard. */
+/** The player MIDI out taps (audio/shell.ts): its sink, and whether its own sound is heard. */
 interface Tapped {
   sink: NoteSink | null;
   internal: boolean;
@@ -292,8 +291,8 @@ export class Midi implements NoteSink {
   #routed: ChannelTable | null = null;
   #routedFor = '';
   #routedAs: string | null = null;
-  // Tone, as the player last handed it over: All notes off while playing silences on its clock
-  #tone: ToneNS | null = null;
+  // the audio context, as the player last handed it over: All notes off while playing silences on its clock
+  #context: AudioContext | null = null;
   // per output (by key), the channels (0–15) sent on since the last All notes off
   #used = new Map<string, Set<number>>();
   // who hears every message from the inputs heard (MIDI learn: state/learn.svelte.ts; the keys)
@@ -954,8 +953,8 @@ export class Midi implements NoteSink {
   // Stop on an output, after the ticks already sent, if a run is going
   #stopClock(key: string): void {
     const lane = this.#lanes.get(key);
-    const clock = lane && this.#tone && this.portOf(this.#portNumber(key)) ? contextClock(this.#tone) : null;
-    if (clock) lane!.ticks.stop(this.#tone!.immediate(), this.#toDevice(key, clock.toDeviceMs));
+    const clock = lane && this.#context && this.portOf(this.#portNumber(key)) ? contextClock(this.#context) : null;
+    if (clock) lane!.ticks.stop(this.#context!.currentTime, this.#toDevice(key, clock.toDeviceMs));
   }
 
   // an output's number now (1 the first), by its key; 0: gone
@@ -1051,13 +1050,13 @@ export class Midi implements NoteSink {
   }
 
   /** A window's notes and clock ticks from the player (NoteSink): sent to every output, timestamped for when they're heard (less a device's latency). */
-  play(T: ToneNS, events: readonly Played[], until: number, ticks: ClockTicks | null = null): void {
-    this.#tone = T;
+  play(T: AudioContext, events: readonly Played[], until: number, ticks: ClockTicks | null = null): void {
+    this.#context = T;
     const live = this.#outputs.flatMap((c, i) => (this.portOf(i + 1) ? [{ c, port: i + 1 }] : []));
     const clock = live.length && this.#piece ? contextClock(T) : null;
     if (!clock) return;
     clock.update();
-    const at = T.immediate();
+    const at = T.currentTime;
     const table = this.table;
     const layout = this.#outputs.map((c) => c.key).join();
     if (table && (table !== this.#routed || layout !== this.#routedFor)) {
@@ -1094,14 +1093,14 @@ export class Midi implements NoteSink {
   }
 
   /** The player stopped (NoteSink): All notes off now, and a note-off for each note still held; nothing later, so a resume or a seek isn't cut. */
-  stop(T: ToneNS): void {
-    this.#tone = T;
+  stop(T: AudioContext): void {
+    this.#context = T;
     const clock = this.canPanic ? contextClock(T) : null;
     for (const [key, lane] of this.#lanes)
       if (clock && this.portOf(this.#portNumber(key))) {
         const toDevice = this.#toDevice(key, clock.toDeviceMs);
-        lane.out.panic(T.immediate(), toDevice);
-        lane.ticks.stop(T.immediate(), toDevice);
+        lane.out.panic(T.currentTime, toDevice);
+        lane.ticks.stop(T.currentTime, toDevice);
       } else lane.out.forget();
   }
 
@@ -1174,8 +1173,8 @@ export class Midi implements NoteSink {
   #panicLane(key: string): void {
     const port = this.portOf(this.#portNumber(key));
     const lane = this.#lanes.get(key);
-    const clock = port && this.#tone ? contextClock(this.#tone) : null;
-    if (clock) lane?.out.panic(this.#tone!.immediate(), this.#toDevice(key, clock.toDeviceMs));
+    const clock = port && this.#context ? contextClock(this.#context) : null;
+    if (clock) lane?.out.panic(this.#context!.currentTime, this.#toDevice(key, clock.toDeviceMs));
     else lane?.out.forget();
     const used = this.#used.get(key);
     const channels = used?.size ? [...used] : ALL_CHANNELS;

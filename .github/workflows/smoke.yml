@@ -64,17 +64,9 @@ jobs:
       - run: npm run smoke
         env:
           CHROME_PATH: /usr/bin/google-chrome
-      # Every example rendered offline twice, 4 s each: the two must agree within -100 dB (what "the same sound" means,
-      # docs/testing.md), none of our code may call Math.random, and none may clip or go over the loudness ceiling (#92).
-      # (it runs even when the smoke test failed: one run gives both verdicts)
+      # Every example rendered twice by cells' render (#755: what the live player plays and the export writes), 4 s each,
+      # in Node: the two must agree within -100 dB (what "the same sound" means, docs/testing.md), and none may clip or go
+      # over the loudness ceiling (#92). (it runs even when the smoke test failed: one run gives both verdicts)
       - name: Renders repeat, under the loudness ceiling
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: node tools/repeatable.mjs 4
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
-      # The same over cells' render (#755: what its live player plays and its export writes), in Node: no browser.
-      - name: cells' renders repeat, under the loudness ceiling
         if: ${{ !cancelled() }}
         run: node tools/repeatable.mjs 4
-        env:
-          PLAYER: cells

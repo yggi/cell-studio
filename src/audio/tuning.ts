@@ -1,7 +1,7 @@
 /**
  * How the audio context is tuned: the latency hint (how big a buffer the browser asks the device for: bigger
- * is safer against underruns and costs latency) and Tone's look-ahead (how far ahead of the audio clock notes are
- * scheduled: the margin the page has before a note is late). The defaults are the safe ones; for finding out how
+ * is safer against underruns and costs latency), which the live player's context is made on, and a look-ahead (how far
+ * ahead of the audio clock notes were scheduled by the app's own chain, gone with #755: the live player keeps its own ring). The defaults are the safe ones; for finding out how
  * far they can go on a real device they can be set from the address — `?latency=interactive`, `?latency=0.05`,
  * `?lookahead=0.1` — and are kept until `?latency=off` / `?lookahead=off` (see docs/ui/performance.md).
  */

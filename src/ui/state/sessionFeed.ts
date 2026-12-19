@@ -5,7 +5,7 @@ import { barSeconds, type Stating } from '../../session/follow';
 import { isReadScore } from '../../session/follow-v2';
 import { PlayedLog, type PlayedEvent } from '../../session/played';
 import type { Lack, Place } from '../../session/sound';
-import type { Fed, Feed } from '../../audio/player';
+import type { Fed, Feed } from '../../audio/feed';
 import type { SessionClient } from './session.svelte';
 
 /** How many texts are kept compiled: a section's and the next few. */

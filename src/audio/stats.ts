@@ -18,7 +18,7 @@ export interface Mark {
 export const marks: { on: boolean; events: Mark[] } = { on: false, events: [] };
 const CAP = 60000;
 
-export function markDuration(name: string, d: number): void {
+function markDuration(name: string, d: number): void {
   const e = marks.events;
   e.push({ t: performance.now(), name, d });
   if (e.length > CAP) e.splice(0, e.length - CAP);

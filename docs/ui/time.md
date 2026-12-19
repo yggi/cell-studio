@@ -78,7 +78,7 @@ drag) plays from there (`playback.seek`); a double click, or **fit**, shows the 
 - The scalogram is `engine/time/` ([the note](https://github.com/yggi/cells/blob/main/docs/notes/scalogram.md)), run in a worker (`ui/time.worker.ts`): a day's
   piece takes about a minute; *listening…* says it's at work. It starts once the code has been still for 0.4 s, and a
   newer piece ends the old job.
-- The sound is rendered offline (`audio/render.ts` `renderStretch`) five seconds at a time, one round of a loop, the
+- The sound is rendered offline by cells, in a worker (`audio/export.ts` `renderStretch`: what the live player plays) five seconds at a time, one round of a loop, the
   first five minutes at most, only while the waterfall or the waveform is on: a render's cost grows faster than its
   length (Pop's 96 s at once took over two minutes in a headless browser; 40 s of Korobeiniki takes 1.9 s in five
   second stretches, 2.4 s in ten, 6.3 s at once), so stretches keep it linear and the waveform fills in as they

@@ -1,10 +1,8 @@
 /**
- * Playing through cells' live player (yggi/cells decision 124's host shell, #755): the piece's text compiled and
- * rendered in a worker, its blocks played by a worklet, in place of this app's own Tone.js chain (player.ts). The same
- * surface as `Player`, so the app picks one at page load (`choosePlayer`, `?player=cells`) and nothing else changes:
- * the transport's three states, edits that keep the beat, keys, held free()s (they are in the text it loads), the five
- * hands (decision 138), and the live views, which read the shell's taps (decision 133) where the own chain's read its
- * `AnalyserNode`s.
+ * The player: cells' live player (yggi/cells decision 124's host shell, #755), the piece's text compiled and rendered in
+ * a worker, its blocks played by a worklet: the transport's three states, edits that keep the beat, keys, held free()s
+ * (they are in the text it loads), the five hands (decision 138), and the live views, which read the shell's taps
+ * (decision 133).
  *
  * MIDI out (`sink`) is fed from the piece's plan here on the page, its windows on the context's clock where the shell's
  * are heard. A followed session (`feed`) and a turntable turned while stopped (`scroll`) lay their notes into the shell
@@ -16,13 +14,12 @@ import { clocking, tapeMotion } from '@yggi/cells/inspect';
 import { transportClock } from './clock.svelte';
 import { transition, type TransportEvent, type TransportState } from './transport';
 import { onFrames } from '@yggi/cell-ui/web';
-import { readTuning, type AudioInfo } from './device';
+import { heardLatency, readTuning, watchCapacity, type AudioInfo } from './device';
 import { DEFAULT_TUNING, type Tuning } from './tuning';
 import { noteStats } from './stats';
-import { storageKey } from '../storageKey';
-import { bodyTunings, resonanceIn } from './voice/resonator';
+import { bodyTunings, resonanceIn } from './bodies';
 import { LocalEngine, type EngineStats, type MineMessage, type PieceSource } from './engine';
-import { FEED_EVERY, FEED_LEAD, SWITCH_LEAD, type BarLaid, type Feed, type NoteSink } from './player';
+import { FEED_EVERY, FEED_LEAD, SWITCH_LEAD, type BarLaid, type Feed, type NoteSink } from './feed';
 import type { LiveSource } from './live';
 
 /** After a piece's end, how long its last notes ring before the transport stops (as player.ts). */
@@ -31,7 +28,7 @@ const TAIL = 2.5;
 const WAVE = 2048;
 const SPECTRUM = 8192;
 const SMOOTHING = 0.5;
-/** The scope's spectrum (`spectrum`), in bins: the own chain's analyser's 1024, each the loudest of the tap's it spans. */
+/** The scope's spectrum (`spectrum`), in bins: 1024 (a scope's resolution), each the loudest of the tap's it spans. */
 const SCOPE_BINS = 1024;
 /** Tap readings a second: as often as the live views are drawn (`onFrames`' 40 ms), not the shell's 30. */
 const TAP_HZ = 25;
@@ -43,14 +40,14 @@ const UNREAD_MS = 3000;
 const NOTES_KEPT = 8;
 /** How many of the latest periods say where the player is heard (`heardNow`): a second of them. */
 const OFFSETS_KEPT = 30;
-/** MIDI out's windows (code seconds), and how far ahead of what is heard they are sent (seconds), as player.ts lays its own. */
+/** MIDI out's windows (code seconds), and how far ahead of what is heard they are sent (seconds). */
 const MIDI_WINDOW = 0.25;
 const MIDI_LEAD = 0.3;
 /** C4, the key `press` counts its semitones from. */
 const C4 = 261.6256;
-/** How many of the latest bars a feed laid are kept (`barsLaid`), as the own chain keeps them. */
+/** How many of the latest bars a feed laid are kept (`barsLaid`): minutes of them, for measuring from outside. */
 const BARS_KEPT = 256;
-/** The most notes a turntable turned by hand sounds at a time, the nearest where the hand started, as the own chain's. */
+/** The most notes a turntable turned by hand sounds at a time, the nearest where the hand started. */
 const SCROLLED_NOTES = 32;
 
 /** A followed session's fragments for the worker's resolver (decision 141's fed texts): this app's own message, as `mine` is. */
@@ -167,6 +164,7 @@ export class ShellPlayer implements LiveSource {
       this.tuning = readTuning();
       const hint = this.tuning.latencyHint as AudioContextLatencyCategory | number;
       const context = new AudioContext({ latencyHint: hint });
+      watchCapacity(context);
       const out = context.createGain();
       out.gain.value = this.heard ? 1 : 0;
       out.connect(context.destination);
@@ -230,7 +228,7 @@ export class ShellPlayer implements LiveSource {
   /**
    * Not playing, the timeline moved: Play goes on from there. Turned by hand, the notes it passes sound (at most
    * SCROLLED_NOTES, the nearest where the hand started), laid into the paused piece at once, spread over how long the hand
-   * took (decision 141), as the own chain sounds them.
+   * took (decision 141).
    */
   scroll(from: number, to: number, hand: boolean): void {
     if (this.playing) return;
@@ -332,17 +330,16 @@ export class ShellPlayer implements LiveSource {
     }
   };
 
-  /** The context as MIDI out reads its clock (midi.svelte.ts reads `getContext().rawContext` and `immediate()`, as Tone's). */
-  private toneLike(): Parameters<NoteSink['play']>[0] | null {
-    const c = this.live?.context;
-    return c ? ({ getContext: () => ({ rawContext: c }), immediate: () => c.currentTime } as unknown as Parameters<NoteSink['play']>[0]) : null;
+  /** The context MIDI out reads its clock from (midi.svelte.ts). */
+  private context(): AudioContext | null {
+    return (this.live?.context as AudioContext | undefined) ?? null;
   }
 
   /** MIDI out: the plan's windows up to MIDI_LEAD past what is heard (`heard`, the player's second), each on the context's clock where it is made. */
   private sendMidi(heard: number): void {
     const sink = this.sink;
     const run = this.anchor;
-    const T = this.toneLike();
+    const T = this.context();
     const live = this.live;
     const offset = this.offset();
     if (!sink || !run || !T || !live || this.midiAsked === null || offset === null) return;
@@ -394,7 +391,7 @@ export class ShellPlayer implements LiveSource {
     this.standsAt = now === null ? this.standsAt : this.pieceAt(now);
     this.anchor = null;
     this.midiAsked = null;
-    const T = this.toneLike();
+    const T = this.context();
     if (T) this.sink?.stop(T);
     transportClock.seconds = 0;
     this.move('pause');
@@ -456,7 +453,7 @@ export class ShellPlayer implements LiveSource {
       const heard = this.heardAtPage(live, now);
       const offset = this.offset();
       if (heard === null || offset === null) return;
-      const T = this.toneLike();
+      const T = this.context();
       for (const f of feed.next(now, now + FEED_LEAD, now + lead)) {
         // (the player's second heard at the window's start on the page's clock)
         const at = heard + (f.time - now);
@@ -492,7 +489,7 @@ export class ShellPlayer implements LiveSource {
     if (!f) return;
     clearInterval(f.timer);
     this.feeding = null;
-    const T = this.toneLike();
+    const T = this.context();
     if (T) this.sink?.stop(T);
     this.worker?.postMessage({ type: 'fed-fragments', fragments: [] } satisfies FedFragmentsMessage);
     transportClock.seconds = 0;
@@ -532,9 +529,9 @@ export class ShellPlayer implements LiveSource {
       baseLatency: num(c?.baseLatency),
       outputLatency: num(c?.outputLatency),
       currentTime: num(c?.currentTime),
-      playout: null,
+      playout: playoutOf(c),
       notes,
-      heardLatency: null,
+      heardLatency: heardLatency(c ?? null),
       tuning,
       pictureLag: this.live ? this.live.latency : null,
     };
@@ -657,7 +654,7 @@ export class ShellPlayer implements LiveSource {
     const motion = tapeMotion(plan.result, clocking(plan.result, plan.statics), tape);
     return motion.pos(this.playing ? transportClock.seconds : this.standsAt);
   }
-  /** How loud what a tape records is now (0 … 1): the voice its `write=` takes, as the own chain reads a note tape's. */
+  /** How loud what a tape records is now (0 … 1): the voice its `write=` takes. */
   tapeLevel(tape: string): number | null {
     if (!this.plan || this.state === 'stopped') return null;
     const src = this.plan.result.cells.get(tape)?.params.write;
@@ -678,17 +675,17 @@ export class ShellPlayer implements LiveSource {
   }
 }
 
-/** Which player plays (#755): cells' live player where the address says `?player=cells` (kept from then on), the own chain where `?player=chain`, or as kept. */
-export function wantsShell(): boolean {
-  let want: string | null = null;
-  try {
-    const asked = new URLSearchParams(location.search).get('player');
-    if (asked === 'cells' || asked === 'chain') localStorage.setItem(storageKey('cell-studio:player'), asked);
-    want = asked ?? localStorage.getItem(storageKey('cell-studio:player'));
-  } catch {
-    // (no address or storage here: the own chain)
-  }
-  return want === 'cells' && typeof Worker !== 'undefined' && typeof AudioWorkletNode !== 'undefined';
+/** The browser's playout statistics for a context, where it keeps them (Chromium's `playoutStats`). */
+function playoutOf(c: AudioContext | undefined): AudioInfo['playout'] {
+  const st = (c as unknown as { playoutStats?: Record<string, number> } | undefined)?.playoutStats;
+  if (!st) return null;
+  return {
+    underrunEvents: st.underrunEvents ?? 0,
+    underrunDuration: st.underrunDuration ?? 0,
+    totalDuration: st.totalDuration ?? 0,
+    averageLatency: st.averageLatency ?? 0,
+    maximumLatency: st.maximumLatency ?? 0,
+  };
 }
 
 /** cells' live player, its worker this app's (shell.worker.ts). */

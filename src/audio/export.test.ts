@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exportOf, exportWav, type Exported } from './export';
+import { exportOf, exportWav, stretchOf, type Exported } from './export';
 
 const ENV = { SAMPLE_RATE: 44100, A4: 440 };
 const TUNE = '&bar meter("4/4") step=120bpm laps=1\n&tune step=4n 0 2 4 7\n&lead s=sine loop=C4\n&out map=sample [&tune * &lead * .5]\n';
@@ -43,5 +43,19 @@ describe('a piece rendered to WAV by cells (#755, #519)', () => {
     expect(await exportWav({ code: TUNE }, () => worker as unknown as Worker)).toEqual({ ok: false, why: 'stood in' });
     expect(said).toEqual([{ code: TUNE }]);
     expect(closed).toBe(true);
+  });
+});
+
+describe("a stretch of a piece rendered by cells, for the time view's waveform", () => {
+  it('is the seconds asked from where asked, nothing ringing after, at the rate asked; what is switched off silent', () => {
+    const r = stretchOf({ code: TUNE, env: ENV, stretch: { from: 0.5, seconds: 1, muted: [] } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.sampleRate).toBe(44100);
+    expect(r.channels).toHaveLength(2);
+    expect(r.channels[0]!.length).toBe(44100);
+    expect(Math.max(...r.channels[0]!.map(Math.abs))).toBeGreaterThan(0.01);
+    const off = stretchOf({ code: TUNE, env: ENV, stretch: { from: 0.5, seconds: 1, muted: ['cell:lead'] } });
+    expect(off.ok && Math.max(...off.channels[0]!.map(Math.abs))).toBe(0);
   });
 });
