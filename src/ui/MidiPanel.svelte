@@ -11,7 +11,7 @@
    * Then the control panels (webmidi's decisions 005 and 007): the library's, those the setup has active as rows and columns of the patch and as
    * tabs to play, edit, make, open and save as files. A panel's row sends where it is crossed; Its Plays choice says what Cell studio's own sound plays of it (a voice, the kit, the armed cell), as an input's does.
    * Then the built-in sound, the keys (#207) and the knobs learned, which stay Cell studio's. The sidebar is the whole
-   * width of the window on this page (Sidebar.svelte), so the matrix has room. Colours: `--wm-*`, mapped to the theme in
+   * width of the window on this page (Sidebar.svelte), so the matrix has room. Colours: `--cell-ui-*`, mapped to the theme in
    * `app.css`.
    *
    * What went wrong with MIDI lately (`midi.problems`) is listed until dismissed, and the connection, the setups and the
