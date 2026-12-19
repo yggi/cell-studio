@@ -35,7 +35,8 @@
    * starts, faint (`Score`).
    */
   import { Handle, Position, type NodeProps } from '@xyflow/svelte';
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { DEVICE_DPR, dprAt } from './rungs';
   import { getGraphContext, nodeState } from './context';
   import { heard, loudness, noteOf, voiceIds } from './heard';
   import { onFrames } from '@yggi/cell-ui/web';
@@ -46,7 +47,8 @@
   const ctx = getGraphContext();
   const BANDS = 120;
   let canvas = $state<HTMLCanvasElement>();
-  const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
+  // (the ladder's rung 2 draws it at one pixel a CSS pixel: rungs.ts)
+  let dpr = $state(DEVICE_DPR);
   const drawnState = $derived(nodeState(ctx, `cell:${data.source}`));
   const live = $derived(!!ctx.liveEdges?.has(data.edge));
   const ring = new LoudRing(64);
@@ -200,7 +202,13 @@
   onMount(
     () =>
       (stop = onFrames(
-        (t) => {
+        (t, _dt, rung) => {
+          const d = dprAt(rung);
+          // (the canvas is resized, so cleared, once the change is drawn: paint it again then)
+          if (d !== dpr) {
+            dpr = d;
+            void tick().then(draw);
+          }
           if (ctx.state !== 'stopped') return draw();
           // (stopped: the score sampled a slot a frame, shared by the sockets; each drawn again as it fills)
           const sc = scoreOf(ctx);

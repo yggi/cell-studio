@@ -8,6 +8,7 @@
    * clears it, and live frames fill it from the hub.
    */
   import { onDestroy, onMount } from 'svelte';
+  import { DEVICE_DPR, dprAt } from './rungs';
   import { getGraphContext, hearing } from './context';
   import { bandFreq, bandsFromFFT, hslToRgb, restingProfile, wheelLUT } from '../layout/spectrum';
   import { DEFAULT_FREQ, gridName, positionOf } from '@yggi/cells/inspect';
@@ -27,7 +28,9 @@
   const BANDS = 120; // a semitone each, C0 … B9
   const FRAMES = 18;
   // (the wheel is a soft field of colour: 1.5 × the layout size is plenty, and 3/4 the pixels of 2 ×)
-  const scale = typeof devicePixelRatio === 'number' ? Math.min(1.5, devicePixelRatio) : 1;
+  // (and 1 from the ladder's rung 2: rungs.ts; the effect below paints it again when px changes)
+  const FULL = Math.min(1.5, DEVICE_DPR);
+  let scale = $state(FULL);
   // The canvas is drawn at the size it is seen: the graph's zoom shrinks a wheel to a few dozen pixels, and
   // painting (and analysing) the full size for that is wasted. `seen` is on-screen size / layout size,
   // measured twice a second; the canvas steps by 16 px so a pinch doesn't rebuild the lookup each frame.
@@ -134,7 +137,8 @@
   let quiet = 0; // frames of silence in a row
   let shown = true;
   let checked = -1e9;
-  function frame(t: number) {
+  function frame(t: number, _dt: number, rung: number) {
+    scale = dprAt(rung, FULL);
     if (visible) timed('wheel', () => work(t));
   }
   // ~15 a second: plenty for a spectrum (fewer when the page is busy). A wheel seen small (the graph zoomed
