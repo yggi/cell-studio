@@ -9,7 +9,8 @@
    * rates; the tables nothing steps at the bottom.
    */
   import type { Viewport } from '@xyflow/svelte';
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { DEVICE_DPR, dprAt } from './rungs';
   import { getGraphContext, hasGraphContext, nodeState, type TowerSource } from './context';
   import { bandFreq, bandHue, bandOctave } from '../layout/spectrum';
   import type { TowerIn, TowerLayer } from '../layout/towerlayout';
@@ -114,7 +115,8 @@
     drag = null;
     if (was && !was.moved && e.type === 'pointerup') ontoggle();
   }
-  const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
+  // (the ladder's rung 2 draws the strip at one pixel a CSS pixel: rungs.ts)
+  let dpr = $state(DEVICE_DPR);
 
   // (the screen's y for a height on the tower, decades: the view's scale)
   const yOf = (d: number) => scale.y(d);
@@ -981,7 +983,14 @@
   onMount(
     () =>
       (stop = onFrames(
-        () => ctx.state !== 'stopped' && draw(),
+        (_t, _dt, rung) => {
+          const d = dprAt(rung);
+          if (d !== dpr) {
+            dpr = d;
+            void tick().then(draw);
+          }
+          if (ctx.state !== 'stopped') draw();
+        },
         () => 33,
       )),
   );

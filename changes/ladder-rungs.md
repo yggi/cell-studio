@@ -1,0 +1,2 @@
+### Changed
+- **Under heavy load the live pictures give up detail before they stop** (yggi/cell-ui#14): on the second step of the frame loop's ladder the socket wheels, spectrum wheels and the tower's sky and strip are drawn at one pixel a CSS pixel, and a scope's trace keeps every other point; on the third a round scope's glass goes. They come back as the page catches up. The sound is unaffected, and saved pieces are unchanged.

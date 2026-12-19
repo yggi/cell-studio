@@ -30,7 +30,8 @@
    */
   import type { Viewport } from '@xyflow/svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { DEVICE_DPR, dprAt } from './rungs';
   import { getGraphContext, nodeState } from './context';
   import { bandFreq, bandHue, bandOctave, C0 } from '../layout/spectrum';
   import { towerAt, towerY } from '../layout/towerlayout';
@@ -78,7 +79,8 @@
   // (the spires on a canvas of their own, at the screen's resolution: dots and hairlines, sharp)
   let crisp = $state<HTMLCanvasElement>();
   let root = $state<HTMLDivElement>();
-  const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
+  // (the ladder's rung 2 draws the spires at one pixel a CSS pixel: rungs.ts)
+  let dpr = $state(DEVICE_DPR);
   // (the light each band sends, smoothed: what all the spires sound, and its colour, the outs' tints by how loud)
   const sky = new Float32Array(BANDS);
   // (and how much of it stands out of its neighbours, smoothed the same: a tone's partials sparkle, noise is a haze)
@@ -507,7 +509,14 @@
   onMount(
     () =>
       (stop = onFrames(
-        () => ctx.state !== 'stopped' && draw(),
+        (_t, _dt, rung) => {
+          const d = dprAt(rung);
+          if (d !== dpr) {
+            dpr = d;
+            void tick().then(draw);
+          }
+          if (ctx.state !== 'stopped') draw();
+        },
         () => EVERY,
       )),
   );

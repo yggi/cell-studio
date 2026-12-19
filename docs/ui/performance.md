@@ -7,7 +7,7 @@ bottom left (`perf · 59 fps · 0 long`); its border turns amber, then red, as t
 ## The panel
 - **Last 10 s** (live): frames a second, the frame interval's 95th percentile and worst, long tasks (> 50 ms:
   how many, the longest, the share of time the main thread was blocked), and the live views' refresh stretch
-  (cell-ui's `ladder.stretch`: 1 = full rate, 2 = the page is behind, from the ladder's first rung down, and the wheels and scopes refresh half as often).
+  (cell-ui's `ladder.stretch`: 1 = full rate, 2 = the page is behind, from the ladder's first rung down, and the wheels and scopes refresh half as often). Further down the ladder the views give up detail (`src/ui/rungs.ts`): from its rung 2 the canvases draw at one pixel a CSS pixel and a scope's trace keeps every other point, from rung 3 a round scope's glass goes.
 - **Record / Stop**: marks a window. Press Record, play the piece for 30 s, press Stop.
 - **Copy report** (and **Share**, where the browser has it): the report as markdown for an issue, followed by the data
   as JSON in a collapsed block. Without a recording, it covers the last minute. If the browser refuses to copy, the

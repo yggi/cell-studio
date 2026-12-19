@@ -15,6 +15,7 @@
   import { onFrames } from '@yggi/cell-ui/web';
   import { timed } from '../audio/stats';
   import { onScreen } from './kit/attach';
+  import { glassAt, thinned } from './rungs';
 
   let { name, w = 240, h = 150, round = false }: { name: string; w?: number; h?: number; round?: boolean } = $props();
   const ctx = getGraphContext();
@@ -29,6 +30,8 @@
   let traces = $state.raw<Trace[]>([]); // (raw: replaced whole every frame — a deep proxy would make every point access a reactive read)
   let xy = $state.raw<{ x: number; y: number }[]>([]);
   let held = 0;
+  // (the ladder's rung, as the frame loop hands it: from 2 a trace thins, from 3 the glass goes: rungs.ts)
+  let rung = $state(0);
 
   // a sound's waveform: from a rising zero-crossing (so it stands still), scaled to fit
   function wave(name: string, n = 400): number[] | null {
@@ -136,7 +139,8 @@
   // no analysis and draws nothing) — as the spectrum wheels do
   let visible = true;
   $effect(() => {
-    const tick = () => {
+    const tick = (_t: number, _dt: number, r: number) => {
+      rung = r;
       if (visible) timed('scope', () => step());
     };
     const step = () => {
@@ -189,7 +193,14 @@
           // (one channel: the colour of the note it sounds; several: the colour of its place)
           const f = single ? ctx.sound.note(name) : null;
           const hue = f ? pc(midiOf(f)) : pc(ci);
-          return { name, pts: w.map((y, i) => ({ x: i / (w.length - 1), y })), colour: () => noteColour(hue) };
+          return {
+            name,
+            pts: thinned(
+              w.map((y, i) => ({ x: i / (w.length - 1), y })),
+              rung,
+            ),
+            colour: () => noteColour(hue),
+          };
         }
         const { raw, norm } = values(name, now);
         return {
@@ -331,7 +342,7 @@
       {/each}
     {/if}
   </svg>
-  {#if round}<div class="glass" aria-hidden="true"></div>{/if}
+  {#if round && glassAt(rung)}<div class="glass" aria-hidden="true"></div>{/if}
 </div>
 
 <style>
