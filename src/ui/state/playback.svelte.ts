@@ -3,6 +3,7 @@ import { anchoredAt, mainLength, pieceTime } from '@yggi/cells/inspect';
 import { liveAt } from '../../layout/live';
 import { Player, type Feed } from '../../audio/player';
 import { chooseEngine } from '../../audio/engine';
+import { shellPlayer, wantsShell, type ShellPlayer } from '../../audio/shell';
 import type { LiveSource } from '../../audio/live';
 import { transportClock } from '../../audio/clock.svelte';
 import { screenAwake } from '../wakeLock';
@@ -15,7 +16,8 @@ import type { Piece } from './piece.svelte';
  * component initialises (its effects belong to that component); `dispose` when it goes.
  */
 export class Playback {
-  readonly player = new Player(chooseEngine());
+  /** The own chain, or cells' live player where the address or the kept setting asks for it (audio/shell.ts, #755). */
+  readonly player: Player | ShellPlayer = wantsShell() ? shellPlayer() : new Player(chooseEngine());
   /** Where play begins, not playing (the time slider, a turned wheel). */
   cursor = $state(0);
   starting = $state(false);

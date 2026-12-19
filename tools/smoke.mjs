@@ -49,7 +49,9 @@ const full = new Set(picks.map((p) => `example:${p.key}`)); // (as the library n
 freshBuild();
 const server = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
 const engine = process.env.ENGINE;
-const url = server.resolvedUrls.local[0] + (engine ? `?engine=${engine}` : '');
+// (PLAYER=cells: every piece through cells' live player, #755)
+const asked = new URLSearchParams({ ...(engine ? { engine } : {}), ...(process.env.PLAYER ? { player: process.env.PLAYER } : {}) }).toString();
+const url = server.resolvedUrls.local[0] + (asked ? `?${asked}` : '');
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
 // (the library's lobby cell, #478, asks a Jambot lobby which sessions are open while the library shows: here every
 // socket is a fake lobby that lists none, so the smoke test reaches no server and depends on none)

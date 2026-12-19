@@ -6,6 +6,7 @@ import { compilePiece } from './compile';
 import { codeShifts, type CompileResult } from '@yggi/cells';
 import { blockLevels, loudness, renderLength, renderPiece, sampleHash } from './audio/render';
 import type { Player } from './audio/player';
+import type { ShellPlayer } from './audio/shell';
 import type { Recorder } from './ui/state/record.svelte';
 import { transportClock } from './audio/clock.svelte';
 import { textOf } from './library';
@@ -21,7 +22,7 @@ export interface SessionHook {
 
 export function installDebugHook(
   openPiece: () => CompileResult,
-  player: Player,
+  player: Player | ShellPlayer,
   recorder: Recorder,
   openSource: (source: string, name?: string) => void,
   session?: SessionHook,
