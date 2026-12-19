@@ -12,7 +12,7 @@
   import { heldLevel } from '../layout/envelope';
   import { voiceBase } from '../layout/show';
   import { noteColour, channelColour, scopeBand } from './theme';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { timed } from '../audio/stats';
   import { onScreen } from './kit/attach';
 

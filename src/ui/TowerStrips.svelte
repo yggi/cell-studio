@@ -17,7 +17,7 @@
   import type { Minimap } from '../layout/minimap';
   import type { Explained, HeardLevel, WrittenLevel } from '../layout/explained';
   import { seconds } from '../layout/timelayers';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { hslRgb, noteHsl, sectionTintRgb } from './theme';
   import { heard, noteHz, outRgb } from './heard';
   import { drawSpire, spireOf } from './spire';

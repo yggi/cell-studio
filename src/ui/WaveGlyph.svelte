@@ -8,7 +8,7 @@
    * zero-crossing (as the scope holds it). A mix's or a head's line is flat while nothing sounds in it.
    */
   import { onDestroy, onMount } from 'svelte';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { onScreen } from './kit/attach';
   import { getGraphContext, hearing } from './context';
   import { fitFont, hubMax } from '../layout/dial';

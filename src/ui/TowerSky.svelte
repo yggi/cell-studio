@@ -34,7 +34,7 @@
   import { getGraphContext, nodeState } from './context';
   import { bandFreq, bandHue, bandOctave, C0 } from '../layout/spectrum';
   import { towerAt, towerY } from '../layout/towerlayout';
-  import { load, onFrames } from '../audio/ticker';
+  import { ladder, onFrames } from '@yggi/cell-ui/web';
   import { hslRgb, litRgb, noteHsl } from './theme';
   import { heard, noteHz, outTint } from './heard';
   import { drawSpire, spireOf } from './spire';
@@ -357,7 +357,7 @@
     // and go one by one, smoothly), each at a depth: the near ones bigger and brighter and drifting faster than the far
     // ones, the nearest and brightest a star; they pan with the graph. At most GLINTS_FRAME a frame, the bands that
     // stand out most first, fewer when the page is struggling, so the sky is never what makes the sound starve.
-    let budget = Math.round(GLINTS_FRAME / load.scale);
+    let budget = Math.round(GLINTS_FRAME / ladder.stretch);
     const span = w + 40;
     byStanding.sort((a, b) => spark[b] - spark[a]);
     for (const b of byStanding) {
@@ -390,7 +390,7 @@
     drawn = { x: viewport.x, y: viewport.y, zoom: viewport.zoom };
     follow();
     // (playing, the spires every SPIRES ms; stopped, each time)
-    if (playing && now - spiresAt < SPIRES * load.scale) return;
+    if (playing && now - spiresAt < SPIRES * ladder.stretch) return;
     spiresAt = now;
     // the spires over the light: its fundamental a big dot, a hairline up its range, a dot a partial (spire.ts)
     const c = crisp?.getContext('2d');

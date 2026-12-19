@@ -1,6 +1,6 @@
 /**
  * When what travels along the edges is held back for load (EdgePayload, docs/notes/edge-styles.md §2): once frames come
- * late (the ticker's `load.scale` over `PAYLOAD.ease.over`), until the page has kept up for `hold` seconds; each time it
+ * late (cell-ui's frame loop's `ladder.stretch` over `PAYLOAD.ease.over`), until the page has kept up for `hold` seconds; each time it
  * falls behind again the hold doubles, up to `most`, so a payload that is itself the load doesn't flicker on and off.
  */
 export interface Ease {

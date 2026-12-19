@@ -14,7 +14,7 @@ import type { ClockTicks } from '@yggi/cells/midi';
 import { createVoices, type VoiceBank } from './voices';
 import { transportClock } from './clock.svelte';
 import { transition, type TransportEvent, type TransportState } from './transport';
-import { onFrames } from './ticker';
+import { onFrames } from '@yggi/cell-ui/web';
 import { markDuration, marks } from './stats';
 import { type Tuning, DEFAULT_TUNING } from './tuning';
 import { audioInfo, contextClock, heardLatency, openContext, outputLatency, readTuning, type AudioInfo } from './device';

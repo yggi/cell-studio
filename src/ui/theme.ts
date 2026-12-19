@@ -123,7 +123,7 @@ export const SOUND = { s: 90, l0: 6, l1: 56, lo: 3, hi: 85, octave: 6 } as const
  * flow, not back or shimmering), in how many phases a cycle it is drawn, its width, and how often its loudness is read (a second). A melody's run width, a level's
  * ribbon (px, 0 … 1) and in how many steps a level is drawn; a note's bead and a tick's (the bar's first, the others), px;
  * the opacity of the edge's own line under it (its carrier). When it is held back for load (payloadGate.ts): over which
- * load scale (the ticker's), and how long the page must keep up before it comes back (s: first, at most).
+ * load stretch (cell-ui's frame loop: `ladder.stretch`, 1 or 2), and how long the page must keep up before it comes back (s: first, at most).
  */
 export const PAYLOAD = {
   speed: 90,

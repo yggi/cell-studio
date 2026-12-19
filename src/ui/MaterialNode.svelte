@@ -19,7 +19,7 @@
   import { getGraphContext, nodeState } from './context';
   import { BODIES, clocking, ownRate, stepsAt } from '@yggi/cells/inspect';
   import { noteName } from '@yggi/cells/library';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { timed } from '../audio/stats';
   import FreePills from './FreePills.svelte';
   import { headAngle as tapeHeadAngle, headBulbs, tapeHeads, UNTURNED } from '../layout/tape';

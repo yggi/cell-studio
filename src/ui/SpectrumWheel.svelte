@@ -14,7 +14,7 @@
   import { DOUGH_SOURCES, noteName } from '@yggi/cells/library';
   import { gridOf } from '../layout/show';
   import { paletteHsl } from './palette';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { onScreen } from './kit/attach';
   import { timed } from '../audio/stats';
   import { fitFont, hubMax } from '../layout/dial';
