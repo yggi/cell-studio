@@ -1,0 +1,2 @@
+### Added
+- **Play through cells' live player** (#755): with `?player=cells` in the address (kept from then on; `?player=chain` goes back), a piece plays through cells' own player, rendered in a worker and played by a worklet, in place of the app's own sound. The transport, edits, keys, held values, the five hands, MIDI out, takes and the live views work as before. A followed session still plays through the app's own sound. A piece can sound slightly different, as cells renders it. Saved pieces are unchanged.

@@ -6,6 +6,7 @@ import { compilePiece } from './compile';
 import { codeShifts, type CompileResult } from '@yggi/cells';
 import { blockLevels, loudness, renderLength, renderPiece, sampleHash } from './audio/render';
 import type { Player } from './audio/player';
+import type { ShellPlayer } from './audio/shell';
 import type { Recorder } from './ui/state/record.svelte';
 import { transportClock } from './audio/clock.svelte';
 import { textOf } from './library';
@@ -21,7 +22,7 @@ export interface SessionHook {
 
 export function installDebugHook(
   openPiece: () => CompileResult,
-  player: Player,
+  player: Player | ShellPlayer,
   recorder: Recorder,
   openSource: (source: string, name?: string) => void,
   session?: SessionHook,
@@ -65,6 +66,8 @@ export function installDebugHook(
     // where the piece is heard (code seconds) at a moment on the page's clock (ms, as a MIDI message's timeStamp), or
     // null while not playing: what a take reads a key's time through (the smoke test stamps its keys by it, not by a frame)
     heardAt: (ms: number) => player.heardAt(ms),
+    // cells' live player (`?player=cells`): each key's press to its first frame played, in ms (#755: decision 124's 40 to 80 ms)
+    keyLags: () => ('keyLags' in player ? [...player.keyLags] : null),
     // a take: the recorder's state and the step its pass starts on (null until placed)
     take: () => ({ state: recorder.state, start: recorder.start }),
     // a Jambot session (#478): join(lobby, session, name), leave(), and state(): its status, the bar heard, the text
