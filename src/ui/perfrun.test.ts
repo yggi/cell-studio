@@ -27,7 +27,7 @@ const data = (over: Partial<ReportData> = {}, audio: Partial<ReportData['audio']
   loaf: null,
   marks: null,
   queue: null,
-  notes: { played: 400, late: 0, dropped: 0, worstLateMs: 3 },
+  notes: { played: 400 },
   loadScale: { mean: 1, max: 1 },
   audio: {
     state: 'running',
@@ -35,7 +35,7 @@ const data = (over: Partial<ReportData> = {}, audio: Partial<ReportData['audio']
     baseLatencyMs: 21,
     outputLatencyMs: 280,
     clockRatio: 1,
-    tuning: 'playback, look-ahead default',
+    tuning: 'playback',
     heardLatencyMs: 280,
     heardImplausibleMs: null,
     pictureLagMs: null,
@@ -54,7 +54,7 @@ const results = (bad: string | null = null): RunResult[] =>
     setting,
     data:
       setting.id === bad
-        ? data({ notes: { played: 400, late: 5, dropped: 2, worstLateMs: 80 } }, { heardLatencyMs: 40 })
+        ? data({}, { heardLatencyMs: 40, capacity: { updates: 25, meanLoad: 0.6, peakLoad: 1, underrunRatioMean: 0.01, underrunRatioMax: 0.05 } })
         : data({}, { heardLatencyMs: ({ playback: 280, balanced: 90, interactive: 50 } as Record<string, number>)[setting.id] ?? 40 }),
   }));
 
@@ -63,7 +63,7 @@ describe('the scenario', () => {
     const steps = planSteps({ seconds: 25, settings: SETTINGS, pieces: PIECES });
     expect(steps).toHaveLength(SETTINGS.length * PIECES.length);
     expect(steps.slice(0, PIECES.length).every((s) => s.setting.id === 'playback')).toBe(true);
-    expect(estimateMinutes({ seconds: 25, settings: SETTINGS, pieces: PIECES })).toBe(8);
+    expect(estimateMinutes({ seconds: 25, settings: SETTINGS, pieces: PIECES })).toBe(6);
   });
   it('the address can shorten it for trying out; anything unusable falls back to the defaults', () => {
     const o = parseRunOptions('?perf&runseconds=5&runsettings=balanced&runpieces=testtones');
@@ -124,17 +124,16 @@ describe('running it', () => {
 });
 
 describe('the combined report', () => {
-  it('finds nothing wrong in a clean run, and names late and left-out notes', () => {
+  it('finds nothing wrong in a clean run, and names an audio thread that missed deadlines or a slow clock', () => {
     expect(audioProblems(data())).toEqual([]);
-    expect(audioProblems(data({ notes: { played: 10, late: 3, dropped: 1, worstLateMs: 80 } }))).toEqual(['1 note(s) left out', 'notes up to 80 ms late']);
     expect(audioProblems(data({}, { capacity: { updates: 5, meanLoad: 0.5, peakLoad: 1, underrunRatioMean: 0.01, underrunRatioMax: 0.05 } }))[0]).toMatch(/missed deadlines/);
     expect(audioProblems(data({}, { clockRatio: 0.9 }))[0]).toMatch(/clock slow/);
   });
   it('recommends the lowest setting that held on every piece', () => {
-    const md = combinedReport({ results: results('interactive-la100'), stoppedBecause: null }, { seconds: 25, settings: SETTINGS, pieces: PIECES });
-    expect(md).toContain('Lowest setting that stayed clean on every piece: **interactive**');
-    expect(md).toContain('interactive, look-ahead 0.1 s: not clean');
-    expect(md).toContain('✗ 2 note(s) left out');
+    const md = combinedReport({ results: results('interactive'), stoppedBecause: null }, { seconds: 25, settings: SETTINGS, pieces: PIECES });
+    expect(md).toContain('Lowest setting that stayed clean on every piece: **balanced (today)**');
+    expect(md).toContain('interactive: not clean');
+    expect(md).toContain('✗ audio thread missed deadlines');
   });
   it('says when nothing held, or the series was cut short', () => {
     const none = combinedReport({ results: [], stoppedBecause: 'cancelled' }, { seconds: 25, settings: SETTINGS, pieces: PIECES });

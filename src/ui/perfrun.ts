@@ -18,13 +18,12 @@ export interface Setting {
 
 /** From the safe default down to the most aggressive: in this order, so a run that is cut short has the safe ones. */
 export const SETTINGS: readonly Setting[] = [
-  { id: 'playback', label: 'playback (the old default)', tuning: { latencyHint: 'playback', lookAhead: null } },
-  { id: 'balanced', label: 'balanced (today)', tuning: { latencyHint: 'balanced', lookAhead: null } },
-  { id: 'interactive', label: 'interactive', tuning: { latencyHint: 'interactive', lookAhead: null } },
-  { id: 'interactive-la100', label: 'interactive, look-ahead 0.1 s', tuning: { latencyHint: 'interactive', lookAhead: 0.1 } },
+  { id: 'playback', label: 'playback (the old default)', tuning: { latencyHint: 'playback' } },
+  { id: 'balanced', label: 'balanced (today)', tuning: { latencyHint: 'balanced' } },
+  { id: 'interactive', label: 'interactive', tuning: { latencyHint: 'interactive' } },
 ];
 
-/** The heaviest pieces: the dense drum-and-synth one, the longest counterpoint, the tape and noise one, the resonating bodies (hands: a shorter look-ahead). */
+/** The heaviest pieces: the dense drum-and-synth one, the longest counterpoint, the tape and noise one, the resonating bodies. */
 export const PIECES: readonly { key: string; label: string }[] = [
   { key: 'hypercell', label: 'Hypercell' },
   { key: 'bwv847', label: 'Bach 847' },
@@ -188,8 +187,6 @@ export async function runScenario(
 /** What would be audible in one run (not what is merely slow to draw): why this setting did not hold. */
 export function audioProblems(d: ReportData): string[] {
   const out: string[] = [];
-  if (d.notes && d.notes.dropped > 0) out.push(`${d.notes.dropped} note(s) left out`);
-  if (d.notes && d.notes.late > 0 && d.notes.worstLateMs >= 30) out.push(`notes up to ${Math.round(d.notes.worstLateMs)} ms late`);
   if (d.audio.capacity && d.audio.capacity.underrunRatioMax > 0)
     out.push(`audio thread missed deadlines (${(d.audio.capacity.underrunRatioMax * 100).toFixed(1)} % of blocks in its worst second)`);
   if (d.audio.playout && d.audio.playout.events > 0) out.push(`${d.audio.playout.events} audio underrun(s)`);
@@ -206,9 +203,6 @@ interface Row {
   fps: number;
   blockedPct: number;
   played: number | null;
-  late: number | null;
-  dropped: number | null;
-  worstLateMs: number | null;
   baseMs: number | null;
   outputMs: number | null;
   heardMs: number | null;
@@ -230,9 +224,6 @@ function row(r: RunResult): Row | null {
     fps: Math.round(d.frames.fps * 10) / 10,
     blockedPct: Math.round(d.long.blockedPct * 10) / 10,
     played: d.notes?.played ?? null,
-    late: d.notes?.late ?? null,
-    dropped: d.notes?.dropped ?? null,
-    worstLateMs: d.notes ? Math.round(d.notes.worstLateMs) : null,
     baseMs: d.audio.baseLatencyMs === null ? null : Math.round(d.audio.baseLatencyMs * 10) / 10,
     outputMs: d.audio.outputLatencyMs === null ? null : Math.round(d.audio.outputLatencyMs * 10) / 10,
     heardMs: d.audio.heardLatencyMs === null ? null : Math.round(d.audio.heardLatencyMs * 10) / 10,
@@ -300,11 +291,11 @@ export function combinedReport(out: Outcome, o: RunOptions): string {
     );
   if (!supported)
     L.push(
-      `- This browser gave no audio-thread report (renderCapacity${probe ? `: in AudioContext.prototype ${probe.inPrototype ?? '?'}, on the context ${probe.onContext ?? '?'}, started ${probe.started}, ${probe.updates} update events${probe.error ? `, error ${probe.error}` : ''}` : ''}): underruns inside the audio thread cannot be seen, only late notes and the clock. Listen too.`,
+      `- This browser gave no audio-thread report (renderCapacity${probe ? `: in AudioContext.prototype ${probe.inPrototype ?? '?'}, on the context ${probe.onContext ?? '?'}, started ${probe.started}, ${probe.updates} update events${probe.error ? `, error ${probe.error}` : ''}` : ''}): underruns inside the audio thread cannot be seen, only the clock. Listen too.`,
     );
   L.push('');
 
-  L.push('| Piece | Setting | fps | blocked | notes late / left out | audio thread peak / missed | output / heard | |');
+  L.push('| Piece | Setting | fps | blocked | notes sounded | audio thread peak / missed | output / heard | |');
   L.push('|---|---|---|---|---|---|---|---|');
   for (const r of out.results) {
     const x = row(r);
@@ -313,7 +304,7 @@ export function combinedReport(out: Outcome, o: RunOptions): string {
       continue;
     }
     L.push(
-      `| ${x.piece} | ${r.setting.label} | ${n0(x.fps)} | ${n0(x.blockedPct)} % | ${x.late ?? '?'} / ${x.dropped ?? '?'}${x.worstLateMs ? ` (worst ${x.worstLateMs} ms)` : ''} | ${x.loadPeak === null ? 'n/a' : `${n0(x.loadPeak)} % / ${n1(x.missedMax ?? 0)} %`} | ${x.outputMs === null ? '?' : n0(x.outputMs)} / ${x.heardMs === null ? '?' : n0(x.heardMs)} ms | ${x.problems.length ? `✗ ${x.problems.join('; ')}` : '✓'} |`,
+      `| ${x.piece} | ${r.setting.label} | ${n0(x.fps)} | ${n0(x.blockedPct)} % | ${x.played ?? '?'} | ${x.loadPeak === null ? 'n/a' : `${n0(x.loadPeak)} % / ${n1(x.missedMax ?? 0)} %`} | ${x.outputMs === null ? '?' : n0(x.outputMs)} / ${x.heardMs === null ? '?' : n0(x.heardMs)} ms | ${x.problems.length ? `✗ ${x.problems.join('; ')}` : '✓'} |`,
     );
   }
   L.push('');

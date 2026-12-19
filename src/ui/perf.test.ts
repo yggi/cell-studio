@@ -92,7 +92,7 @@ describe('latency and the audio thread', () => {
     baseLatencyMs: 21,
     outputLatencyMs: 280,
     clockRatio: 1,
-    tuning: 'playback, look-ahead default',
+    tuning: 'playback',
     heardLatencyMs: 262.5,
     heardImplausibleMs: null,
     pictureLagMs: 262.5,
@@ -103,7 +103,7 @@ describe('latency and the audio thread', () => {
   });
   it('reports the tuning, the heard latency and the audio thread', () => {
     const md = buildReport(base({ audio: audio({ capacity: { updates: 40, meanLoad: 0.31, peakLoad: 0.55, underrunRatioMean: 0, underrunRatioMax: 0 } }) }));
-    expect(md).toMatch(/Latency tuning \| playback, look-ahead default · made-to-heard \(output timestamp\) 262\.5 ms · pictures held back 263 ms/);
+    expect(md).toMatch(/Latency tuning \| playback · made-to-heard \(output timestamp\) 262\.5 ms · pictures held back 263 ms/);
     expect(md).toMatch(/Audio thread \(renderCapacity\) \| load mean 31 %, peak 55 % · missed deadlines: mean 0\.0 %, worst second 0\.0 % \(40 s\)/);
   });
   it('says an implausible latency as such, and leaves it out of the mean (#185: 66 016 ms on a phone of 50 ms)', () => {
@@ -134,22 +134,18 @@ describe('latency and the audio thread', () => {
 });
 
 describe('verdict', () => {
-  it('names late and dropped notes, a slow main thread, long frames and a low frame rate', () => {
+  it('names a slow main thread, long frames and a low frame rate', () => {
     const v = verdict(
       base({
-        notes: { played: 400, late: 5, dropped: 2, worstLateMs: 80 },
+        notes: { played: 400 },
         queue: { medianMs: 2, p95Ms: 70, maxMs: 120 },
         loaf: summarizeLoaf(Array.from({ length: 40 }, () => ({ duration: 60, blocking: 0, invokers: ['user-callback'] }))),
         frames: summarizeFrames(Array(800).fill(25), 20),
       }),
     ).join('\n');
-    expect(v).toMatch(/2 note\(s\) were left out/);
     expect(v).toMatch(/waited up to 120 ms/);
     expect(v).toMatch(/Frames longer than 50 ms took 10 % of the time \(40 of them\)/);
     expect(v).toMatch(/Only 40 frames a second/);
-  });
-  it('says a few late notes are only late, not lost', () => {
-    expect(verdict(base({ notes: { played: 100, late: 3, dropped: 0, worstLateMs: 20 } })).join('\n')).toMatch(/3 note\(s\) started a little late/);
   });
   it('says plainly when nothing is over the targets', () => {
     expect(verdict(base({ long: summarizeLong([], 25) }))).toEqual(['No audio underruns reported.']);
@@ -210,12 +206,12 @@ describe('buildReport', () => {
           { name: 'wheel', d: 7 },
         ]),
         queue: { medianMs: 1, p95Ms: 4, maxMs: 30 },
-        notes: { played: 500, late: 2, dropped: 0, worstLateMs: 12 },
+        notes: { played: 500 },
       }),
     );
     expect(md).toMatch(/\| wheel \| 2 \| 12 ms \| 0\.0 % \| 6\.0 ms \| 7\.0 ms \| 7\.0 ms \|/);
     expect(md).toMatch(/Main-thread responsiveness \| a task waited median 1\.0 ms, p95 4\.0 ms, max 30 ms/);
-    expect(md).toMatch(/Notes \| 500 scheduled · 2 started late · 0 left out/);
+    expect(md).toMatch(/Notes \| 500 sounded \|/);
   });
   it('says when the browser reports no underruns or no piece is open', () => {
     const md = buildReport(

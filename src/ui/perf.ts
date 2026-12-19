@@ -140,9 +140,6 @@ interface QueueStats {
 
 interface NoteStats {
   played: number;
-  late: number;
-  dropped: number;
-  worstLateMs: number;
 }
 
 export interface ReportData {
@@ -182,7 +179,7 @@ export interface ReportData {
     outputLatencyMs: number | null;
     /** How fast the audio clock ran against the wall clock while playing (1 = in step; null: not measured). */
     clockRatio: number | null;
-    /** The audio context's tuning (latency hint, look-ahead): what the figures above are for. */
+    /** The audio context's tuning (latency hint, the live player's ring): what the figures above are for. */
     tuning: string | null;
     /** Mean seconds between a sample being made and being heard, from the output timestamp, in ms (null: no timestamp, or none plausible). */
     heardLatencyMs: number | null;
@@ -220,9 +217,6 @@ export function verdict(r: ReportData): string[] {
   else if (r.audio.capacity && r.audio.capacity.peakLoad > 0.8)
     out.push(`The audio thread peaked at ${n0(r.audio.capacity.peakLoad * 100)} % load: little room left for a smaller buffer.`);
   if (r.audio.clockRatio !== null && r.audio.clockRatio < 0.98) out.push(`The audio clock ran slow (${r.audio.clockRatio.toFixed(3)} of real time): the audio thread was starved.`);
-  if (r.notes && r.notes.dropped > 0)
-    out.push(`${r.notes.dropped} note(s) were left out for starting more than 50 ms late (worst ${n0(r.notes.worstLateMs)} ms): that is audible.`);
-  else if (r.notes && r.notes.late > 0) out.push(`${r.notes.late} note(s) started a little late (worst ${n0(r.notes.worstLateMs)} ms).`);
   if (r.queue && r.queue.p95Ms > 50) out.push(`The main thread answered slowly: a task waited up to ${n0(r.queue.maxMs)} ms (95th percentile ${n0(r.queue.p95Ms)} ms).`);
   if (r.loaf && r.playingSeconds >= 3 && r.loaf.totalMs / (r.playingSeconds * 1000) > 0.05)
     out.push(
@@ -262,8 +256,7 @@ export function buildReport(r: ReportData): string {
       `| Long animation frames | ${r.loaf.count} · ${n0(r.loaf.totalMs)} ms in all, ${n0(r.loaf.blockingMs)} ms blocking · ${r.loaf.byInvoker.map(([k, c, ms]) => `${k} ×${c} (${n0(ms)} ms)`).join(', ') || '—'} |`,
     );
   if (r.queue) lines.push(`| Main-thread responsiveness | a task waited median ${n1(r.queue.medianMs)} ms, p95 ${n1(r.queue.p95Ms)} ms, max ${n0(r.queue.maxMs)} ms |`);
-  if (r.notes)
-    lines.push(`| Notes | ${r.notes.played} scheduled · ${r.notes.late} started late · ${r.notes.dropped} left out (> 50 ms late) · worst ${n0(r.notes.worstLateMs)} ms late |`);
+  if (r.notes) lines.push(`| Notes | ${r.notes.played} sounded |`);
   lines.push(`| Live views' refresh stretch | mean ${r.loadScale.mean.toFixed(2)}×, max ${r.loadScale.max.toFixed(2)}× (1× = full rate) |`);
   lines.push(
     `| Audio | ${r.audio.state ?? 'not started'}${r.audio.sampleRate ? ` · ${r.audio.sampleRate} Hz` : ''}${r.audio.baseLatencyMs !== null ? ` · base latency ${n1(r.audio.baseLatencyMs)} ms` : ''}${r.audio.outputLatencyMs !== null ? ` · output latency ${latency(r.audio.outputLatencyMs)}` : ''}${r.audio.clockRatio !== null ? ` · clock ${r.audio.clockRatio.toFixed(3)}× real time` : ''} |`,
@@ -559,13 +552,7 @@ export class PerfCollector {
         ? (() => {
             const a = withNotes[0]!.notes!;
             const b = withNotes[withNotes.length - 1]!.notes!;
-            // (each sample carries the worst since the one before it: the window's worst is the largest after its first)
-            return {
-              played: b.played - a.played,
-              late: b.late - a.late,
-              dropped: b.dropped - a.dropped,
-              worstLateMs: Math.max(0, ...withNotes.slice(1).map((s) => s.notes!.worstLateMs)),
-            };
+            return { played: b.played - a.played };
           })()
         : null;
     const heard = samples.map((s) => s.heardLatency).filter((h): h is number => h !== null);

@@ -83,29 +83,32 @@ export interface AudioInfo {
   outputLatency: number | null;
   currentTime: number | null;
   playout: { underrunEvents: number; underrunDuration: number; totalDuration: number; averageLatency: number; maximumLatency: number } | null;
-  /** Notes scheduled / shifted late / left out for being > 50 ms late, since the page loaded. */
-  notes: { played: number; late: number; dropped: number; worstLateMs: number };
+  /** Notes the live player sounded since the page loaded. */
+  notes: { played: number };
   /** Seconds between a sample being made and being heard, from the output timestamp (null where there is none). */
   heardLatency: number | null;
-  /** The tuning in force (the latency hint and the look-ahead), as words. */
+  /** The tuning in force (the latency hint, the live player's ring), as words. */
   tuning: string;
   /** Seconds the pictures are held back from the audio clock now (null: not playing yet); the player fills it in. */
   pictureLag: number | null;
 }
 
-const KEPT = { latency: storageKey('cell-studio-latency'), lookahead: storageKey('cell-studio-lookahead') };
-/** The tuning the address and the kept settings ask for (and keeps the address's). */
+const KEPT = storageKey('cell-studio-latency');
+/** The tuning the address and the kept setting ask for (and keeps the address's). */
 export function readTuning(): Tuning {
   if (typeof location === 'undefined') return DEFAULT_TUNING;
-  let kept = { latency: null as string | null, lookahead: null as string | null };
+  let kept: string | null = null;
   try {
-    kept = { latency: localStorage.getItem(KEPT.latency), lookahead: localStorage.getItem(KEPT.lookahead) };
+    kept = localStorage.getItem(KEPT);
+    // (the app's own chain's look-ahead, kept by an older version: it moves nothing now)
+    localStorage.removeItem(storageKey('cell-studio-lookahead'));
   } catch {
     /* no storage here */
   }
-  const { tuning, keep } = resolveTuning(location.search, kept);
+  const { tuning, keep } = resolveTuning(location.search, { latency: kept });
   try {
-    for (const k of ['latency', 'lookahead'] as const) keep[k] === null ? localStorage.removeItem(KEPT[k]) : localStorage.setItem(KEPT[k], keep[k]!);
+    if (keep.latency === null) localStorage.removeItem(KEPT);
+    else localStorage.setItem(KEPT, keep.latency);
   } catch {
     /* no storage here */
   }

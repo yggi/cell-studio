@@ -3,8 +3,8 @@
  * asks: the counters are three integer increments a note; the marks record only while the overlay is on.
  */
 
-/** Notes scheduled, and how late the page let them be: shifted a little (< 50 ms late) or left out (more). */
-export const noteStats = { played: 0, late: 0, dropped: 0, worstLateMs: 0 };
+/** Notes the live player sounded (its onsets). */
+export const noteStats = { played: 0 };
 
 export interface Mark {
   /** performance.now() when the work ended. */
