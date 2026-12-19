@@ -173,7 +173,7 @@ export interface ReportData {
   queue: QueueStats | null;
   /** Notes the player scheduled in the window, and how many the page let be late. */
   notes: NoteStats | null;
-  /** The live views' refresh stretch (audio/load.ts): 1 = full rate. */
+  /** The live views' refresh stretch (cell-ui's `ladder.stretch`): 1 = full rate, 2 from its first rung down. */
   loadScale: { mean: number; max: number };
   audio: {
     state: string | null;

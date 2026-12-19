@@ -4,7 +4,7 @@
  * plays (PulseEdge, for an edge with a payload); stopping starts afresh.
  */
 import { prefersReducedMotion } from 'svelte/motion';
-import { load, onFrames } from '../audio/ticker';
+import { ladder, onFrames } from '@yggi/cell-ui/web';
 import { PAYLOAD } from './theme';
 import { eased, type Ease } from './payloadGate';
 
@@ -21,7 +21,7 @@ export function watchLoad(): () => void {
   if (watchers++ === 0)
     stop = onFrames(
       (t) => {
-        const next = eased(ease, load.scale, t / 1000, PAYLOAD.ease);
+        const next = eased(ease, ladder.stretch, t / 1000, PAYLOAD.ease);
         if (next !== ease) ease = next;
       },
       () => 250,

@@ -1,0 +1,2 @@
+### Changed
+- **The live views share cell-ui's frame loop** (yggi/cell-ui#14, #48): the wheels, scopes, the tower's sky and strips and the transport clock run on cell-ui's `onFrames` in place of Cell studio's own `audio/ticker.ts`. When the page falls behind, a view now refreshes half as often from the ladder's first rung, where it stretched by up to four times by degrees, and at the ladder's last rung the views hold their last picture until the page catches up; the transport clock and the sound are on no rung. Saved pieces are unchanged.

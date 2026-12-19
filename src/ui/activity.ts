@@ -1,7 +1,7 @@
 /**
  * What the MIDI light shows (#262): when a message last came in and when a note last went out, and how bright each
  * still is. Nothing here runs by itself: `hit` stamps the time and tells the light, which draws on the shared
- * ticker (`audio/ticker.ts`) only while a glow remains, so an idle connection costs no frames.
+ * frame loop (cell-ui's `onFrames`) only while a glow remains, so an idle connection costs no frames.
  */
 
 /** How long a flash takes to fade out (ms). */

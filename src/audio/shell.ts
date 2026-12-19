@@ -15,7 +15,7 @@ import { keepBeat, retime, type Plan } from '@yggi/cells';
 import { clocking, tapeMotion } from '@yggi/cells/inspect';
 import { transportClock } from './clock.svelte';
 import { transition, type TransportEvent, type TransportState } from './transport';
-import { onFrames } from './ticker';
+import { onFrames } from '@yggi/cell-ui/web';
 import { readTuning, type AudioInfo } from './device';
 import { DEFAULT_TUNING, type Tuning } from './tuning';
 import { noteStats } from './stats';

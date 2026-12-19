@@ -30,7 +30,7 @@ import { LobbyWatch } from './lobbyWatch.svelte';
 import { barSeconds } from '../../session/follow';
 import { SessionFeed } from './sessionFeed';
 import { anotherName, browserStore, defaultPlayerName, keepPlayerName } from '../../session/name';
-import { onFrames } from '../../audio/ticker';
+import { onFrames } from '@yggi/cell-ui/web';
 
 /** What Convert to cells says it made. */
 function convertedText({ notes, lines, perQuarter, moved, dropped, folded, inKey }: Imported): string {

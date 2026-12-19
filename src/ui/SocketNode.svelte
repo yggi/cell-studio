@@ -38,7 +38,7 @@
   import { onDestroy, onMount, untrack } from 'svelte';
   import { getGraphContext, nodeState } from './context';
   import { heard, loudness, noteOf, voiceIds } from './heard';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { levelOf, LoudRing, SCORE_SLOTS } from './loudness';
   import type { FlowNode } from './types';
 

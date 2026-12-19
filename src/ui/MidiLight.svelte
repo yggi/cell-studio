@@ -2,10 +2,10 @@
   /**
    * The MIDI light in the transport (#262): a dot for the input and one for the output, each present only while that
    * port is chosen, dim while the chosen port isn't plugged in, flashing on a message in and a note sent (the moment
-   * it sounds). It draws on the shared ticker only while a flash remains: an idle connection costs no frames.
+   * it sounds). It draws on the shared frame loop (cell-ui's) only while a flash remains: an idle connection costs no frames.
    */
   import { onDestroy } from 'svelte';
-  import { onFrames } from '../audio/ticker';
+  import { onFrames } from '@yggi/cell-ui/web';
   import { getStudio } from './state/studio.svelte';
 
   const { midi } = getStudio();

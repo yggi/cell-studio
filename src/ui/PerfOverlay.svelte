@@ -5,7 +5,7 @@
    * Loaded only when asked for (a dynamic import), so it costs nothing otherwise.
    */
   import { onDestroy, onMount } from 'svelte';
-  import { load } from '../audio/ticker';
+  import { ladder } from '@yggi/cell-ui/web';
   import { clockText } from '@yggi/cells/inspect';
   import { buildReport, PerfCollector, type PerfSources } from './perf';
   import { combinedReport, estimateMinutes, parseRunOptions, planSteps, runScenario, type Progress, type RunController } from './perfrun';
@@ -26,7 +26,7 @@
 
   const collector = new PerfCollector({
     playing: () => sources.playing(),
-    loadScale: () => load.scale,
+    loadScale: () => ladder.stretch,
     audio: () => sources.audio(),
   });
   let open = $state(false);
