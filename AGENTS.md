@@ -18,7 +18,7 @@ While iterating, run one file: `npx vitest run src/layout/library.test.ts`. Don'
 
 ## Rules
 
-Enforced (a failing test or CI says so): `AGENTS.md` and `docs/MEMORY.md` together, the boot reading, stay under 28 KB (`tools/reading-list.test.ts`; past it, condensing is a change of its own); `layout/` stays pure TS, no DOM, Svelte, `audio/` or `ui/` imports (the language, `@yggi/cells`, is pure by its own gate); docs' ```` ```cells ```` blocks compile and `docs/INDEX.md` lists every page; every example compiles with a title and tags, its card's level a `postgain=` (or no card: the built-in one), and Shorten preserves every note (both checked in yggi/cells, where the examples and Shorten live); the code is formatted by Prettier, has no ESLint errors and no unused exports or files (knip).
+Enforced (a failing test or CI says so): `AGENTS.md` and `docs/MEMORY.md` together, the boot reading, stay under 28 KB (`tools/reading-list.test.ts`; past it, condensing is a change of its own); `layout/` stays pure TS, no DOM, Svelte, `audio/` or `ui/` imports (the language, `@yggi/cells`, is pure by its own gate); docs' ```` ```cells ```` blocks compile and `docs/INDEX.md` lists every page; every example compiles with a title and tags, its loudness the loudness check's `trim:` in its file, and Shorten preserves every note (both checked in yggi/cells, where the examples and Shorten live); the code is formatted by Prettier, has no ESLint errors and no unused exports or files (knip).
 
 Judgment (nothing checks these; you do):
 - The code (text) is the single source of truth; every graph edit rewrites a cell's line (`engine/edit.ts` in `@yggi/cells`).

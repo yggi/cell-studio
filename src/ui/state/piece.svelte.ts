@@ -84,6 +84,12 @@ export class Piece {
   readonly cells = $derived(this.midi ? cellsFromMidi(this.midi.smf, this.midi.smf.name ?? 'MIDI file', { free: false }).source : this.audition ? this.audition.text : this.#code);
   /** What its file's lockfile recorded each `use` resolved to (none for a bare text). */
   readonly locked = $derived(this.frontmatter ? lockfileOf({ frontmatter: this.frontmatter }) : []);
+  /**
+   * Its loudness (cells #1215): the loudness check's `trim:` in its file's frontmatter (`pieceMeta(file).trim`, read here
+   * from the frontmatter kept, so an edit doesn't parse the file again), 1 for a bare text. It stays while the code is
+   * edited, so a card's `postgain=` moved is heard on top of it.
+   */
+  readonly trim = $derived(trimOf(this.frontmatter));
   /** The code as written, compiled (its diagnostics are the editor's: a MIDI file's are its text's). */
   readonly result = $derived.by(() => {
     // (the person's own fragments, read: a new layer compiles the piece again, #626)
@@ -133,12 +139,14 @@ export class Piece {
   readonly good = $derived.by(() => {
     if (this.playedResult.ok)
       this.#lastGood = {
-        result: this.playedResult,
+        // (with its trim, so what renders it here, `cellStudio.measure`, hears what the player and the export do)
+        result: this.trim === 1 ? this.playedResult : { ...this.playedResult, trim: this.trim },
         // (the person's own fragments with it: an engine in a worker resolves through them, #626)
         source: {
           code: this.playedCode,
           env: this.env,
           locked: this.locked,
+          ...(this.trim === 1 ? {} : { trim: this.trim }),
           ...(mine.layer.filed.length ? { mine: mine.layer.filed.map((f) => [f.fragment.id, f.fragment.text] as const) } : {}),
         },
       };
@@ -321,4 +329,10 @@ function recorded(file: PieceFile, uses: readonly Take[] | undefined): PieceFile
     file,
     uses.map((u) => (had.has(u.id) ? { ...u, hash: null } : u)),
   );
+}
+
+/** A file's trim (cells #1215): its frontmatter's `trim:` where it is a gain above 0 (as `readPiece` checks it), else 1. */
+function trimOf(frontmatter: PieceFrontmatter | null): number {
+  const trim = frontmatter?.trim;
+  return typeof trim === 'number' && Number.isFinite(trim) && trim > 0 ? trim : 1;
 }

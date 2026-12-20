@@ -28,6 +28,14 @@ describe('a piece rendered to WAV by cells (#755, #519)', () => {
     expect(broken).toEqual({ ok: false, why: expect.stringContaining('nowhere') });
   });
 
+  it("is as loud as its file's trim makes it (cells #1215): a gain of .5 about 6 dB down, nothing else changed", () => {
+    const [plain, trimmed] = [exportOf({ code: TUNE, env: ENV }), exportOf({ code: TUNE, env: ENV, trim: 0.5 })];
+    if (!plain.ok || !trimmed.ok) throw new Error('not rendered');
+    expect(trimmed.seconds).toBe(plain.seconds);
+    expect(trimmed.rms - plain.rms).toBeCloseTo(20 * Math.log10(0.5), 1);
+    expect(trimmed.peak - plain.peak).toBeCloseTo(20 * Math.log10(0.5), 1);
+  });
+
   it('asks a worker of its own, closed once it answers', async () => {
     const said: unknown[] = [];
     let closed = false;

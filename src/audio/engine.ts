@@ -18,6 +18,8 @@ export interface PieceSource {
   readonly locked?: readonly Locked[];
   /** The person's own fragments it may take (#626), by id and text: an engine elsewhere resolves through them. */
   readonly mine?: readonly (readonly [string, string])[];
+  /** Its file's `trim:` (`pieceMeta(file).trim`, cells #1215): the loudness check's gain, linear; 1 where left out. */
+  readonly trim?: number;
 }
 
 /** The plan's windows worked out here (MIDI out's), one at a time. */

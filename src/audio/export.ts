@@ -47,7 +47,11 @@ export function renderStretch(ask: StretchAsk, makeWorker: () => Worker = export
 /** The piece compiled as the page compiles it: the seed library, the person's own fragments, its lockfile. */
 function compiled(ask: PieceSource): CompileResult {
   const own = new Map(ask.mine ?? []);
-  return compileSource(ask.code, ask.env, { resolve: (id, hash) => resolveSeed(id, hash) ?? own.get(id) ?? null, ...(ask.locked?.length ? { locked: ask.locked } : {}) });
+  return compileSource(ask.code, ask.env, {
+    resolve: (id, hash) => resolveSeed(id, hash) ?? own.get(id) ?? null,
+    ...(ask.locked?.length ? { locked: ask.locked } : {}),
+    ...(ask.trim !== undefined && ask.trim !== 1 ? { trim: ask.trim } : {}),
+  });
 }
 
 const why = (result: CompileResult) => result.diagnostics.find((d) => d.severity === 'error')?.message ?? 'it does not compile';

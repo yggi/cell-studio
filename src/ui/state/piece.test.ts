@@ -197,6 +197,32 @@ describe('Piece: a piece file (decision 047)', () => {
   });
 });
 
+describe('Piece: its loudness, the file’s trim (cells #1215)', () => {
+  it('is every example’s trim:, as pieceMeta reads it, handed on with what plays and renders', () => {
+    const trims = Object.values(EXAMPLES).map((e) => [new Piece(e.file).trim, pieceMeta(e.file)?.trim ?? 1]);
+    for (const [ours, theirs] of trims) expect(ours).toBe(theirs);
+    // (the library is trimmed: most examples carry one)
+    expect(trims.filter(([t]) => t !== 1).length).toBeGreaterThan(trims.length / 2);
+    const metronome = new Piece(EXAMPLES.metronome!.file);
+    expect(metronome.trim).toBeCloseTo(4.04);
+    expect(metronome.good.source.trim).toBe(metronome.trim);
+    expect(metronome.program.trim).toBe(metronome.trim);
+  });
+
+  it('stays while the code is edited, and is 1 for a bare text', () => {
+    const p = new Piece(EXAMPLES.metronome!.file);
+    p.code = `${p.code}
+&extra 1 2 3`;
+    expect(p.good.source.trim).toBeCloseTo(4.04);
+    const bare = new Piece(SRC);
+    expect(bare.trim).toBe(1);
+    expect(bare.good.source.trim).toBeUndefined();
+    expect(bare.program.trim).toBeUndefined();
+    bare.open(EXAMPLES.metronome!.file);
+    expect(bare.good.source.trim).toBeCloseTo(4.04);
+  });
+});
+
 describe('Piece: a literate piece file (cells decision 051)', () => {
   // three cells blocks with prose before, between and after them: the code is their join
   const LITERATE = `---

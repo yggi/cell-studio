@@ -12,217 +12,217 @@ A tier is a stretch of the language; its pieces together show all of what it int
 
 Introduces a voice and the sound card; steps: numbers, rests, holds, repeats, a rate; notes on the cells, and tags that cluster them.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| An oscillator | [`oscillator`](https://github.com/yggi/cells/blob/main/examples/oscillator.md) | The smallest piece that sounds: one cell turning its braid 440 times a second, held, heard through the built-in card. | .8 |  |
-| A tone: one note, one voice | [`tone`](https://github.com/yggi/cells/blob/main/examples/tone.md) | The smallest piece that sounds: a note every second, played by a sine on A4. | 1.64 | 0:01 loop |
-| Rests, holds and repeats: a rhythm on one note | [`rests`](https://github.com/yggi/cells/blob/main/examples/rests.md) | One note, played as a rhythm: some steps rest, some are held, some are played twice. | 3.48 | 0:04 loop |
-| Semitones: a scale up and down | [`semitones`](https://github.com/yggi/cells/blob/main/examples/semitones.md) | A number is a note: so many semitones above the voice's own. Up the C major scale and back. | 2.42 | 0:03 loop |
-| Two voices: a mix | [`twovoices`](https://github.com/yggi/cells/blob/main/examples/twovoices.md) | One tune, played by two voices at once: a sine on top and a saw three octaves below it, quieter. | 2 | 0:05 loop |
-| Steps: a tune on one line | [`steps`](https://github.com/yggi/cells/blob/main/examples/steps.md) | Frère Jacques written as steps: numbers, rests, holds and repeats, four steps a second. | 2 | 0:11 loop |
+| An oscillator | [`oscillator`](https://github.com/yggi/cells/blob/main/examples/oscillator.md) | The smallest piece that sounds: one cell turning its braid 440 times a second, held, heard through the built-in card. | 1.59 |  |
+| A tone: one note, one voice | [`tone`](https://github.com/yggi/cells/blob/main/examples/tone.md) | The smallest piece that sounds: a note every second, played by a sine on A4. | 0.783 | 0:01 loop |
+| Rests, holds and repeats: a rhythm on one note | [`rests`](https://github.com/yggi/cells/blob/main/examples/rests.md) | One note, played as a rhythm: some steps rest, some are held, some are played twice. | 1.18 | 0:04 loop |
+| Semitones: a scale up and down | [`semitones`](https://github.com/yggi/cells/blob/main/examples/semitones.md) | A number is a note: so many semitones above the voice's own. Up the C major scale and back. | 0.773 | 0:03 loop |
+| Two voices: a mix | [`twovoices`](https://github.com/yggi/cells/blob/main/examples/twovoices.md) | One tune, played by two voices at once: a sine on top and a saw three octaves below it, quieter. | 0.8 | 0:05 loop |
+| Steps: a tune on one line | [`steps`](https://github.com/yggi/cells/blob/main/examples/steps.md) | Frère Jacques written as steps: numbers, rests, holds and repeats, four steps a second. | 0.8 | 0:11 loop |
 
 ### Tier 2 · Time and voice
 
 Introduces a clock: a bar (&bar from bar 120bpm, the library's), its taps (step=4n, step=pulse, step=1m), step=&x, /2 and *2, a tempo marking; a voice: a source and an envelope; filters (low-pass, high-pass, band-pass and their model) and effects, a vibrato.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| A clock: one bar drives every part | [`clock`](https://github.com/yggi/cells/blob/main/examples/clock.md) | A bar sets the tempo, and every part steps with it: on the beat, twice as fast, or once every two beats. | 1.41 | 0:10 loop |
-| A voice: a source and an envelope | [`voice`](https://github.com/yggi/cells/blob/main/examples/voice.md) | Four voices, each a source and an envelope: a pluck, a swell, a bass and a breath. | 7.72 | 0:04 loop |
-| Filters and effects: shaping a voice | [`effects`](https://github.com/yggi/cells/blob/main/examples/effects.md) | What shapes a voice after its source: filters, a reverb and an echo, grit, and a vibrato. | 1.89 | 0:04 loop |
-| A band-pass: letting a band through | [`band-pass`](https://github.com/yggi/cells/blob/main/examples/band-pass.md) | A saw through a band-pass whose centre steps up and down the spectrum, against the same filter in two stages: bpf=, bpq= and ftype=. | 3 | 0:04 loop |
-| A compressor: evening a voice out | [`compressor`](https://github.com/yggi/cells/blob/main/examples/compressor.md) | The same plucked bass three bars running: as it is, through a compressor that takes hold at once, and through one that lets each attack through first: compressor= in Strudel's one value. | 1.5 | 0:06 loop |
+| A clock: one bar drives every part | [`clock`](https://github.com/yggi/cells/blob/main/examples/clock.md) | A bar sets the tempo, and every part steps with it: on the beat, twice as fast, or once every two beats. | 0.564 | 0:10 loop |
+| A voice: a source and an envelope | [`voice`](https://github.com/yggi/cells/blob/main/examples/voice.md) | Four voices, each a source and an envelope: a pluck, a swell, a bass and a breath. | 2.62 | 0:04 loop |
+| Filters and effects: shaping a voice | [`effects`](https://github.com/yggi/cells/blob/main/examples/effects.md) | What shapes a voice after its source: filters, a reverb and an echo, grit, and a vibrato. | 0.665 | 0:04 loop |
+| A band-pass: letting a band through | [`band-pass`](https://github.com/yggi/cells/blob/main/examples/band-pass.md) | A saw through a band-pass whose centre steps up and down the spectrum, against the same filter in two stages: bpf=, bpq= and ftype=. | 10.3 | 0:04 loop |
+| A compressor: evening a voice out | [`compressor`](https://github.com/yggi/cells/blob/main/examples/compressor.md) | The same plucked bass three bars running: as it is, through a compressor that takes hold at once, and through one that lets each attack through first: compressor= in Strudel's one value. | 0.536 | 0:06 loop |
 
 ### Tier 3 · Melody and harmony
 
 Introduces tables: over=, scale() and a scan of steps, shift=; a key on its tonic, the library key (&key from diatonic(mode=minor) &tonic, #699); show= and size=; motifs: splicing, reuse, degrees (^n); chords and a progression: accidentals, a sum of pitches.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| Key and mode: one theme, two wheels | [`transpose`](https://github.com/yggi/cells/blob/main/examples/transpose.md) | One theme, read through a mode and a key. | 2.11 | 0:05 loop |
-| Motifs and reuse: Twinkle Twinkle | [`twinkle`](https://github.com/yggi/cells/blob/main/examples/twinkle.md) | Twinkle Twinkle from three motifs, one of them read a step up the scale, in solfège. | 1.58 | 0:30 loop |
-| Chords and a progression | [`chords`](https://github.com/yggi/cells/blob/main/examples/chords.md) | Four chords in A minor, struck on the beat, and the bass that follows them. | 2.99 | 0:10 loop |
-| An arpeggio over the chords | [`figures`](https://github.com/yggi/cells/blob/main/examples/figures.md) | Four chords in A minor, each played one note at a time, up two octaves, and a second line that rests where the chords do. | 2.99 | 0:10 loop |
+| Key and mode: one theme, two wheels | [`transpose`](https://github.com/yggi/cells/blob/main/examples/transpose.md) | One theme, read through a mode and a key. | 0.844 | 0:05 loop |
+| Motifs and reuse: Twinkle Twinkle | [`twinkle`](https://github.com/yggi/cells/blob/main/examples/twinkle.md) | Twinkle Twinkle from three motifs, one of them read a step up the scale, in solfège. | 0.568 | 0:30 loop |
+| Chords and a progression | [`chords`](https://github.com/yggi/cells/blob/main/examples/chords.md) | Four chords in A minor, struck on the beat, and the bass that follows them. | 1.13 | 0:10 loop |
+| An arpeggio over the chords | [`figures`](https://github.com/yggi/cells/blob/main/examples/figures.md) | Four chords in A minor, each played one note at a time, up two octaves, and a second line that rests where the chords do. | 2.18 | 0:10 loop |
 
 ### Tier 4 · Rhythm and feel
 
 Introduces meter and feel: a bent bar, gates; drums: a groove of voices, ratchets, a subsequence, euclid, a kit; swing: swing= on a meter, a share of each pair at a level, a slider from straight to hard; a bent bar: bend= gives the eighths of a meter the lengths of a table; Strudel spelling: <a b c>, x/n, x(k,n,r), legato=.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| Meter and rhythm: the tresillo | [`rhythm`](https://github.com/yggi/cells/blob/main/examples/rhythm.md) | The tresillo over a meter of its own, with hats, triplets and chords on the beat. | 2.86 | 0:07 loop |
-| Drums: a groove of voices | [`drums`](https://github.com/yggi/cells/blob/main/examples/drums.md) | A drum part written with the drums' names: a beat, a fill with ratchets and a subsequence, a Euclidean rhythm and a kit. | 3.12 | 0:08 loop |
-| Swing: the long and the short | [`swing`](https://github.com/yggi/cells/blob/main/examples/swing.md) | A jazz swing in F: the meter leans its eighths, a slider from straight to hard, and every line that taps it swings. | 2.13 | 0:06 loop |
-| Advanced meter: a bent bar, a leaning three | [`advanced-meter`](https://github.com/yggi/cells/blob/main/examples/advanced-meter.md) | A 7/8 of two, two and three whose three leans long, short, short: a bend gives the eighths the lengths of a table, and the beats never move. | 3 | 0:01 loop |
-| Digits: where in the bar | [`digits`](https://github.com/yggi/cells/blob/main/examples/digits.md) | A 7/8 counted out loud: &bar.beat, &bar.pulse and a line's .step say where the piece is, each a cell, each a semitone higher as it counts. | 2 | 0:15 loop |
-| Strudel's spelling: laps, slow and euclid | [`strudel`](https://github.com/yggi/cells/blob/main/examples/strudel.md) | A tune and a beat in Strudel's own spelling: an alternation, a slowed group, a euclid on a step and a note's length as a share. | 3 | 0:13 loop |
-| Alla breve and sixteenths | [`breve`](https://github.com/yggi/cells/blob/main/examples/breve.md) | Alla breve, 2/2 a step a quarter, counts a bar in halves, and pulse=16n gives a scan's entries a sixteenth each. | 6.02 | 0:02 loop |
+| Meter and rhythm: the tresillo | [`rhythm`](https://github.com/yggi/cells/blob/main/examples/rhythm.md) | The tresillo over a meter of its own, with hats, triplets and chords on the beat. | 1.04 | 0:07 loop |
+| Drums: a groove of voices | [`drums`](https://github.com/yggi/cells/blob/main/examples/drums.md) | A drum part written with the drums' names: a beat, a fill with ratchets and a subsequence, a Euclidean rhythm and a kit. | 1.13 | 0:08 loop |
+| Swing: the long and the short | [`swing`](https://github.com/yggi/cells/blob/main/examples/swing.md) | A jazz swing in F: the meter leans its eighths, a slider from straight to hard, and every line that taps it swings. | 0.852 | 0:06 loop |
+| Advanced meter: a bent bar, a leaning three | [`advanced-meter`](https://github.com/yggi/cells/blob/main/examples/advanced-meter.md) | A 7/8 of two, two and three whose three leans long, short, short: a bend gives the eighths the lengths of a table, and the beats never move. | 1.52 | 0:01 loop |
+| Digits: where in the bar | [`digits`](https://github.com/yggi/cells/blob/main/examples/digits.md) | A 7/8 counted out loud: &bar.beat, &bar.pulse and a line's .step say where the piece is, each a cell, each a semitone higher as it counts. | 2.15 | 0:15 loop |
+| Strudel's spelling: laps, slow and euclid | [`strudel`](https://github.com/yggi/cells/blob/main/examples/strudel.md) | A tune and a beat in Strudel's own spelling: an alternation, a slowed group, a euclid on a step and a note's length as a share. | 1.68 | 0:13 loop |
+| Alla breve and sixteenths | [`breve`](https://github.com/yggi/cells/blob/main/examples/breve.md) | Alla breve, 2/2 a step a quarter, counts a bar in halves, and pulse=16n gives a scan's entries a sixteenth each. | 1.76 | 0:02 loop |
 
 ### Tier 5 · Development
 
 Introduces canon: a theme shifted; mirrors: retrograde, slices, picks, transposing, inverse(); variations: a copy changed where it says (base=, =); chance and choice; turning tables: stride=, cycle(&x), where they come round (%n), the circle of fifths, even(k, n), the generator under them; arrangement: sections stepped by the bar, a selector, laps=, off.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| Canon: Frère Jacques | [`canon`](https://github.com/yggi/cells/blob/main/examples/canon.md) | Frère Jacques as a round: four voices, each two bars behind the last. | 1.33 | 0:16 loop |
-| Mirrors: backwards, upside down, in pieces | [`mirrors`](https://github.com/yggi/cells/blob/main/examples/mirrors.md) | One motif heard forwards, backwards, higher, upside down, and taken apart, over a bass that goes there and back. | 4.22 | 0:52 loop |
-| Variations: a subject and its copies | [`variations`](https://github.com/yggi/cells/blob/main/examples/variations.md) | One subject entered three times, as a fugue begins: as it is, a fifth up with its leap bent (a tonal answer), and an octave down with its last note held. Each entry after the first is a copy of the subject, written as what changes. | 6.49 | 0:08 loop |
-| Chance and choice | [`chance`](https://github.com/yggi/cells/blob/main/examples/chance.md) | A line that is never quite the same twice round: steps that may not sound, and choices between notes. | 10.1 | 0:02 loop |
-| A table that turns: the circle of fifths | [`fifths`](https://github.com/yggi/cells/blob/main/examples/fifths.md) | A key that turns a fifth each pass: round the circle of fifths and home. | 2.37 | 0:52 loop |
-| A table that comes round: % on its clock | [`cycle`](https://github.com/yggi/cells/blob/main/examples/cycle.md) | The same tune over two keys that each rise a whole tone a pass: one comes round after an octave, the other after two, so they part and meet again. | 3 | 0:25 loop |
-| The diatonic circle: one triad, turned a fourth a bar | [`circle`](https://github.com/yggi/cells/blob/main/examples/circle.md) | The Baroque sequence I IV vii° iii vi ii V, its chords one triad turned through the key, not seven written out. | 1 | 0:20 loop |
-| Arrangement: parts and a song | [`arrangement`](https://github.com/yggi/cells/blob/main/examples/arrangement.md) | Three parts, and a song that picks which of them play: an intro, a verse, a chorus, an end. | 6.46 | 0:34 |
+| Canon: Frère Jacques | [`canon`](https://github.com/yggi/cells/blob/main/examples/canon.md) | Frère Jacques as a round: four voices, each two bars behind the last. | 0.532 | 0:16 loop |
+| Mirrors: backwards, upside down, in pieces | [`mirrors`](https://github.com/yggi/cells/blob/main/examples/mirrors.md) | One motif heard forwards, backwards, higher, upside down, and taken apart, over a bass that goes there and back. | 1.5 | 0:52 loop |
+| Variations: a subject and its copies | [`variations`](https://github.com/yggi/cells/blob/main/examples/variations.md) | One subject entered three times, as a fugue begins: as it is, a fifth up with its leap bent (a tonal answer), and an octave down with its last note held. Each entry after the first is a copy of the subject, written as what changes. | 2.35 | 0:08 loop |
+| Chance and choice | [`chance`](https://github.com/yggi/cells/blob/main/examples/chance.md) | A line that is never quite the same twice round: steps that may not sound, and choices between notes. | 2.89 | 0:02 loop |
+| A table that turns: the circle of fifths | [`fifths`](https://github.com/yggi/cells/blob/main/examples/fifths.md) | A key that turns a fifth each pass: round the circle of fifths and home. | 0.948 | 0:52 loop |
+| A table that comes round: % on its clock | [`cycle`](https://github.com/yggi/cells/blob/main/examples/cycle.md) | The same tune over two keys that each rise a whole tone a pass: one comes round after an octave, the other after two, so they part and meet again. | 1.35 | 0:25 loop |
+| The diatonic circle: one triad, turned a fourth a bar | [`circle`](https://github.com/yggi/cells/blob/main/examples/circle.md) | The Baroque sequence I IV vii° iii vi ii V, its chords one triad turned through the key, not seven written out. | 1.34 | 0:20 loop |
+| Arrangement: parts and a song | [`arrangement`](https://github.com/yggi/cells/blob/main/examples/arrangement.md) | Three parts, and a song that picks which of them play: an intro, a verse, a chorus, an end. | 2.58 | 0:34 |
 
 ### Tier 6 · Sound and tuning
 
 Introduces stereo: pan=; waveforms from braids: audio rates, sin(), ramps, tables, an instrument; moving parameters: a filter that opens, a fade in decibels; tuning: grids; free(): sliders and named choices; a style the voices read; a level a cell names, a number or a sum.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| Stereo: Mary Had a Little Lamb | [`stereo`](https://github.com/yggi/cells/blob/main/examples/stereo.md) | Mary Had a Little Lamb across two channels: the bell on the left, the cello on the right. | 1.57 | 0:05 loop |
-| Sound: voices, waveforms, envelopes | [`waveforms`](https://github.com/yggi/cells/blob/main/examples/waveforms.md) | Voices made of braids: square, triangle, saw and sine, with envelopes and a vibrato. | 1.06 | 0:10 loop |
-| Moving parameters: a filter that opens | [`moving`](https://github.com/yggi/cells/blob/main/examples/moving.md) | A bass line whose filter opens on every note and swells over four bars, with accents and a fade. | 9.12 | 0:08 loop |
-| Ramps | [`ramps`](https://github.com/yggi/cells/blob/main/examples/ramps.md) | One pad, moved four ways by ramps - a swell, a filter sweep, a vibrato and a slow random drift that comes round its lap. | .8 | 0:29 loop |
-| Helix: each lap a step higher | [`helix`](https://github.com/yggi/cells/blob/main/examples/helix.md) | A sequence that climbs a degree a bar and comes back after four, over a bass that counts the bars, and a saw: helix= on a line, a digit and a wave. | 1 | 0:08 loop |
-| Noises: a filter that wanders, accents that jitter | [`noises`](https://github.com/yggi/cells/blob/main/examples/noises.md) | A bass line whose filter wanders by a brown walk, its accents jittered by white noise and its place drifting by pink, each drawn from its cell's seed. | 4.36 | 0:17 loop |
-| Style: a point the voices read | [`style`](https://github.com/yggi/cells/blob/main/examples/style.md) | Two styles, one by name and one in order, and the section's style turning between them: the bass bites as the style grows stabby, the lead darkens as its mood does. | 2 | 0:17 loop |
-| Tuning: three grids | [`grids`](https://github.com/yggi/cells/blob/main/examples/grids.md) | One tune on three grids in turn: nineteen equal steps to the octave, a pure fifth cut in seven, and pure ratios. | 6.31 | 0:16 loop |
-| Metronome: any meter | [`metronome`](https://github.com/yggi/cells/blob/main/examples/metronome.md) | A bar and the clicks it plays, in a meter you choose. | 11.3 | 0:02 loop |
+| Stereo: Mary Had a Little Lamb | [`stereo`](https://github.com/yggi/cells/blob/main/examples/stereo.md) | Mary Had a Little Lamb across two channels: the bell on the left, the cello on the right. | 0.588 | 0:05 loop |
+| Sound: voices, waveforms, envelopes | [`waveforms`](https://github.com/yggi/cells/blob/main/examples/waveforms.md) | Voices made of braids: square, triangle, saw and sine, with envelopes and a vibrato. | 0.424 | 0:10 loop |
+| Moving parameters: a filter that opens | [`moving`](https://github.com/yggi/cells/blob/main/examples/moving.md) | A bass line whose filter opens on every note and swells over four bars, with accents and a fade. | 3.18 | 0:08 loop |
+| Ramps | [`ramps`](https://github.com/yggi/cells/blob/main/examples/ramps.md) | One pad, moved four ways by ramps - a swell, a filter sweep, a vibrato and a slow random drift that comes round its lap. | 8.53 | 0:29 loop |
+| Helix: each lap a step higher | [`helix`](https://github.com/yggi/cells/blob/main/examples/helix.md) | A sequence that climbs a degree a bar and comes back after four, over a bass that counts the bars, and a saw: helix= on a line, a digit and a wave. | 1.48 | 0:08 loop |
+| Noises: a filter that wanders, accents that jitter | [`noises`](https://github.com/yggi/cells/blob/main/examples/noises.md) | A bass line whose filter wanders by a brown walk, its accents jittered by white noise and its place drifting by pink, each drawn from its cell's seed. | 1.74 | 0:17 loop |
+| Style: a point the voices read | [`style`](https://github.com/yggi/cells/blob/main/examples/style.md) | Two styles, one by name and one in order, and the section's style turning between them: the bass bites as the style grows stabby, the lead darkens as its mood does. | 1.31 | 0:17 loop |
+| Tuning: three grids | [`grids`](https://github.com/yggi/cells/blob/main/examples/grids.md) | One tune on three grids in turn: nineteen equal steps to the octave, a pure fifth cut in seven, and pure ratios. | 2.52 | 0:16 loop |
+| Metronome: any meter | [`metronome`](https://github.com/yggi/cells/blob/main/examples/metronome.md) | A bar and the clicks it plays, in a meter you choose. | 4.04 | 0:02 loop |
 
 ### Tier 7 · Physics
 
 Introduces FM; a motor; a belt; a resonator; resonators that answer: coupled, excited; a scope.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| FM: one voice bends another | [`fm`](https://github.com/yggi/cells/blob/main/examples/fm.md) | A bell and an electric piano, each a sine whose frequency another sine swings. | 7.94 | 0:10 loop |
-| Music Box | [`musicbox`](https://github.com/yggi/cells/blob/main/examples/musicbox.md) | A clockwork music box: wound, it spins up from rest, plays its tune, and as the spring runs down it slows and stops. | 5.47 | 0:46 |
-| Automaton | [`automaton`](https://github.com/yggi/cells/blob/main/examples/automaton.md) | A mechanical band on belts, all turned by one drum: bells, a drummer and a woodblock, each on a belt of different give. | 3.14 | 0:06 loop |
-| Kalimba | [`kalimba`](https://github.com/yggi/cells/blob/main/examples/kalimba.md) | The smallest tuned instrument: one resonator, its braid its tines, eight of them on a shared board. | .168 | 0:10 loop |
-| Sympathy: resonators that answer | [`sympathy`](https://github.com/yggi/cells/blob/main/examples/sympathy.md) | A struck fork sets its twin singing, and a harp's strings answer a flute they are never plucked by. | .422 | 0:13 loop |
-| Harmonograph | [`harmonograph`](https://github.com/yggi/cells/blob/main/examples/harmonograph.md) | Two tuning forks, struck together, each draw one axis of an oscilloscope: a Lissajous curve. | .871 | 0:06 loop |
+| FM: one voice bends another | [`fm`](https://github.com/yggi/cells/blob/main/examples/fm.md) | A bell and an electric piano, each a sine whose frequency another sine swings. | 3.18 | 0:10 loop |
+| Music Box | [`musicbox`](https://github.com/yggi/cells/blob/main/examples/musicbox.md) | A clockwork music box: wound, it spins up from rest, plays its tune, and as the spring runs down it slows and stops. | 2.01 | 0:46 |
+| Automaton | [`automaton`](https://github.com/yggi/cells/blob/main/examples/automaton.md) | A mechanical band on belts, all turned by one drum: bells, a drummer and a woodblock, each on a belt of different give. | 1.17 | 0:06 loop |
+| Kalimba | [`kalimba`](https://github.com/yggi/cells/blob/main/examples/kalimba.md) | The smallest tuned instrument: one resonator, its braid its tines, eight of them on a shared board. | 0.0672 | 0:10 loop |
+| Sympathy: resonators that answer | [`sympathy`](https://github.com/yggi/cells/blob/main/examples/sympathy.md) | A struck fork sets its twin singing, and a harp's strings answer a flute they are never plucked by. | 0.169 | 0:13 loop |
+| Harmonograph | [`harmonograph`](https://github.com/yggi/cells/blob/main/examples/harmonograph.md) | Two tuning forks, struck together, each draw one axis of an oscilloscope: a Lissajous curve. | 0.316 | 0:06 loop |
 
 ### Tier 8 · Tape, text and time
 
 Introduces a tape; a sound tape: worn, wandering heads; text: spell(); clock time and a law.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| Echo Tape | [`echotape`](https://github.com/yggi/cells/blob/main/examples/echotape.md) | A tape loop of notes: a write head records the tune and read heads play it back, echoing. | 8.13 | 0:11 loop |
-| Sound on a worn tape | [`worn`](https://github.com/yggi/cells/blob/main/examples/worn.md) | A flute recorded onto a worn tape loop and played back by two heads, one of them wandering. | 10 | 0:10 loop |
-| DTMF: a telephone keypad | [`dtmf`](https://github.com/yggi/cells/blob/main/examples/dtmf.md) | Every touch-tone phone: a key is two sines at once, its row's and its column's. | 4.41 | 0:05 loop |
-| Telegraph: a text keyed in Morse | [`telegraph`](https://github.com/yggi/cells/blob/main/examples/telegraph.md) | International Morse code from the library: each letter a cell of dits and dahs, spelled at the ITU's timing, a unit one step. | 4.93 | 0:14 loop |
-| Clock time: a minute, an hour, a day | [`daytime`](https://github.com/yggi/cells/blob/main/examples/daytime.md) | Music on the clock on the wall: a tick each second, a chime each minute, a day of music anchored to the time. | 2.99 | 1 day |
+| Echo Tape | [`echotape`](https://github.com/yggi/cells/blob/main/examples/echotape.md) | A tape loop of notes: a write head records the tune and read heads play it back, echoing. | 3.25 | 0:11 loop |
+| Sound on a worn tape | [`worn`](https://github.com/yggi/cells/blob/main/examples/worn.md) | A flute recorded onto a worn tape loop and played back by two heads, one of them wandering. | 4 | 0:10 loop |
+| DTMF: a telephone keypad | [`dtmf`](https://github.com/yggi/cells/blob/main/examples/dtmf.md) | Every touch-tone phone: a key is two sines at once, its row's and its column's. | 1.52 | 0:05 loop |
+| Telegraph: a text keyed in Morse | [`telegraph`](https://github.com/yggi/cells/blob/main/examples/telegraph.md) | International Morse code from the library: each letter a cell of dits and dahs, spelled at the ITU's timing, a unit one step. | 1.97 | 0:14 loop |
+| Clock time: a minute, an hour, a day | [`daytime`](https://github.com/yggi/cells/blob/main/examples/daytime.md) | Music on the clock on the wall: a tick each second, a chime each minute, a day of music anchored to the time. | 1.32 | 1 day |
 
 ### Tier 9 · Gates, performing and MIDI
 
 Introduces a gate: a product with a name (notes with their levels named too), how far its performer plays from what is written, and a role, the gates that play it; a braid left to the performer, recorded from the keys; a MIDI card, its entries channels.
 
-| piece | file | about | postgain | length |
+| piece | file | about | trim | length |
 |---|---|---|---|---|
-| A gate: a product with a name | [`gate`](https://github.com/yggi/cells/blob/main/examples/gate.md) | Where notes become sound, named: a gate plays its voices with each note of what it plays. | 2.54 | 0:05 loop |
-| Play in: a braid left to the performer | [`play-in`](https://github.com/yggi/cells/blob/main/examples/play-in.md) | A riff left to the performer: free(…) around a braid. It plays as written until you play in. | 2.51 | 0:03 loop |
-| MIDI out: a band on a synth | [`midi-out`](https://github.com/yggi/cells/blob/main/examples/midi-out.md) | The piece names where its notes go: a melody and a bass on a synth's channels 1 and 2, the drums on 10. The bass is on the synth alone: sent, and heard at its entry's gain. | 1.375 | 0:05 loop |
-| MIDI knobs: a patch and a filter on a synth | [`midi-knobs`](https://github.com/yggi/cells/blob/main/examples/midi-knobs.md) | The voice tells the synth what to be: the patch to recall before the first note, and how its knobs stand, a filter that opens and closes over two bars, its resonance set once. | 1 | 0:04 loop |
+| A gate: a product with a name | [`gate`](https://github.com/yggi/cells/blob/main/examples/gate.md) | Where notes become sound, named: a gate plays its voices with each note of what it plays. | 0.888 | 0:05 loop |
+| Play in: a braid left to the performer | [`play-in`](https://github.com/yggi/cells/blob/main/examples/play-in.md) | A riff left to the performer: free(…) around a braid. It plays as written until you play in. | 0.822 | 0:03 loop |
+| MIDI out: a band on a synth | [`midi-out`](https://github.com/yggi/cells/blob/main/examples/midi-out.md) | The piece names where its notes go: a melody and a bass on a synth's channels 1 and 2, the drums on 10. The bass is on the synth alone: sent, and heard at its entry's gain. | 0.473 | 0:05 loop |
+| MIDI knobs: a patch and a filter on a synth | [`midi-knobs`](https://github.com/yggi/cells/blob/main/examples/midi-knobs.md) | The voice tells the synth what to be: the patch to recall before the first note, and how its knobs stand, a filter that opens and closes over two bars, its resonance set once. | 1.62 | 0:04 loop |
 
 ## Classical
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Lullaby: Brahms, Wiegenlied | [`lullaby`](https://github.com/yggi/cells/blob/main/examples/lullaby.md) | classical, Brahms, tonal, diatonic | Brahms' lullaby on a music box, its notes ringing on. | 2.37 | 6:00 loop |
-| Viennese waltz: oom-pah-pah | [`waltz`](https://github.com/yggi/cells/blob/main/examples/waltz.md) | classical, tonal, rhythm | A waltz in G: oom on one, pah-pah on two and three, a flute above. | 1.26 | 0:09 loop |
-| Royal theme: all keys and modes | [`royal`](https://github.com/yggi/cells/blob/main/examples/royal.md) | classical, Bach, modal, chromatic, harmony | Bach's royal theme through every key in fifths, then every mode. | 2.51 | 20:00 loop |
-| Canon per tonos: rising a tone a pass | [`pertonos`](https://github.com/yggi/cells/blob/main/examples/pertonos.md) | classical, Bach, tonal, canon, stereo | A canon on the royal theme that rises a whole tone each pass, as in the Musical Offering. | 1.58 | 3:20 loop |
-| Ricercar: a study in counterpoint | [`ricercar`](https://github.com/yggi/cells/blob/main/examples/ricercar.md) | classical, Bach, tonal, counterpoint, stereo | A study in counterpoint on the King's theme, from strict to free, in six passes. | 2.2 | 1:49 |
-| Bach, Prelude in C: for Wendy | [`prelude`](https://github.com/yggi/cells/blob/main/examples/prelude.md) | classical, electronic, Bach, Wendy Carlos, tonal | Bach's Prelude in C (bars 1–19) as one figure reading a table of chords, on an old-school synthesizer. | 2.99 | 1:09 loop |
-| Pachelbel, Canon in D: a ground and three violins | [`pachelbel`](https://github.com/yggi/cells/blob/main/examples/pachelbel.md) | classical, Pachelbel, tonal, diatonic, canon, stereo | Eight bass notes, over and over; three violins play one line, each entering a ground later. | 2.12 | 1:27 loop |
-| Bach, Prelude and Fugue in C minor: for Wendy | [`bwv847`](https://github.com/yggi/cells/blob/main/examples/bwv847.md) | classical, electronic, Bach, Wendy Carlos, tonal, counterpoint, stereo | Prelude and Fugue in C minor, BWV 847 — in full: a prelude of one figure, then a fugue in three voices. | 3.85 | 3:09 |
+| Lullaby: Brahms, Wiegenlied | [`lullaby`](https://github.com/yggi/cells/blob/main/examples/lullaby.md) | classical, Brahms, tonal, diatonic | Brahms' lullaby on a music box, its notes ringing on. | 0.948 | 6:00 loop |
+| Viennese waltz: oom-pah-pah | [`waltz`](https://github.com/yggi/cells/blob/main/examples/waltz.md) | classical, tonal, rhythm | A waltz in G: oom on one, pah-pah on two and three, a flute above. | 0.536 | 0:09 loop |
+| Royal theme: all keys and modes | [`royal`](https://github.com/yggi/cells/blob/main/examples/royal.md) | classical, Bach, modal, chromatic, harmony | Bach's royal theme through every key in fifths, then every mode. | 1 | 20:00 loop |
+| Canon per tonos: rising a tone a pass | [`pertonos`](https://github.com/yggi/cells/blob/main/examples/pertonos.md) | classical, Bach, tonal, canon, stereo | A canon on the royal theme that rises a whole tone each pass, as in the Musical Offering. | 0.632 | 3:20 loop |
+| Ricercar: a study in counterpoint | [`ricercar`](https://github.com/yggi/cells/blob/main/examples/ricercar.md) | classical, Bach, tonal, counterpoint, stereo | A study in counterpoint on the King's theme, from strict to free, in six passes. | 1.09 | 1:49 |
+| Bach, Prelude in C: for Wendy | [`prelude`](https://github.com/yggi/cells/blob/main/examples/prelude.md) | classical, electronic, Bach, Wendy Carlos, tonal | Bach's Prelude in C (bars 1–19) as one figure reading a table of chords, on an old-school synthesizer. | 1.2 | 1:09 loop |
+| Pachelbel, Canon in D: a ground and three violins | [`pachelbel`](https://github.com/yggi/cells/blob/main/examples/pachelbel.md) | classical, Pachelbel, tonal, diatonic, canon, stereo | Eight bass notes, over and over; three violins play one line, each entering a ground later. | 0.978 | 1:27 loop |
+| Bach, Prelude and Fugue in C minor: for Wendy | [`bwv847`](https://github.com/yggi/cells/blob/main/examples/bwv847.md) | classical, electronic, Bach, Wendy Carlos, tonal, counterpoint, stereo | Prelude and Fugue in C minor, BWV 847 — in full: a prelude of one figure, then a fugue in three voices. | 1.75 | 3:09 |
 
 ## Jazz
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Swing blues: 12 bars in C | [`jazz`](https://github.com/yggi/cells/blob/main/examples/jazz.md) | jazz, blues, rhythm | A 12-bar blues with swung eighths: the blues scale and the minor pentatonic as scans. | 2.03 | 0:22 loop |
-| Five: an original tune in 5/4 | [`five`](https://github.com/yggi/cells/blob/main/examples/five.md) | jazz, modal, rhythm | An original tune in 5/4, felt as 3 + 2, after the groove of Take Five. | 2.06 | 0:07 loop |
-| Coltrane changes: keys a major third apart | [`coltrane`](https://github.com/yggi/cells/blob/main/examples/coltrane.md) | jazz, Coltrane, chromatic, tonal, harmony | The changes of Giant Steps: three keys a major third apart, B, G and E♭, with a line of our own over them. | 2.16 | 0:03 loop |
+| Swing blues: 12 bars in C | [`jazz`](https://github.com/yggi/cells/blob/main/examples/jazz.md) | jazz, blues, rhythm | A 12-bar blues with swung eighths: the blues scale and the minor pentatonic as scans. | 0.812 | 0:22 loop |
+| Five: an original tune in 5/4 | [`five`](https://github.com/yggi/cells/blob/main/examples/five.md) | jazz, modal, rhythm | An original tune in 5/4, felt as 3 + 2, after the groove of Take Five. | 0.747 | 0:07 loop |
+| Coltrane changes: keys a major third apart | [`coltrane`](https://github.com/yggi/cells/blob/main/examples/coltrane.md) | jazz, Coltrane, chromatic, tonal, harmony | The changes of Giant Steps: three keys a major third apart, B, G and E♭, with a line of our own over them. | 0.709 | 0:03 loop |
 
 ## Other
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Funk: the sixteenths lean | [`funk`](https://github.com/yggi/cells/blob/main/examples/funk.md) | rhythm, modal | A funk vamp in E dorian, its sixteenths leaning a little and its eighths straight: swing a level finer than jazz's, from the library's band. | 2.72 | 0:19 loop |
+| Funk: the sixteenths lean | [`funk`](https://github.com/yggi/cells/blob/main/examples/funk.md) | rhythm, modal | A funk vamp in E dorian, its sixteenths leaning a little and its eighths straight: swing a level finer than jazz's, from the library's band. | 1.09 | 0:19 loop |
 
 ## Dance
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| A drum track in layers: the count, the groove and its fills | [`drumtrack`](https://github.com/yggi/cells/blob/main/examples/drumtrack.md) | dance, rhythm, arrangement | A drum track built from layers, each placed by the bar: the sticks count in, the funk groove plays, and a fill ends each phrase. | 1 | 0:21 |
-| Radio: a style that drifts | [`radio`](https://github.com/yggi/cells/blob/main/examples/radio.md) | dance, arrangement, modal | A score the default band plays, its style drifting by itself: bite wandering over six octaves of rates (the `wander` module), within a window a hand sets; syncopation and harmony left to sliders. The band's instruments follow, in sections: a song form gives each section its intensity and its players. | .8 | 2:28 loop |
+| A drum track in layers: the count, the groove and its fills | [`drumtrack`](https://github.com/yggi/cells/blob/main/examples/drumtrack.md) | dance, rhythm, arrangement | A drum track built from layers, each placed by the bar: the sticks count in, the funk groove plays, and a fill ends each phrase. | 1.32 | 0:21 |
+| Radio: a style that drifts | [`radio`](https://github.com/yggi/cells/blob/main/examples/radio.md) | dance, arrangement, modal | A score the default band plays, its style drifting by itself: bite wandering over six octaves of rates (the `wander` module), within a window a hand sets; syncopation and harmony left to sliders. The band's instruments follow, in sections: a song form gives each section its intensity and its players. | 0.706 | 2:28 loop |
 
 ## Electronic
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| A song that ends: eight bars and a finale | [`ending`](https://github.com/yggi/cells/blob/main/examples/ending.md) | electronic, harmony, arrangement | Eight bars of a minor song, then its ending, found by style: the dominant seventh, everyone landing on the tonic at the half bar, and the tonic left to ring. | 1.4 | 0:24 |
-| An ensemble: four parts in a key, four instruments with panels | [`ensemble`](https://github.com/yggi/cells/blob/main/examples/ensemble.md) | electronic, diatonic, sound | Drums, bass, chords and a lead in D minor, each part played on an instrument taken by name, tuned by its copy's loop= and turned by its knobs. | 2.1 | 0:10 |
-| Pop song: four chords, arranged | [`pop`](https://github.com/yggi/cells/blob/main/examples/pop.md) | electronic, diatonic, harmony, arrangement | I – V – vi – IV, arranged by a selector: intro, verses, choruses, a break, an outro, an end. | 2.31 | 1:36 |
-| IDM: drill, after Aphex Twin | [`idm`](https://github.com/yggi/cells/blob/main/examples/idm.md) | electronic, Aphex Twin, chromatic, rhythm | A breakbeat backwards every other bar, with ratchets and hats. | 1.66 | 0:06 loop |
-| Acid-Cell: everybody needs a 303 | [`acid`](https://github.com/yggi/cells/blob/main/examples/acid.md) | electronic, chromatic, sound | Acid-Cell — everybody needs a 303: a saw through a resonant filter that opens on every note. | 2.83 | 0:15 loop |
-| Patchbay: a modular patch | [`patchbay`](https://github.com/yggi/cells/blob/main/examples/patchbay.md) | electronic, sound | A Berlin-school patch on the modules: two oscillators into one resonant low-pass, its cutoff patched from a contour and a slow LFO, its resonance from a sample and hold, then an amp and an echo. | 2.85 | 0:17 loop |
-| Zelluläre Aktivität | [`zell`](https://github.com/yggi/cells/blob/main/examples/zell.md) | electronic, Kraftwerk, diatonic, arrangement | it builds, layer by layer, and ends. | 2.41 | 2:17 |
-| Cellscape | [`cellscape`](https://github.com/yggi/cells/blob/main/examples/cellscape.md) | electronic, ambient, modal, canon, arrangement, stereo | A cycle of twelve scenes, each a fifth from the last, and home. | 4.57 | 5:20 loop |
-| Cell in Focus | [`focus`](https://github.com/yggi/cells/blob/main/examples/focus.md) | electronic, ambient, Aphex Twin, diatonic, stereo | Slow, serene and looping: four soft chords with bells drifting above; nothing hurries. | 3.35 | 3:06 loop |
-| Hypercell | [`hypercell`](https://github.com/yggi/cells/blob/main/examples/hypercell.md) | electronic, dance, Scooter, diatonic, arrangement | 90s happy hardcore and eurodance, an original: three minutes of euphoric drops, then it ends. | 2.05 | 3:00 |
-| One more Cell | [`onemore`](https://github.com/yggi/cells/blob/main/examples/onemore.md) | electronic, dance, Daft Punk, diatonic | French filter house, an original: maj7 chords chopped in a funky rhythm under one long filter sweep. | 2.57 | 1:03 loop |
-| Electro swing, in pieces | [`electroswing`](https://github.com/yggi/cells/blob/main/examples/electroswing.md) | electronic, dance, jazz, harmony, rhythm, arrangement | A house kick under a walking bass, Charleston stabs, and a clarinet and a muted trumpet trading a call and its answer in D harmonic minor: the band, the tune and its form are the seed library's. | 1.96 | 1:02 loop |
-| Spooky, in pieces | [`spooky`](https://github.com/yggi/cells/blob/main/examples/spooky.md) | electronic, harmony, rhythm, arrangement, motifs | A heartbeat in 5/4, a bass that creeps, an organ's i–♭VI–iv–V in D harmonic minor, a celesta, and a theremin singing the Dies irae: the band, the tune and its form are the seed library's. | 1.93 | 0:48 loop |
-| A song in sections | [`song`](https://github.com/yggi/cells/blob/main/examples/song.md) | electronic, arrangement, harmony, diatonic | A verse–chorus song the default band plays: its sections from a song form found by style, each section's intensity and who plays from its kind, and a tune a section. | .8 | 2:17 loop |
-| Cellular Brothers | [`brothers`](https://github.com/yggi/cells/blob/main/examples/brothers.md) | electronic, dance, Chemical Brothers, modal, arrangement | Big beat, an original in the manner of the Chemical Brothers: gritty and crushed, about two and a half minutes, then it ends. | .743 | 2:34 |
-| 42 Wales | [`42wales`](https://github.com/yggi/cells/blob/main/examples/42wales.md) | electronic, Aphex Twin, chromatic, arrangement | Drill'n'bass, an original in the manner of Aphex Twin's 54 Cymru Beats: a break that chops and stutters, an acid line, bleeps with echoes, about two minutes forty, then it ends. | 1.35 | 2:40 |
-| Cell Tines | [`tines`](https://github.com/yggi/cells/blob/main/examples/tines.md) | electronic, diatonic, FM, sound, stereo | FM, after the DX7: an electric piano, bells and a punchy bass, all made by frequency modulation. | 4.47 | 0:11 loop |
-| Tape Machine | [`tape`](https://github.com/yggi/cells/blob/main/examples/tape.md) | electronic, ambient, sound, stereo, tape | A tape loop on a machine that turns: it spins up from rest, the pitch gliding up with it, and wows gently. | 9.03 | 1:07 |
+| A song that ends: eight bars and a finale | [`ending`](https://github.com/yggi/cells/blob/main/examples/ending.md) | electronic, harmony, arrangement | Eight bars of a minor song, then its ending, found by style: the dominant seventh, everyone landing on the tonic at the half bar, and the tonic left to ring. | 1.12 | 0:24 |
+| An ensemble: four parts in a key, four instruments with panels | [`ensemble`](https://github.com/yggi/cells/blob/main/examples/ensemble.md) | electronic, diatonic, sound | Drums, bass, chords and a lead in D minor, each part played on an instrument taken by name, tuned by its copy's loop= and turned by its knobs. | 1.54 | 0:10 |
+| Pop song: four chords, arranged | [`pop`](https://github.com/yggi/cells/blob/main/examples/pop.md) | electronic, diatonic, harmony, arrangement | I – V – vi – IV, arranged by a selector: intro, verses, choruses, a break, an outro, an end. | 1.02 | 1:36 |
+| IDM: drill, after Aphex Twin | [`idm`](https://github.com/yggi/cells/blob/main/examples/idm.md) | electronic, Aphex Twin, chromatic, rhythm | A breakbeat backwards every other bar, with ratchets and hats. | 0.622 | 0:06 loop |
+| Acid-Cell: everybody needs a 303 | [`acid`](https://github.com/yggi/cells/blob/main/examples/acid.md) | electronic, chromatic, sound | Acid-Cell — everybody needs a 303: a saw through a resonant filter that opens on every note. | 1.13 | 0:15 loop |
+| Patchbay: a modular patch | [`patchbay`](https://github.com/yggi/cells/blob/main/examples/patchbay.md) | electronic, sound | A Berlin-school patch on the modules: two oscillators into one resonant low-pass, its cutoff patched from a contour and a slow LFO, its resonance from a sample and hold, then an amp and an echo. | 1.14 | 0:17 loop |
+| Zelluläre Aktivität | [`zell`](https://github.com/yggi/cells/blob/main/examples/zell.md) | electronic, Kraftwerk, diatonic, arrangement | it builds, layer by layer, and ends. | 1.59 | 2:17 |
+| Cellscape | [`cellscape`](https://github.com/yggi/cells/blob/main/examples/cellscape.md) | electronic, ambient, modal, canon, arrangement, stereo | A cycle of twelve scenes, each a fifth from the last, and home. | 2.28 | 5:20 loop |
+| Cell in Focus | [`focus`](https://github.com/yggi/cells/blob/main/examples/focus.md) | electronic, ambient, Aphex Twin, diatonic, stereo | Slow, serene and looping: four soft chords with bells drifting above; nothing hurries. | 1.34 | 3:06 loop |
+| Hypercell | [`hypercell`](https://github.com/yggi/cells/blob/main/examples/hypercell.md) | electronic, dance, Scooter, diatonic, arrangement | 90s happy hardcore and eurodance, an original: three minutes of euphoric drops, then it ends. | 0.749 | 3:00 |
+| One more Cell | [`onemore`](https://github.com/yggi/cells/blob/main/examples/onemore.md) | electronic, dance, Daft Punk, diatonic | French filter house, an original: maj7 chords chopped in a funky rhythm under one long filter sweep. | 1.1 | 1:03 loop |
+| Electro swing, in pieces | [`electroswing`](https://github.com/yggi/cells/blob/main/examples/electroswing.md) | electronic, dance, jazz, harmony, rhythm, arrangement | A house kick under a walking bass, Charleston stabs, and a clarinet and a muted trumpet trading a call and its answer in D harmonic minor: the band, the tune and its form are the seed library's. | 0.784 | 1:02 loop |
+| Spooky, in pieces | [`spooky`](https://github.com/yggi/cells/blob/main/examples/spooky.md) | electronic, harmony, rhythm, arrangement, motifs | A heartbeat in 5/4, a bass that creeps, an organ's i–♭VI–iv–V in D harmonic minor, a celesta, and a theremin singing the Dies irae: the band, the tune and its form are the seed library's. | 0.848 | 0:48 loop |
+| A song in sections | [`song`](https://github.com/yggi/cells/blob/main/examples/song.md) | electronic, arrangement, harmony, diatonic | A verse–chorus song the default band plays: its sections from a song form found by style, each section's intensity and who plays from its kind, and a tune a section. | 0.644 | 2:17 loop |
+| Cellular Brothers | [`brothers`](https://github.com/yggi/cells/blob/main/examples/brothers.md) | electronic, dance, Chemical Brothers, modal, arrangement | Big beat, an original in the manner of the Chemical Brothers: gritty and crushed, about two and a half minutes, then it ends. | 0.489 | 2:34 |
+| 42 Wales | [`42wales`](https://github.com/yggi/cells/blob/main/examples/42wales.md) | electronic, Aphex Twin, chromatic, arrangement | Drill'n'bass, an original in the manner of Aphex Twin's 54 Cymru Beats: a break that chops and stutters, an acid line, bleeps with echoes, about two minutes forty, then it ends. | 0.82 | 2:40 |
+| Cell Tines | [`tines`](https://github.com/yggi/cells/blob/main/examples/tines.md) | electronic, diatonic, FM, sound, stereo | FM, after the DX7: an electric piano, bells and a punchy bass, all made by frequency modulation. | 1.47 | 0:11 loop |
+| Tape Machine | [`tape`](https://github.com/yggi/cells/blob/main/examples/tape.md) | electronic, ambient, sound, stereo, tape | A tape loop on a machine that turns: it spins up from rest, the pitch gliding up with it, and wows gently. | 3.22 | 1:07 |
 
 ## Blues
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Twelve-eight: the lean of three | [`twelve`](https://github.com/yggi/cells/blob/main/examples/twelve.md) | blues, rhythm | A slow blues in 12/8, four beats of three eighths: swing leans nothing here, so a bend leans each three, long, short, short. | 2.59 | 0:48 loop |
+| Twelve-eight: the lean of three | [`twelve`](https://github.com/yggi/cells/blob/main/examples/twelve.md) | blues, rhythm | A slow blues in 12/8, four beats of three eighths: swing leans nothing here, so a bend leans each three, long, short, short. | 1.04 | 0:48 loop |
 
 ## World
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Aksak: twos and a three | [`aksak`](https://github.com/yggi/cells/blob/main/examples/aksak.md) | world, rhythm | A 7/8 of two, two and three in D harmonic minor: the pairs swing, the three stays even, and the band is the library's. | 1.93 | 0:07 loop |
-| Drunken Sailor: D Dorian, with a kit | [`sailor`](https://github.com/yggi/cells/blob/main/examples/sailor.md) | world, folk, modal, rhythm | Drunken Sailor in D Dorian, with a fiddle, a bass and a drum kit. | 2.03 | 1:00 loop |
-| 8-bit: Korobeiniki, in Tetris form | [`korobeiniki`](https://github.com/yggi/cells/blob/main/examples/korobeiniki.md) | world, electronic, folk, 8-bit, tonal, arrangement | Korobeiniki, in the form of the puzzle game's music: A · A · B · B · A, and round again. | 1.78 | 1:07 loop |
-| Bossa nova: the clave | [`bossa`](https://github.com/yggi/cells/blob/main/examples/bossa.md) | world, jazz, tonal, rhythm | A bossa nova whose guitar strums on the clave's five strokes, over Dm9 and G13. | 1.58 | 0:04 loop |
-| Bell and scale: 12/8, one scan for both | [`bell`](https://github.com/yggi/cells/blob/main/examples/bell.md) | world, diatonic, rhythm | The bell, x.x.xx.x.x.x, has the major scale's intervals: 2 2 1 2 2 2 1. | 3.9 | 0:05 loop |
+| Aksak: twos and a three | [`aksak`](https://github.com/yggi/cells/blob/main/examples/aksak.md) | world, rhythm | A 7/8 of two, two and three in D harmonic minor: the pairs swing, the three stays even, and the band is the library's. | 0.772 | 0:07 loop |
+| Drunken Sailor: D Dorian, with a kit | [`sailor`](https://github.com/yggi/cells/blob/main/examples/sailor.md) | world, folk, modal, rhythm | Drunken Sailor in D Dorian, with a fiddle, a bass and a drum kit. | 0.812 | 1:00 loop |
+| 8-bit: Korobeiniki, in Tetris form | [`korobeiniki`](https://github.com/yggi/cells/blob/main/examples/korobeiniki.md) | world, electronic, folk, 8-bit, tonal, arrangement | Korobeiniki, in the form of the puzzle game's music: A · A · B · B · A, and round again. | 0.712 | 1:07 loop |
+| Bossa nova: the clave | [`bossa`](https://github.com/yggi/cells/blob/main/examples/bossa.md) | world, jazz, tonal, rhythm | A bossa nova whose guitar strums on the clave's five strokes, over Dm9 and G13. | 0.675 | 0:04 loop |
+| Bell and scale: 12/8, one scan for both | [`bell`](https://github.com/yggi/cells/blob/main/examples/bell.md) | world, diatonic, rhythm | The bell, x.x.xx.x.x.x, has the major scale's intervals: 2 2 1 2 2 2 1. | 1.35 | 0:05 loop |
 
 ## Experimental
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Alpha: Carlos' scale without octaves | [`alpha`](https://github.com/yggi/cells/blob/main/examples/alpha.md) | experimental, Wendy Carlos, microtonal, tuning | Wendy Carlos' alpha scale: nine equal steps to a pure fifth, and no octave at all. | 2.37 | 0:11 loop |
-| Study after Studie II: 25 steps to 5:1 | [`studie`](https://github.com/yggi/cells/blob/main/examples/studie.md) | experimental, electronic, Stockhausen, microtonal, tuning, stereo | Sine mixtures on Stockhausen's scale of 25 equal steps to 5:1, with durations from the same series. | 11.3 | 0:13 loop |
-| Just intonation: pure and tempered | [`just`](https://github.com/yggi/cells/blob/main/examples/just.md) | experimental, microtonal, tuning, harmony, stereo | Just intonation: the same four chords twice, pure on the left and tempered on the right. | 2 | 0:20 loop |
-| Cellscape II feat. Stockhausen | [`cellscape2`](https://github.com/yggi/cells/blob/main/examples/cellscape2.md) | experimental, electronic, ambient, Stockhausen, microtonal, stereo | No octaves, no beat, no instruments: sines and noise on Stockhausen's 25 steps to 5:1. | 5.62 | 1:40 loop |
-| Baustelle | [`baustelle`](https://github.com/yggi/cells/blob/main/examples/baustelle.md) | experimental, electronic, industrial, Neubauten, microtonal, arrangement | An original in the manner of Einstürzende Neubauten: struck metal and a scream; it builds, breaks, comes back harder, and collapses. | .975 | 1:46 |
-| Ghost-Cells | [`ghosts`](https://github.com/yggi/cells/blob/main/examples/ghosts.md) | experimental, electronic, ambient, industrial, Nine Inch Nails, modal, stereo | Dark and looping, in the manner of an instrumental Nine Inch Nails record. | .891 | 5:54 loop |
-| Cell Phase | [`phase`](https://github.com/yggi/cells/blob/main/examples/phase.md) | experimental, minimal, Steve Reich, modal, rhythm, stereo | After Steve Reich's Piano Phase, an original: two pianos, one pattern of twelve, slowly slipping apart. | 3.58 | 1:40 loop |
-| Sound on Tape | [`soundtape`](https://github.com/yggi/cells/blob/main/examples/soundtape.md) | experimental, electronic, ambient, sound, tape | Sound, on a tape loop: a plucked tune and a soft pad go to the speakers and onto a wowing reel of tape. | 12.6 | 0:13 loop |
-| Test Tones on Tape | [`testtones`](https://github.com/yggi/cells/blob/main/examples/testtones.md) | experimental, electronic, ambient, sound, tape | For the test bench, in the spirit of Hainbach: old sine generators, a beeping oscillator and a noise sweep, all onto worn tape. | 20 | 2:50 |
-| Two Tuning Forks | [`forks`](https://github.com/yggi/cells/blob/main/examples/forks.md) | experimental, sound, stereo, physics | on one table, one struck now and then, the other set singing by the table. | .447 | 0:08 loop |
-| Baustelle II: Resonanz | [`resonanz`](https://github.com/yggi/cells/blob/main/examples/resonanz.md) | experimental, electronic, industrial, Neubauten, sound, physics, tape | The building site again, now the metal itself rings: struck plate, beam, wire and spring, and pipes driven by a tape of the site. | .355 | 0:05 loop |
-| 5 to 12 | [`fiveto12`](https://github.com/yggi/cells/blob/main/examples/fiveto12.md) | experimental, Stockhausen, modal, sound, stereo, physics, tape | A day of music, anchored to the clock: it begins at 11:55 and plays where the day stands. | 2 | 1 day |
+| Alpha: Carlos' scale without octaves | [`alpha`](https://github.com/yggi/cells/blob/main/examples/alpha.md) | experimental, Wendy Carlos, microtonal, tuning | Wendy Carlos' alpha scale: nine equal steps to a pure fifth, and no octave at all. | 0.948 | 0:11 loop |
+| Study after Studie II: 25 steps to 5:1 | [`studie`](https://github.com/yggi/cells/blob/main/examples/studie.md) | experimental, electronic, Stockhausen, microtonal, tuning, stereo | Sine mixtures on Stockhausen's scale of 25 equal steps to 5:1, with durations from the same series. | 4.19 | 0:13 loop |
+| Just intonation: pure and tempered | [`just`](https://github.com/yggi/cells/blob/main/examples/just.md) | experimental, microtonal, tuning, harmony, stereo | Just intonation: the same four chords twice, pure on the left and tempered on the right. | 0.867 | 0:20 loop |
+| Cellscape II feat. Stockhausen | [`cellscape2`](https://github.com/yggi/cells/blob/main/examples/cellscape2.md) | experimental, electronic, ambient, Stockhausen, microtonal, stereo | No octaves, no beat, no instruments: sines and noise on Stockhausen's 25 steps to 5:1. | 2.11 | 1:40 loop |
+| Baustelle | [`baustelle`](https://github.com/yggi/cells/blob/main/examples/baustelle.md) | experimental, electronic, industrial, Neubauten, microtonal, arrangement | An original in the manner of Einstürzende Neubauten: struck metal and a scream; it builds, breaks, comes back harder, and collapses. | 0.53 | 1:46 |
+| Ghost-Cells | [`ghosts`](https://github.com/yggi/cells/blob/main/examples/ghosts.md) | experimental, electronic, ambient, industrial, Nine Inch Nails, modal, stereo | Dark and looping, in the manner of an instrumental Nine Inch Nails record. | 0.427 | 5:54 loop |
+| Cell Phase | [`phase`](https://github.com/yggi/cells/blob/main/examples/phase.md) | experimental, minimal, Steve Reich, modal, rhythm, stereo | After Steve Reich's Piano Phase, an original: two pianos, one pattern of twelve, slowly slipping apart. | 0.897 | 1:40 loop |
+| Sound on Tape | [`soundtape`](https://github.com/yggi/cells/blob/main/examples/soundtape.md) | experimental, electronic, ambient, sound, tape | Sound, on a tape loop: a plucked tune and a soft pad go to the speakers and onto a wowing reel of tape. | 5.04 | 0:13 loop |
+| Test Tones on Tape | [`testtones`](https://github.com/yggi/cells/blob/main/examples/testtones.md) | experimental, electronic, ambient, sound, tape | For the test bench, in the spirit of Hainbach: old sine generators, a beeping oscillator and a noise sweep, all onto worn tape. | 8 | 2:50 |
+| Two Tuning Forks | [`forks`](https://github.com/yggi/cells/blob/main/examples/forks.md) | experimental, sound, stereo, physics | on one table, one struck now and then, the other set singing by the table. | 0.159 | 0:08 loop |
+| Baustelle II: Resonanz | [`resonanz`](https://github.com/yggi/cells/blob/main/examples/resonanz.md) | experimental, electronic, industrial, Neubauten, sound, physics, tape | The building site again, now the metal itself rings: struck plate, beam, wire and spring, and pipes driven by a tape of the site. | 0.142 | 0:05 loop |
+| 5 to 12 | [`fiveto12`](https://github.com/yggi/cells/blob/main/examples/fiveto12.md) | experimental, Stockhausen, modal, sound, stereo, physics, tape | A day of music, anchored to the clock: it begins at 11:55 and plays where the day stands. | 1.02 | 1 day |
 
 ## Folk
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| Kinderlieder, in pieces | [`kinderlied`](https://github.com/yggi/cells/blob/main/examples/kinderlied.md) | folk, diatonic, motifs, arrangement | Twinkle and Hänschen klein, each tune's lines its own parts, each tune's shape a form, over a vamp of two chords, a root bass and the plainest beat. | 1.6 | 0:38 loop |
+| Kinderlieder, in pieces | [`kinderlied`](https://github.com/yggi/cells/blob/main/examples/kinderlied.md) | folk, diatonic, motifs, arrangement | Twinkle and Hänschen klein, each tune's lines its own parts, each tune's shape a form, over a vamp of two chords, a root bass and the plainest beat. | 0.997 | 0:38 loop |
 
 ## Minimal
 
-| piece | file | tags | about | postgain | length |
+| piece | file | tags | about | trim | length |
 |---|---|---|---|---|---|
-| In C, a sketch | [`in-c`](https://github.com/yggi/cells/blob/main/examples/in-c.md) | minimal, experimental, arrangement, motifs, rhythm | After Terry Riley's In C: four of its fifty-three cells, each player repeating a cell until moving on, and a player who sits out comes back where they left off. | 3.8 | 0:28 |
+| In C, a sketch | [`in-c`](https://github.com/yggi/cells/blob/main/examples/in-c.md) | minimal, experimental, arrangement, motifs, rhythm | After Terry Riley's In C: four of its fifty-three cells, each player repeating a cell until moving on, and a player who sits out comes back where they left off. | 1.52 | 0:28 |
