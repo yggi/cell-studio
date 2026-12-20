@@ -2,18 +2,11 @@
 // `npm run docs:examples` rewrites it; src/examplesDoc.test.ts fails when the checked-in page differs.
 import { durationText, mainLength } from '@yggi/cells/inspect';
 import { parseTag, tagName, TIERS, TUTORIAL } from '@yggi/cells/library';
-import { buildExamplesMeta, EXAMPLES_DIR, type ExampleMeta } from './examples-index';
+import { pieceMeta } from '@yggi/cells';
+import { buildExamplesMeta, EXAMPLES_DIR, type ExampleMeta, readExample } from './examples-index';
 
-/** The sound card's postgain= (linear): 1 when its card leaves it out, .8 when it writes none (the built-in card, decision 028; none when it writes only MIDI cards). */
-const postgainOf = (source: string): string => {
-  // (the line that is the card: map=sample outside the quotes, not a note that mentions it)
-  const card = source
-    .split('\n')
-    .map((l) => l.replace(/"[^"]*"/g, '""'))
-    .find((l) => /^&\S+.*\bmap=sample\b/.test(l));
-  if (card === undefined) return /\bmap=midi\b/.test(source) ? '' : '.8';
-  return /\bpostgain=(\.?\d[\d.]*)/.exec(card)?.[1] ?? '1';
-};
+/** Its loudness: the loudness check's `trim:` in its file (linear, 1 where it gives none: cells #1215, decision 142). */
+const trimOf = (key: string, dir: string): string => String(pieceMeta(readExample(key, dir).file)?.trim ?? 1);
 
 const cell = (s: string): string => s.replace(/\|/g, '\\|');
 
@@ -52,21 +45,21 @@ export function buildExamplesDoc(dir = EXAMPLES_DIR): string {
     'A tier is a stretch of the language; its pieces together show all of what it introduces and use nothing from a later tier. The numbers of the tiers are stable: a piece added to a tier changes none ([display.md](https://github.com/yggi/cells/blob/main/docs/language/display.md#the-tutorial-tier)).',
   ];
   TIERS.forEach((tier, i) => {
-    out.push('', `### Tier ${i + 1} · ${tier.name}`, '', `Introduces ${tier.concept}.`, '', '| piece | file | about | postgain | length |', '|---|---|---|---|---|');
+    out.push('', `### Tier ${i + 1} · ${tier.name}`, '', `Introduces ${tier.concept}.`, '', '| piece | file | about | trim | length |', '|---|---|---|---|---|');
     // (the pieces of a tier in the library's order)
     for (const e of tutorial.filter((t) => t.tier === i + 1)) {
       out.push(
-        `| ${cell(e.title)} | [\`${e.key}\`](https://github.com/yggi/cells/blob/main/examples/${e.key}.md) | ${cell(e.description)} | ${postgainOf(e.source)} | ${lengthOf(e)} |`,
+        `| ${cell(e.title)} | [\`${e.key}\`](https://github.com/yggi/cells/blob/main/examples/${e.key}.md) | ${cell(e.description)} | ${trimOf(e.key, dir)} | ${lengthOf(e)} |`,
       );
     }
   });
   for (const [genre, items] of groups) {
     out.push('', `## ${genre[0].toUpperCase()}${genre.slice(1)}`, '');
-    out.push('| piece | file | tags | about | postgain | length |', '|---|---|---|---|---|---|');
+    out.push('| piece | file | tags | about | trim | length |', '|---|---|---|---|---|---|');
     for (const e of items) {
       const tags = e.tags.map(tagName).join(', ');
       out.push(
-        `| ${cell(e.title)} | [\`${e.key}\`](https://github.com/yggi/cells/blob/main/examples/${e.key}.md) | ${cell(tags)} | ${cell(e.description)} | ${postgainOf(e.source)} | ${lengthOf(e)} |`,
+        `| ${cell(e.title)} | [\`${e.key}\`](https://github.com/yggi/cells/blob/main/examples/${e.key}.md) | ${cell(tags)} | ${cell(e.description)} | ${trimOf(e.key, dir)} | ${lengthOf(e)} |`,
       );
     }
   }

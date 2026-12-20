@@ -518,6 +518,7 @@ export class Studio {
         code: this.piece.code,
         env: this.piece.env,
         locked: this.piece.locked,
+        trim: this.piece.trim,
         ...(filed.length ? { mine: filed.map((f) => [f.fragment.id, f.fragment.text] as const) } : {}),
       });
       if (!r.ok) throw new Error(r.why);

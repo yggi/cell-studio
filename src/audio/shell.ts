@@ -86,6 +86,8 @@ export class ShellPlayer implements LiveSource {
   private code: string | null = null;
   /** The person's own fragments the piece may take (#626), sent to the worker before each load. */
   private mine: PieceSource['mine'] = undefined;
+  /** The piece's trim (cells #1215), handed to each load of it. */
+  private trim = 1;
   private worker: Worker | null = null;
   /** The text the shell has loaded (or been asked to), so a load that changes nothing isn't sent. */
   private sent: string | null = null;
@@ -189,7 +191,7 @@ export class ShellPlayer implements LiveSource {
   private async send(live: LivePlayer, code: string, how?: { paused?: boolean; from?: number }): Promise<number | null> {
     this.sent = code;
     if (this.mine?.length) this.worker?.postMessage({ type: 'mine', filed: this.mine } satisfies MineMessage);
-    const loaded = await live.load(code, undefined, how);
+    const loaded = await live.load(code, undefined, this.trim === 1 ? how : { ...how, trim: this.trim });
     if (!loaded.ok) console.warn('cells live player: the piece did not load', loaded.diagnostics);
     return loaded.ok ? loaded.at : null;
   }
@@ -201,7 +203,11 @@ export class ShellPlayer implements LiveSource {
     this.notesOut.load(plan);
     this.code = source?.code ?? null;
     this.mine = source?.mine;
+    const trim = source?.trim ?? 1;
     const live = this.live;
+    // (a piece whose code is the same but whose trim is another, as an example opened over the same text, is loaded again)
+    if (trim !== this.trim) this.sent = null;
+    this.trim = trim;
     if (!live || this.code === null || this.code === this.sent) return;
     if (!this.playing) {
       void this.send(live, this.code, { paused: true, from: this.standsAt });

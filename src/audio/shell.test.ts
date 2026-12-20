@@ -76,6 +76,21 @@ describe("cells' live player, as the app plays it (#755)", () => {
     expect(calls.at(-1)).toEqual(['pause']);
   });
 
+  it("hands each load the piece's trim (cells #1215), and loads the same text again when only its trim moves", async () => {
+    const p = make();
+    const r = compilePiece(SOURCE, { SAMPLE_RATE: 48000, A4: 440 });
+    p.load(plan(r, codeShifts(r)), { code: SOURCE, trim: 4.04 });
+    await p.start(0);
+    expect(calls.filter((c) => c[0] === 'load')).toEqual([['load', { paused: true, from: 0, trim: 4.04 }]]);
+    p.load(plan(r, codeShifts(r)), { code: SOURCE, trim: 4.04 });
+    await settle();
+    expect(calls.filter((c) => c[0] === 'load')).toHaveLength(1);
+    p.load(plan(r, codeShifts(r)), { code: SOURCE });
+    await settle();
+    expect(calls.filter((c) => c[0] === 'load').at(-1)).toEqual(['load', null]);
+    p.stop();
+  });
+
   it('starts a piece moved while it stood from where it was moved to, a seek', async () => {
     const p = make();
     p.scroll(0, 5, false);

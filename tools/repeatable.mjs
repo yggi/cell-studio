@@ -2,11 +2,11 @@
 // the export writes, #755), in Node: no browser and no build. Two things are checked:
 //   1. The two renders agree block by block (the level of every 2048 samples) within TOL (default 1e-5, −100 dB); the
 //      hash says whether they were bit-identical (cells' render is: no Math.random, its noise seeded by the cell).
-//   2. A loudness ceiling (#92; the convention in docs/language/display.md, the card's postgain=): no sample clipped, the peak at or
+//   2. A loudness ceiling (#92; the convention in docs/language/display.md, at the file's trim:): no sample clipped, the peak at or
 //      under PEAK (−1 dB) and the average at or under RMS (−18 dB), over the seconds rendered. Only a ceiling: a short
 //      render of a piece with a quiet start averages far under the −24 dB of the whole piece, so there is no floor.
 //      A piece over it is listed in KNOWN_LOUD with its issue: it is still measured and printed, doesn't fail the run,
-//      and is named once it is under the ceiling again, so its entry can go (Drums, yggi/cells#1204).
+//      and is named once it is under the ceiling again, so its entry can go (none is, at the files' trims: cells #1215).
 //
 //   node tools/repeatable.mjs 6 [piece words…]
 //
@@ -15,7 +15,7 @@
 // in our code that sounds).
 import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { codeShifts, compileSource, EXAMPLES, pieceAudio, resolveSeed } from '@yggi/cells';
+import { codeShifts, compileSource, EXAMPLES, pieceAudio, pieceMeta, resolveSeed } from '@yggi/cells';
 
 const args = process.argv.slice(2);
 const secs = Number(args.find((a) => /^\d+(\.\d+)?$/.test(a)) ?? 6);
@@ -23,7 +23,7 @@ const TOL = Number(process.env.TOL ?? 1e-5);
 const PEAK = Number(process.env.PEAK ?? -1);
 const RMS = Number(process.env.RMS ?? -18);
 /** @type {Record<string, string>} */
-const KNOWN_LOUD = { 'drums.md': 'yggi/cells#1204' };
+const KNOWN_LOUD = {};
 const words = args.filter((a) => !/^\d+(\.\d+)?$/.test(a)).map((w) => w.toLowerCase());
 const files = readdirSync('node_modules/@yggi/cells/examples')
   .filter((f) => f.endsWith('.md'))
@@ -47,7 +47,8 @@ const render = (file) => {
   // (the example's text as cells reads its file: frontmatter, its lockfile, its cells block)
   const text = readFileSync(`node_modules/@yggi/cells/examples/${file}`, 'utf8');
   const source = Object.values(EXAMPLES).find((x) => x.file === text)?.source ?? text;
-  const r = compileSource(source, { SAMPLE_RATE: 44100, A4: 440 }, { resolve: resolveSeed });
+  // (at its file's trim, as the page plays and exports it: cells #1215)
+  const r = compileSource(source, { SAMPLE_RATE: 44100, A4: 440 }, { resolve: resolveSeed, trim: pieceMeta(text)?.trim ?? 1 });
   const audio = pieceAudio(r, codeShifts(r), { seconds: secs, sampleRate: 44100 });
   const hash = createHash('sha1');
   for (const d of audio.mix) hash.update(Buffer.from(d.buffer, d.byteOffset, d.byteLength));
