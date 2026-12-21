@@ -54,7 +54,7 @@ midi-out  live 6e7c8337ac474169
 midi-knobs  live 06eac64c3d03cdaf
 lullaby  live 89e64f1ae870d231
 jazz  live 5457159bc4bcc329
-funk  live 8d7a5083d1d97e8f
+funk  live 7d016142c866c9ca
 drumtrack  live 9beb0b55afcd097b
 ending  live 1533b8a81ddafdb2
 ensemble  live 1dd698e1846f5eb8

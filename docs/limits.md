@@ -32,7 +32,7 @@ What Cell studio doesn't do yet or does with a catch, documented rather than tra
 
 ## A piece's uses
 
-- A `free()` in a used fragment (cells decision 054) isn't held by hand: Keep would write into a line the code doesn't have, so the graph's slider for it doesn't move (none of the seed library's fragments has one). Writing the cell's line into the piece (any edit of it) makes it the piece's own, and then it is held ([decision 038](decisions/038-use-groups.md)).
+- A `free()` in a used fragment is its copy's control (cells decision 143, point 7): Keep writes it on the copy's `from` line. One that line can't carry (a slider in a braid of several words, or in an attribute of a cell other than the copy's head) isn't held by hand, so its slider doesn't move. Writing the cell's line into the piece (any edit of it) makes it the piece's own, and then it is held ([decision 038](decisions/038-use-groups.md)).
 - A used cell's sheet edits its line written into the piece: the edit adds that line; an edit that changes nothing back (switched off, then on) leaves the line, word for word the used one, until it is deleted.
 
 ## Layout

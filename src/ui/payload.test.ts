@@ -40,6 +40,12 @@ describe('what a source sends at each step', () => {
     const db = at('&bar scan(1 1 1 1) step=120bpm\n&duck hold map=db loop=&bar/4 0 -6', 'duck')!;
     expect((db(1) as { v: number }).v).toBeCloseTo(0.501, 3);
   });
+  it('a rest in a line a sound parameter reads: a gap, not set there (cells #1252), not the range’s bottom', () => {
+    const v = at('&bar scan(1 1 1 1) step=120bpm\n&cut ramp loop=&bar/4 .2 ~ .8\n&a s=saw lpf=200..2000 * &cut\n&tune step=4n 0 2 4 &a', 'cut')!;
+    expect(v(0)).toEqual({ kind: 'level', v: 0.2 });
+    expect(v(1)).toBeUndefined();
+    expect(v(2)).toEqual({ kind: 'level', v: 0.8 });
+  });
   it('a moving piece’s swell, as the edge sheet shows it', () => {
     const v = at(EXAMPLES.moving.source, 'swell');
     expect(v).not.toBeNull();

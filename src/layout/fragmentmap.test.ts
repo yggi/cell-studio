@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AXES, catalogue, EMPTY_LAYER, EXAMPLES, STYLES } from '@yggi/cells';
-import { anchorOf, mapGraph, mapLayout } from './fragmentmap';
+import { anchorOf, areaOf, mapGraph, mapLayout } from './fragmentmap';
 
 const graph = mapGraph();
 const [X, Y] = [AXES[0]!.name, AXES[1]!.name];
@@ -33,6 +33,53 @@ describe('the fragment map', () => {
     expect(g.nodes.some((n) => n.key === 'p:saved:taking')).toBe(true);
     // (and the examples: each in, or said)
     expect(graph.nodes.filter((n) => n.kind === 'piece').length + graph.unplaced.length).toBe(Object.keys(EXAMPLES).length);
+  });
+
+  it("gives a style its area, and a piece placed at a style that area's reach (cells decisions 132, 145)", () => {
+    // (every preset style with a reach carries it; one written as a point has none)
+    for (const s of STYLES) expect(graph.nodes.find((n) => n.key === `s:${s.id}`)?.reach).toEqual(s.reach);
+    expect(STYLES.some((s) => s.reach)).toBe(true);
+    expect(STYLES.some((s) => !s.reach)).toBe(true);
+    // (Pop's example, `* from style=&synthPop`, is found anywhere in Synth-pop's area: its point carries that reach)
+    const synthPop = STYLES.find((s) => s.id === 'synthPop')!;
+    const piece = graph.nodes.find((n) => n.key === 'p:example:pop')!;
+    expect(piece.points).toEqual([expect.objectContaining({ point: synthPop.point, reach: synthPop.reach })]);
+  });
+
+  it("draws a style's area and its blend, one reach past the edge, in the map's square; none for a point", () => {
+    const pop = graph.nodes.find((n) => n.key === 's:pop')!;
+    const s = STYLES.find((x) => x.id === 'pop')!;
+    const span = (axis: string) => AXES.find((a) => a.name === axis)!.range;
+    const unit = (axis: string, v: number) => (v - span(axis)[0]) / (span(axis)[1] - span(axis)[0]);
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const area = areaOf(pop, X, Y)!;
+    expect(area.inner.x0).toBeCloseTo(clamp(unit(X, s.point[X]! - s.reach![X]!)));
+    expect(area.inner.x1).toBeCloseTo(clamp(unit(X, s.point[X]! + s.reach![X]!)));
+    expect(area.inner.y0).toBeCloseTo(clamp(unit(Y, s.point[Y]! - s.reach![Y]!)));
+    expect(area.inner.y1).toBeCloseTo(clamp(unit(Y, s.point[Y]! + s.reach![Y]!)));
+    // (the blend reaches one reach further on each side, kept in the square)
+    expect(area.outer.x0).toBeCloseTo(clamp(unit(X, s.point[X]! - 2 * s.reach![X]!)));
+    expect(area.outer.y1).toBeCloseTo(clamp(unit(Y, s.point[Y]! + 2 * s.reach![Y]!)));
+    for (const r of [area.inner, area.outer]) for (const v of [r.x0, r.x1, r.y0, r.y1]) expect(v >= 0 && v <= 1).toBe(true);
+    // (a style written as a point has no area; neither has a fragment)
+    const point = STYLES.find((x) => !x.reach)!;
+    expect(
+      areaOf(
+        graph.nodes.find((n) => n.key === `s:${point.id}`)!,
+        X,
+        Y,
+      ),
+    ).toBeNull();
+    expect(
+      areaOf(
+        graph.nodes.find((n) => n.kind === 'fragment')!,
+        X,
+        Y,
+      ),
+    ).toBeNull();
+    // (an axis the style writes no reach on is a line across the other: no width there)
+    const flat = areaOf({ ...pop, reach: { [X]: s.reach![X]! } }, X, Y)!;
+    expect(flat.inner.y0).toBeCloseTo(flat.inner.y1);
   });
 
   it('marks a fragment the person filed as their own, and only that one (#626)', () => {
