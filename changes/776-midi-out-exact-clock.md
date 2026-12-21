@@ -1,0 +1,2 @@
+### Fixed
+- **MIDI out's first notes no longer step** (#776): since the switch to cells' live player, the notes sent in the first moments after Play were timed by an estimate of where the player is heard that ran up to 30 ms early, and the notes after it stepped back by that much when the worklet's own clock came in (a MIDI clock tick could be lost with it). MIDI out now waits for the worklet's clock before it sends. Saved `.cells` pieces are unchanged.
