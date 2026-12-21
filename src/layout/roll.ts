@@ -159,7 +159,7 @@ export function remove(roll: Roll, step: number, row: number): Roll {
 }
 
 /** How long the column starting at `start` may be: up to the next column (lengthening never eats a note). */
-export function room(roll: Roll, start: number): number {
+function room(roll: Roll, start: number): number {
   const next = roll.columns.find((c) => c.start > start);
   return next ? next.start - start : Infinity;
 }
