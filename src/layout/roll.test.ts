@@ -3,7 +3,25 @@ import { compilePiece } from '../compile';
 import { declWords, setBraid } from '@yggi/cells/edit';
 import { codeShifts, EXAMPLES, parse } from '@yggi/cells';
 import { playedCells } from '@yggi/cells/inspect';
-import { frameOf, freeBraidOf, fromBraid, ghostsOf, MAX_ROWS, readBraid, remove, resize, rolls, rowRange, rowsFor, tableOf, tooWide, toBraid, toggle, type Roll } from './roll';
+import {
+  applyEdit,
+  frameOf,
+  freeBraidOf,
+  fromBraid,
+  ghostsOf,
+  MAX_ROWS,
+  readBraid,
+  remove,
+  resize,
+  rolls,
+  rowRange,
+  rowsFor,
+  tableOf,
+  tooWide,
+  toBraid,
+  toggle,
+  type Roll,
+} from './roll';
 
 const roll = (text: string): Roll => {
   const r = readBraid(text.split(' ').filter(Boolean));
@@ -155,6 +173,15 @@ describe('editing in the roll', () => {
     expect(write(resize(roll('0 ~ ~ 4'), 0, 9))).toBe('0@3 4');
     expect(write(resize(roll('0 2'), 1, 3))).toBe('0 2@3');
     expect(write(resize(roll('0@3 4'), 0, 1))).toBe('0 ~@2 4');
+  });
+
+  it('a step grid’s edits: set makes a note (into the chord starting there) and holds its column, clear takes it away', () => {
+    expect(write(applyEdit(roll('0 ~ ~ 4'), { kind: 'set', row: 2, step: 1, length: 1 }))).toBe('0 2 ~ 4');
+    expect(write(applyEdit(roll('0 ~ ~ 4'), { kind: 'set', row: 2, step: 0, length: 3 }))).toBe('[0,2]@3 4');
+    expect(write(applyEdit(roll('0 ~ ~ 4'), { kind: 'set', row: 0, step: 0, length: 9 }))).toBe('0@3 4');
+    expect(write(applyEdit(roll('0@4 2'), { kind: 'set', row: 3, step: 2, length: 2 }))).toBe('0@2 3@2 2');
+    expect(write(applyEdit(roll('[0,4]@2 2'), { kind: 'clear', row: 4, step: 0 }))).toBe('0@2 2');
+    expect(write(applyEdit(roll('0 2'), { kind: 'clear', row: 5, step: 0 }))).toBe('0 2');
   });
 
   it('rewrites the cell’s line through edit.setBraid, attributes and comment kept', () => {
