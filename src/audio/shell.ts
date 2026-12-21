@@ -105,6 +105,7 @@ export class ShellPlayer implements LiveSource {
   /** The same, exactly, where the worklet last said where it stood (`stats().clock`): asked twice a second. */
   private exact: number | null = null;
   private exactAskedAt = -Infinity;
+  private exactAsking = false;
   /** Periods heard: what the smoke test reads as windows played (`engineStats`). */
   private periods = 0;
   private readings = new Map<string, ShellTapReading>();
@@ -301,11 +302,16 @@ export class ShellPlayer implements LiveSource {
   private offset(): number | null {
     const live = this.live;
     const now = typeof performance === 'undefined' ? 0 : performance.now();
-    if (live && now - this.exactAskedAt > 500) {
+    // (asked at once while there is none yet, as MIDI out waits for it: one question at a time)
+    if (live && !this.exactAsking && (this.exact === null || now - this.exactAskedAt > 500)) {
       this.exactAskedAt = now;
-      void live.stats().then((st) => {
-        if (st.clock && this.live === live) this.exact = (st.clock.frame - st.clock.context) / live.sampleRate;
-      });
+      this.exactAsking = true;
+      void live
+        .stats()
+        .then((st) => {
+          if (st.clock && this.live === live) this.exact = (st.clock.frame - st.clock.context) / live.sampleRate;
+        })
+        .finally(() => (this.exactAsking = false));
     }
     return this.exact ?? (this.offsets.length ? Math.max(...this.offsets) : null);
   }
@@ -342,13 +348,18 @@ export class ShellPlayer implements LiveSource {
     return (this.live?.context as AudioContext | undefined) ?? null;
   }
 
-  /** MIDI out: the plan's windows up to MIDI_LEAD past what is heard (`heard`, the player's second), each on the context's clock where it is made. */
+  /**
+   * MIDI out: the plan's windows up to MIDI_LEAD past what is heard (`heard`, the player's second), each on the context's
+   * clock where it is made. Only by the worklet's own clock (`exact`): the periods' estimate runs up to a period behind
+   * until a second of them is in, and a note sent by it steps by up to 30 ms when the exact one comes (#776).
+   */
   private sendMidi(heard: number): void {
     const sink = this.sink;
     const run = this.anchor;
     const T = this.context();
     const live = this.live;
-    const offset = this.offset();
+    this.offset();
+    const offset = this.exact;
     if (!sink || !run || !T || !live || this.midiAsked === null || offset === null) return;
     const until = this.pieceAt(heard + MIDI_LEAD);
     for (let from: number = this.midiAsked; from < until; from += MIDI_WINDOW) {
