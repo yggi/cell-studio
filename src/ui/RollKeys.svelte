@@ -4,7 +4,7 @@
    * cell-ui's `Keys` down a roll (its decision 011: a finger each, a finger sliding striking each key it crosses, the
    * arrows moving between keys, every key let go when the column goes, so no note is left sounding). A key reports
    * press and release (a live note on the cell's voice, through `studio.keys`) and lights while held; each wears its
-   * row's colour as a dot, in the keys' colours the dock's keys wear (`--cell-ui-key-*`, app.css).
+   * row's colour as a dot, in the roll's own surfaces rather than a piano's (`--cell-ui-key-*` mapped here).
    */
   import { Keys, keysDown } from '@yggi/cell-ui/widgets';
   import type { Struck } from '@yggi/cell-ui/ui';
@@ -45,8 +45,13 @@
 </div>
 
 <style>
+  /* the roll's own surfaces: a row's key in the sheet's ground, a black key's darker, its name in the text's ink */
   .roll-keys {
     display: flex;
     flex: none;
+    --cell-ui-key-white: var(--surface-2);
+    --cell-ui-key-black: var(--code-bg);
+    --cell-ui-key-name: var(--text);
+    --cell-ui-key-name-black: var(--text);
   }
 </style>
