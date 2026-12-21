@@ -377,6 +377,22 @@ describe('Piece: a piece that uses a fragment (cells decision 054)', () => {
     p.code = USES;
     expect(events()).toBe(before);
   });
+
+  it("holds a template's slider as its copy's control, and keeps it on the copy's from line (cells decision 143, point 7)", () => {
+    const LANE = '&bar meter("4/4") step=120bpm\n&bd s=white\n&kick from lane(voice=&bd)';
+    const p = new Piece(LANE);
+    expect(p.result.diagnostics).toEqual([]);
+    const notes = p.program.cells.get('kick_notes')!.frees.find((f) => f.key === 'braid')!;
+    const shift = p.program.cells.get('kick_shift')!.frees[0]!;
+    p.hold(notes, '0 ~ 0 ~');
+    p.hold(shift, 5);
+    // (it plays, and the code is as written until kept)
+    expect(p.held.size).toBe(2);
+    expect(p.code).toBe(LANE);
+    p.keep();
+    expect(p.code.split('\n')[2]).toBe('&kick from lane(voice=&bd, shift=free(5, -48..48), notes=free(0 ~ 0 ~))');
+    expect(p.result.diagnostics).toEqual([]);
+  });
 });
 
 describe('Piece: a fragment opened (#623)', () => {

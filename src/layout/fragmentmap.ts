@@ -21,8 +21,8 @@
  * - **The square.** Every node stays within the square of the two axes' ranges, its whole disc inside.
  */
 import { forceCollide, forceSimulation, type SimulationNodeDatum } from 'd3-force';
-import { AXES, catalogue, type CatalogueEntry, EXAMPLES, type Reference, references, STYLES, type WeightedPoint } from '@yggi/cells';
-import { placeOf, styleNamesIn } from '@yggi/cells/repository';
+import { AXES, catalogue, type CatalogueEntry, EXAMPLES, type Reference, references, STYLES, type StylePoint, type WeightedPoint } from '@yggi/cells';
+import { placeOf, styleAreasIn, styleNamesIn } from '@yggi/cells/repository';
 import { SEED_FILES } from '@yggi/cells/library';
 
 interface MapNode {
@@ -33,6 +33,8 @@ interface MapNode {
   /** Where its points put it in style space: a fragment's association, a piece's declared place (`* from style=…`,
    * cells' `placeOf`), a preset style's point. None: nothing holds it. */
   readonly points?: readonly WeightedPoint[];
+  /** A preset style's reach on each axis it writes one on: its area, its point ± the reach (cells decisions 108, 132). */
+  readonly reach?: StylePoint;
   /** A fragment's first facet. */
   readonly facet?: string;
   /** A fragment the person filed (a learned layer's, no file of the seed's: #626). */
@@ -51,8 +53,9 @@ export interface MapPiece {
 }
 /** Every example, as the map's pieces. */
 export const EXAMPLE_PIECES: readonly MapPiece[] = Object.entries(EXAMPLES).map(([key, e]) => ({ id: `example:${key}`, source: e.source }));
-// (the preset styles by name, as a piece's `style=&funk` names them)
+// (the preset styles by name, as a piece's `style=&funk` names them, and their areas, which a name carries: decision 132)
 const STYLE_NAMES = styleNamesIn(SEED_FILES);
+const STYLE_AREAS = styleAreasIn(SEED_FILES);
 
 /**
  * A piece's nodes and edges: its meeting points, and its edges to what it takes. `parts`: the parts this piece gives as a
@@ -114,7 +117,7 @@ export function mapGraph(entries: readonly CatalogueEntry[] = catalogue(), piece
   for (const p of pieces) {
     // (an example's parts are its own fragments, `kinderlied/twinkle`: by the key the catalogue names its document)
     const key = p.id.slice(p.id.indexOf(':') + 1);
-    const place = p.source ? (placeOf(p.source, { styles: STYLE_NAMES })?.association ?? []) : [];
+    const place = p.source ? (placeOf(p.source, { styles: STYLE_NAMES, areas: STYLE_AREAS })?.association ?? []) : [];
     const before = edges.length;
     const mine: MapNode[] = [];
     const parts = new Map(entries.flatMap((e) => (p.id.startsWith('example:') && e.part?.document === key ? [[`&${e.part.head}`, `f:${e.id}`] as const] : [])));
@@ -125,7 +128,8 @@ export function mapGraph(entries: readonly CatalogueEntry[] = catalogue(), piece
     }
     nodes.push({ key: `p:${p.id}`, kind: 'piece', label: p.id, ...(place.length ? { points: place } : {}) }, ...mine);
   }
-  for (const s of STYLES) nodes.push({ key: `s:${s.id}`, kind: 'style', label: s.name, points: [{ point: s.point, weight: 1 }] });
+  // (a landmark is held at its point, its area drawn round it, not read as its points' reach)
+  for (const s of STYLES) nodes.push({ key: `s:${s.id}`, kind: 'style', label: s.name, points: [{ point: s.point, weight: 1 }], ...(s.reach ? { reach: s.reach } : {}) });
   const seen = new Set<string>();
   return { nodes, edges: edges.filter(([a, b]) => a !== b && !seen.has(`${a}|${b}`) && !!seen.add(`${a}|${b}`)), unplaced };
 }
@@ -152,6 +156,40 @@ export function anchorOf(entry: Pick<CatalogueEntry, 'association'>, axis: strin
   const reach = Math.sqrt(named.reduce((s, p) => s + p.weight * (p.reach?.[axis] ?? 0) ** 2, 0) / w);
   const certainty = Math.min(1, w / entry.association.length) * Math.max(0, 1 - Math.hypot(sd, reach) / ((hi - lo) / 2));
   return { at: (at - lo) / (hi - lo), certainty };
+}
+
+/** A box in the map's unit square (x right, y up). */
+export interface Box {
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+
+/**
+ * A preset style's area on two axes, in the map's unit square: `inner`, its point ± its reach, where a query finds what
+ * is placed at the style at no distance; `outer`, one reach further, where cells' blend (decision 145, an ease-out of
+ * how far past the edge, in reaches) has reached the whole centre distance. An axis the style writes no reach on has no
+ * width there. Null for a node with no reach on either axis: a fragment, a piece, a style written as a point.
+ */
+export function areaOf(node: Pick<MapNode, 'points' | 'reach'>, xAxis: string, yAxis: string): { inner: Box; outer: Box } | null {
+  const point = node.points?.[0]?.point;
+  if (!node.reach || !point || (!node.reach[xAxis] && !node.reach[yAxis])) return null;
+  const side = (axis: string, k: number): readonly [number, number] => {
+    const a = AXES.find((x) => x.name === axis);
+    const c = point[axis];
+    if (!a || typeof c !== 'number') return [0, 1];
+    const [lo, hi] = a.range;
+    const r = (node.reach?.[axis] ?? 0) * k;
+    const unit = (v: number) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+    return [unit(c - r), unit(c + r)];
+  };
+  const box = (k: number): Box => {
+    const [x0, x1] = side(xAxis, k);
+    const [y0, y1] = side(yAxis, k);
+    return { x0, x1, y0, y1 };
+  };
+  return { inner: box(1), outer: box(2) };
 }
 
 /** A node as laid out: in a unit square (x right, y up), with its radius (as a share of the square) and its anchors. */

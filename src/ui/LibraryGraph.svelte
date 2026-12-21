@@ -19,7 +19,7 @@
   import FragmentsCell from './FragmentsCell.svelte';
   import { clusterDisc } from '../layout/clusters';
   import { matches, type Entry } from './entries';
-  import type { MapGraph, Placed } from '../layout/fragmentmap';
+  import { areaOf, type Box, type MapGraph, type Placed } from '../layout/fragmentmap';
   import { FACETS } from '../references';
   import { facetColour } from './theme';
 
@@ -317,6 +317,19 @@
   );
   const lit = (e: Entry) => (!tag || e.tags.includes(tag)) && shown.has(e.id) && (mix < 1 || (kinds.piece && facet === null));
   // ---- the style map's own: its fragments, meeting points and landmarks, its ties, its frame and its names
+  // (the preset styles' areas on the two axes shown, and a box of the unit square in pixels, as `styleAt` spreads it)
+  const styleAreas = $derived(
+    style
+      ? style.placed.flatMap((p) => {
+          const a = p.node.kind === 'style' ? areaOf(p.node, style.axes[0], style.axes[1]) : null;
+          return a ? [{ key: p.node.key, ...a }] : [];
+        })
+      : [],
+  );
+  const mapBox = (b: Box) => {
+    const [w, h] = [styleBox.w - 2 * SM, styleBox.h - 2 * SM];
+    return { x: px(SM + b.x0 * w), y: px(SM + (1 - b.y1) * h), w: Math.max(1, px((b.x1 - b.x0) * w)), h: Math.max(1, px((b.y1 - b.y0) * h)) };
+  };
   const styleOnly = $derived((style?.placed ?? []).filter((p) => p.node.kind !== 'piece'));
   const styleLit = (p: Placed): boolean => {
     if (p.node.kind === 'style') return true;
@@ -566,6 +579,14 @@
             <text x={fx + fw} y={fy + fh + 14} class="end right">{axisOf(style.axes[0]).ends[1]}</text>
             <text x={fx - 6} y={fy + fh} class="end" transform="rotate(-90 {fx - 6} {fy + fh})">{axisOf(style.axes[1]).ends[0]}</text>
             <text x={fx - 6} y={fy} class="end right" transform="rotate(-90 {fx - 6} {fy})">{axisOf(style.axes[1]).ends[1]}</text>
+            <!-- the preset styles' areas (cells decision 132) and, faint round each, the blend to one reach past its
+                 edge (decision 145): drawn under everything else -->
+            {#each styleAreas as a (a.key)}
+              {@const o = mapBox(a.outer)}
+              {@const n = mapBox(a.inner)}
+              <rect class="blend" x={o.x} y={o.y} width={o.w} height={o.h} rx="6" />
+              <rect class="area" x={n.x} y={n.y} width={n.w} height={n.h} rx="4" />
+            {/each}
             {#if mix === 1}
               {#each style.graph.edges as [a, b], i (i)}
                 {@const p = pos(a)}
@@ -928,6 +949,18 @@
   }
   .end.right {
     text-anchor: end;
+  }
+  rect.area {
+    fill: var(--accent);
+    fill-opacity: 0.08;
+    stroke: var(--accent);
+    stroke-opacity: 0.35;
+    stroke-dasharray: 3 2;
+  }
+  rect.blend {
+    fill: var(--accent);
+    fill-opacity: 0.03;
+    stroke: none;
   }
   line.tie {
     stroke: var(--line);

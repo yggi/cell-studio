@@ -281,12 +281,15 @@ export class Piece {
     return !!origin?.length && origin[0]!.line !== span.line;
   }
   /**
-   * Move a free(…) value by hand: it plays, and the code keeps what's written until `keep`. Not a used fragment's: Keep
-   * would write into a line the code doesn't have (none of the seed library's has one: docs/limits.md).
+   * Move a free(…) value by hand: it plays, and the code keeps what's written until `keep`. A used fragment's is a
+   * control of its copy (cells decision 143, point 7): Keep writes it on the copy's `from` line (`withHeld`). One that
+   * line can't carry (a slider in a braid of several words, an attribute of a cell but a head's) isn't held: Keep
+   * would lose it (docs/limits.md).
    */
   hold(spec: Pick<FreeSpec, 'span'>, v: number | string): void {
     const i = freeIndex(this.program, spec);
-    if (i < 0 || this.midi || this.readOnly || this.#given(spec.span)) return;
+    if (i < 0 || this.midi || this.readOnly) return;
+    if (this.#given(spec.span) && (!this.result.ok || withHeld(this.#code, this.result, new Map([[i, v]])) === this.#code)) return;
     this.held = new Map(this.held).set(i, v);
   }
   /** Write what's held into the code: everything, or one free(…) (a braid's take, from its sheet). */
