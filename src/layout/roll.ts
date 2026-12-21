@@ -159,7 +159,7 @@ export function remove(roll: Roll, step: number, row: number): Roll {
 }
 
 /** How long the column starting at `start` may be: up to the next column (lengthening never eats a note). */
-export function room(roll: Roll, start: number): number {
+function room(roll: Roll, start: number): number {
   const next = roll.columns.find((c) => c.start > start);
   return next ? next.start - start : Infinity;
 }
@@ -170,6 +170,21 @@ export function resize(roll: Roll, start: number, len: number): Roll {
   if (!at) return roll;
   const n = Math.max(1, Math.min(Math.round(len), room(roll, start)));
   return sorted([...roll.columns.filter((c) => c !== at), { ...at, len: n }], roll.length);
+}
+
+/** An edit the roll is asked for, as a step grid asks it (cell-ui's `StepEdit`): a note set on from `step`, held `length`, or the note starting there cleared. */
+export type RollEdit =
+  { readonly kind: 'set'; readonly row: number; readonly step: number; readonly length: number } | { readonly kind: 'clear'; readonly row: number; readonly step: number };
+
+/**
+ * An edit applied as the roll's columns take it: `set` adds the note where none starts there (to the chord starting
+ * there, or as a step of its own, `toggle`) and holds its column `length` (`resize`: a chord's notes together, never
+ * into the next column); `clear` takes the note away (`remove`).
+ */
+export function applyEdit(roll: Roll, e: RollEdit): Roll {
+  if (e.kind === 'clear') return remove(roll, e.step, e.row);
+  const at = roll.columns.find((c) => c.start === e.step);
+  return resize(at?.rows.includes(e.row) ? roll : toggle(roll, e.step, e.row), e.step, e.length);
 }
 
 // ------------------------------------------------------------------ the frame (x) and the rows (y)
