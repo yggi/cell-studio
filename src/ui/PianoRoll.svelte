@@ -209,7 +209,7 @@
             {share}
             {heard}
             keys="none"
-            name={(v) => rows.find((r) => r.value === v)?.label ?? String(v)}
+            name={(v: number) => rows.find((r) => r.value === v)?.label ?? String(v)}
             {describe}
             onedit={edit}
             commit="release"
