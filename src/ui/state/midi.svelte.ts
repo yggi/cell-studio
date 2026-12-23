@@ -510,8 +510,8 @@ export class Midi implements NoteSink {
     return this.sending || this.inPortId !== 'none';
   }
 
-  /** Is there anything for All notes off to reach: an output plugged in? */
-  get canPanic(): boolean {
+  /** Is an output plugged in, for the notes (NoteSink) or All notes off to reach? */
+  get plugged(): boolean {
     return this.#outputs.some((_, i) => this.portOf(i + 1));
   }
 
@@ -1095,7 +1095,7 @@ export class Midi implements NoteSink {
   /** The player stopped (NoteSink): All notes off now, and a note-off for each note still held; nothing later, so a resume or a seek isn't cut. */
   stop(T: AudioContext): void {
     this.#context = T;
-    const clock = this.canPanic ? contextClock(T) : null;
+    const clock = this.plugged ? contextClock(T) : null;
     for (const [key, lane] of this.#lanes)
       if (clock && this.portOf(this.#portNumber(key))) {
         const toDevice = this.#toDevice(key, clock.toDeviceMs);

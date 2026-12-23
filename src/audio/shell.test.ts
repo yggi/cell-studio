@@ -22,13 +22,13 @@ const fake = {
   onsets: () => [],
   /** The worklet's clock: the player's frame less the context's, 9 s, where a test sets it. */
   clock: null as { frame: number; context: number } | null,
-  stats: async () => ({ clock: fake.clock }),
+  stats: async () => ({ clock: fake.clock, rendered: 97536 }),
   close: async () => void calls.push(['close']),
   load: async (code: string, at?: number, how?: object) => (
     calls.push(how && 'fed' in how ? ['load', how, code, at] : ['load', how ?? null]),
     { ok: true, diagnostics: [], at: 2, ...(how && 'from' in how ? { from: (how as { from: number }).from } : {}) }
   ),
-  play: async () => (calls.push(['play']), { ok: true, frame: 96000 }),
+  play: async (at?: number) => (calls.push(at === undefined ? ['play'] : ['play', at]), { ok: true, frame: at === undefined ? 96000 : Math.round(at * 48000) }),
   pause: async () => (calls.push(['pause']), { ok: true, frame: 144000 }),
   tap: async (source: string, ask?: object) => (calls.push(['tap', source, ask ?? null]), { ok: !source.startsWith('voice:mixer') }),
   untap: async () => ({ ok: true }),
@@ -108,6 +108,29 @@ describe("cells' live player, as the app plays it (#755)", () => {
     expect(transportClock.state).toBe('playing');
   });
 
+  it('with a MIDI output plugged in, starts 0.1 s past what is rendered and sends the first window at once, ahead of its time (#780)', async () => {
+    // (the context is at 1 s, the player heard at 2 s, rendered to 2.032 s)
+    fake.clock = { frame: 96_000, context: 48_000 };
+    const p = make();
+    const played = '&bar meter("4/4") step=120bpm\n&tune step=8n 0 2 4 7\n&lead s=saw loop=C4\n&out map=sample [&tune * &lead * .5]\n';
+    const r = compilePiece(played, { SAMPLE_RATE: 48000, A4: 440 });
+    p.load(plan(r, codeShifts(r)), { code: played });
+    const play = vi.fn();
+    p.sink = { plugged: true, play, stop: () => {} };
+    await p.start(0);
+    expect(calls.at(-1)).toEqual(['play', 2.132]);
+    expect(play).toHaveBeenCalled();
+    const [, events] = play.mock.calls[0]! as [unknown, { at: number }[]];
+    // (its first note at the context's 1.132 s: 0.132 s ahead of it)
+    expect(events[0]!.at).toBeCloseTo(1.132, 6);
+    p.stop();
+    // (no output plugged in: Play is as soon as it can be)
+    calls.length = 0;
+    p.sink = { plugged: false, play, stop: () => {} };
+    await p.start(0);
+    expect(calls.at(-1)).toEqual(['play']);
+  });
+
   it('sends a key in semitones from C4 and its velocity over 127, and lets it go on the same key', async () => {
     const p = make();
     const id = p.press('lead', 440, 127);
@@ -119,7 +142,27 @@ describe("cells' live player, as the app plays it (#755)", () => {
     expect(press![1]).toBe('lead');
     expect(press![2]).toBeCloseTo(9, 3);
     expect(press![3]).toBe(1);
-    expect(release).toEqual(['release', 'lead', press![2]]);
+    expect(release).toEqual(['release', 'lead', press![2], undefined]);
+  });
+
+  it('says what is being rendered, and lays a press and a release at a second of it (#784)', async () => {
+    const p = make();
+    expect(p.rendering()).toBeNull();
+    fake.clock = { frame: 480_000, context: 48_000 };
+    await p.start(3);
+    await settle();
+    // (the context's 1 s is the player's 10 s, rendered a ring ahead; the piece's 3 s fell on its 2 s)
+    p.rendering();
+    await settle();
+    const now = p.rendering()!;
+    expect([now.at, now.piece]).toEqual([expect.closeTo(10.032, 6), expect.closeTo(11.032, 6)]);
+    const id = p.press('lead', 440, 127, 10.1);
+    await settle();
+    p.release(id, 10.2);
+    await settle();
+    expect(calls.filter((c) => c[0] === 'press' || c[0] === 'release').map((c) => c.at(-1))).toEqual([10.1, 10.2]);
+    p.pause();
+    expect(p.rendering()!.piece).toBeNull();
   });
 
   it('lays each hand on the shell: strike, damp, bow, and once awake grab and scrub', async () => {

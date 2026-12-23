@@ -43,6 +43,12 @@ const OFFSETS_KEPT = 30;
 /** MIDI out's windows (code seconds), and how far ahead of what is heard they are sent (seconds). */
 const MIDI_WINDOW = 0.25;
 const MIDI_LEAD = 0.3;
+/**
+ * How long Play waits before the piece's first frame while MIDI out has an output (seconds), so the first notes go out ahead of
+ * their time (#780); and the longest it waits for the worklet to say where it stands, without which none are sent (ms).
+ */
+const MIDI_START = 0.1;
+const CLOCK_WAIT = 250;
 /** C4, the key `press` counts its semitones from. */
 const C4 = 261.6256;
 /** How many of the latest bars a feed laid are kept (`barsLaid`): minutes of them, for measuring from outside. */
@@ -76,6 +82,8 @@ interface Tap {
 interface Anchor {
   player: number;
   piece: number;
+  /** Where Play starts, in the piece's seconds: heard standing there until its first frame is. */
+  from?: number;
 }
 
 export class ShellPlayer implements LiveSource {
@@ -318,7 +326,7 @@ export class ShellPlayer implements LiveSource {
 
   private pieceAt(player: number): number {
     const run = this.anchor;
-    return run ? Math.max(0, run.piece + (player - run.player)) : this.standsAt;
+    return run ? Math.max(run.from ?? 0, run.piece + (player - run.player)) : this.standsAt;
   }
 
   /** The views' clock: where the piece is heard, the onsets the probe took, and taps no view reads any more closed. */
@@ -389,16 +397,37 @@ export class ShellPlayer implements LiveSource {
     const live = await this.wake();
     const at = Math.max(0, from);
     let player: number | null;
-    if (this.placed && Math.abs(at - this.standsAt) < 1e-6 && this.code === this.sent) player = (await live.play()).frame / live.sampleRate;
+    if (this.placed && Math.abs(at - this.standsAt) < 1e-6 && this.code === this.sent) player = await this.play(live);
     else if (this.code === null || (await this.send(live, this.code, { paused: true, from: at })) === null) player = null;
     // (a load while paused stands where it takes over, decision 138: a seek is a load standing there, then Play)
-    else player = (await live.play()).frame / live.sampleRate;
+    else player = await this.play(live);
     if (player === null) return;
-    this.anchor = { player, piece: at };
+    this.anchor = { player, piece: at, from: at };
     this.midiFrom = at;
     this.midiAsked = Math.round(at * 4) / 4;
     this.placed = true;
     this.move('play');
+    // (at once, not on the next tick, which comes up to 40 ms later: #780)
+    if (this.sink?.plugged) {
+      const now = this.heardNow();
+      if (now !== null) this.sendMidi(now);
+    }
+  }
+
+  /** The shell playing from now, or, while MIDI out has an output, MIDI_START past what it has rendered; the player's second it plays from. */
+  private async play(live: LivePlayer): Promise<number> {
+    let at: number | undefined;
+    if (this.sink?.plugged) {
+      const asked = performance.now();
+      let st = await live.stats();
+      while (!st.clock && performance.now() - asked < CLOCK_WAIT) {
+        await new Promise((done) => setTimeout(done, 5));
+        st = await live.stats();
+      }
+      if (st.clock) this.exact = (st.clock.frame - st.clock.context) / live.sampleRate;
+      at = st.rendered / live.sampleRate + MIDI_START;
+    }
+    return (await live.play(at)).frame / live.sampleRate;
   }
 
   /** Pause: the piece's clock stands still where it is heard; what rings rings on, and hands still work. */
@@ -556,20 +585,36 @@ export class ShellPlayer implements LiveSource {
 
   // the hands (decision 138): each lays hold through the shell, playing or not
 
-  press(voice: string, freq: number, velocity: number): number {
+  /**
+   * What is being rendered now, the player's second, and the piece's there while it plays (null standing): what a hand
+   * laid now falls on, and `at` of a press or a release counts from. Null until the shell is awake and has said where it is.
+   */
+  rendering(): { readonly at: number; readonly piece: number | null } | null {
+    const offset = this.offset();
+    if (!this.live || offset === null) return null;
+    const at = this.live.context.currentTime + offset + this.live.latency;
+    return { at, piece: this.anchor && this.playing ? this.pieceAt(at) : null };
+  }
+
+  /** Wake the shell with no sound: what plays through `rendering` waits for it. */
+  ready(): void {
+    void this.wake();
+  }
+
+  press(voice: string, freq: number, velocity: number, at?: number): number {
     this.touch();
     const id = ++this.lastKey;
     const key = 12 * Math.log2(freq / C4);
     this.keys.set(id, { voice, key });
     if (this.live) this.pressedAt.set(voice, this.live.context.currentTime);
-    void this.wake().then((live) => live.press(voice, key, Math.min(1, Math.max(0, velocity / 127))));
+    void this.wake().then((live) => live.press(voice, key, Math.min(1, Math.max(0, velocity / 127)), at));
     return id;
   }
-  release(id: number): void {
+  release(id: number, at?: number): void {
     const k = this.keys.get(id);
     if (!k) return;
     this.keys.delete(id);
-    void this.wake().then((live) => live.release(k.voice, k.key));
+    void this.wake().then((live) => live.release(k.voice, k.key, at));
   }
   strike(name: string, x: number, index?: number): void {
     this.touch();

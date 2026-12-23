@@ -49,6 +49,8 @@ export interface BarLaid {
 
 /** Where the notes played also go (MIDI out, #205): each window's notes and MIDI clock ticks (#206), retimed onto the audio clock, and the stops. */
 export interface NoteSink {
+  /** Whether an output is there for the notes to reach. */
+  readonly plugged: boolean;
   /** A window's notes and clock ticks (seconds on `context`'s clock) and where that window ends: nothing later starts before it. */
   play(context: AudioContext, events: readonly Played[], until: number, ticks: ClockTicks | null): void;
   /** Stopped now: what was sent ahead and is still held is let go, and nothing later is sent that could cut a resume. */

@@ -90,7 +90,7 @@
         onconnect={() => midi.connect()}
         onrefresh={() => midi.refresh()}
         onpanic={() => midi.panic()}
-        canPanic={midi.canPanic}
+        canPanic={midi.plugged}
       />
       {#if midi.problems.length}
         <ul class="problems" role="alert" aria-label="MIDI problems">

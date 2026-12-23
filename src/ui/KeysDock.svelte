@@ -4,7 +4,7 @@
    * the armed cell, *Pads* the piece's kit on its kit channel, both through `studio.keys` (the path MIDI in and the computer
    * keys take; nothing new sounds). The armed cell's name sits on it, and choosing another there is the MIDI page's
    * *Play with*. The keys shift by octaves; velocity from where a key is struck or fixed; a sustain button is the
-   * pedal. Open or not, and its tab, are kept in this browser (`state/dock.svelte.ts`). Mounted only while open: closed,
+   * pedal, and a processor the keys go through (#784) puts its controls in a row above them. Open or not, and its tab, are kept in this browser (`state/dock.svelte.ts`). Mounted only while open: closed,
    * it costs nothing.
    */
   import { onDestroy } from 'svelte';
@@ -14,6 +14,8 @@
   import { keyName, keyRange, octavesFor } from '@yggi/webmidi/core';
   import { Keys, Pads } from '@yggi/cell-ui/widgets';
   import { playKeys, playPads } from './onscreen';
+  import ProcessorControls from './ProcessorControls.svelte';
+  import { PROCESSOR_NAMES } from './state/processor.svelte';
 
   const { keys, dock, playback } = getStudio();
 
@@ -71,9 +73,17 @@
       >
         Velocity
       </button>
+      <label class="armed through" class:on={!!keys.processor.name} title="What the keys go through before the voice: a processor, in the piece's bar and tempo">
+        <span class="name">{keys.processor.name ?? 'Processor'}</span><span aria-hidden="true">▾</span>
+        <select aria-label="Processor" value={keys.processor.name ?? ''} onchange={(e) => keys.goThrough(PROCESSOR_NAMES.find((n) => n === e.currentTarget.value) ?? null)}>
+          <option value="">None: the keys as played</option>
+          {#each PROCESSOR_NAMES as n (n)}<option value={n}>{n}</option>{/each}
+        </select>
+      </label>
     {/if}
     <button class="x" onclick={() => (dock.open = false)} aria-label="Close the keys and pads">×</button>
   </div>
+  {#if dock.tab === 'keys' && keys.processor.name}<ProcessorControls processor={keys.processor} />{/if}
   <div class="body" bind:clientWidth={width}>
     {#if dock.tab === 'keys'}
       {#if width > 0}
@@ -158,6 +168,15 @@
     color: var(--accent);
     font: 700 14px var(--font-code);
     cursor: pointer;
+  }
+  .through {
+    color: var(--text-muted);
+    font: 600 13px var(--font-ui);
+  }
+  .through.on {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
   }
   .armed .name {
     overflow: hidden;
