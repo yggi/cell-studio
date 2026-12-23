@@ -26,6 +26,7 @@
       <option value="allow">Allow: as played (recorded with ♯ or ♭)</option>
       <option value="ignore">Ignore: it plays nothing</option>
     </select>
+    {#if keys.processor.name}<span class="note">The keys go through {keys.processor.name} (chosen in the keys dock), so this holds for what is recorded alone.</span>{/if}
   </label>
   <label class="check">
     <input type="checkbox" checked={keys.computer} onchange={(e) => (keys.computer = e.currentTarget.checked)} /> Play with the computer keys (A to L, W E T Y U O; 1 to 7 the kit)
@@ -56,6 +57,9 @@
     flex-direction: column;
     gap: 4px;
     font-weight: 600;
+  }
+  .note {
+    font-weight: normal;
   }
   .check {
     flex-direction: row;

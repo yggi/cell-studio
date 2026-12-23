@@ -14,7 +14,7 @@
 // and one that uses the General MIDI kit (cells decision 054), which sounds on Play.
 // Then fragments heard alone (#623): one opened from a piece and ◂ back to it, then one of each facet, heard offline.
 // Then MIDI out (#205): one piece played into a fake Web MIDI port, its note-ons checked against the plan's notes
-// (tools/smoke-midi.ts) each within 2 ms of its neighbour (a slow drift followed, and one step of a clock jump up to 50 ms); then the
+// (tools/smoke-midi.ts) each within 2 ms of its neighbour (a slow drift followed, and one step of a clock jump up to 50 ms) and each Play's first three sent before they are due; then the
 // tempo (a held free()) moved and Pause and Play again within the look-ahead (twice, the second at once), with no All notes off from either
 // cutting what plays, and no note left sounding. The MIDI clock (#206) is on: its ticks before the tempo moved are
 // checked against the meter's (2 ms, as the notes), and Start, Stop, Song Position and Continue in order, no tick while stopped.
@@ -367,6 +367,18 @@ const MIDI_PIECE = 'sailor';
       .map((m) => ({ channel: (m.data[0] & 15) + 1, note: m.data[1], ms: m.timestamp }))
       .sort((a, b) => a.ms - b.ms);
     const want = midiPlan.expectedNoteOns(MIDI_PIECE, secs + 2);
+    // each Play's first note-ons sent before they are due, so a port plays them where the built-in sound does (#780)
+    const ahead = (from) =>
+      sent
+        .filter((m) => (m.data[0] & 0xf0) === 0x90 && m.sentAt >= from)
+        .slice(0, 3)
+        .map((m) => m.timestamp - m.sentAt);
+    const [first, again] = [ahead(0), ahead(resumedAt)];
+    for (const [when, ms] of [
+      ['after Play', first],
+      ['after Play again', again],
+    ])
+      if (Math.min(...ms) < 0) problems.push(`the first note-ons ${when} were sent late (ms ahead: ${ms.map((x) => x.toFixed(1)).join(' ')})`);
     if (ons.length < 8) problems.push(`only ${ons.length} note-ons were sent`);
     const zero = ons.length ? ons[0].ms - want[0].at * 1000 : 0;
     const taken = new Set();
@@ -465,7 +477,7 @@ const MIDI_PIECE = 'sailor';
     if (clockSent.some((m, i) => i > 0 && m.timestamp < clockSent[i - 1].timestamp)) problems.push('clock messages sent out of order');
     const offs = sent.filter((m) => (m.data[0] & 0xf0) === 0x80).length;
     const all = sent.filter((m) => (m.data[0] & 0xf0) === 0x90).length;
-    note = `${ons.length} note-ons within ${worst.toFixed(3)} ms of each other${step ? ` (one step of ${step.toFixed(1)} ms, a clock jump followed)` : ''}; then 4 tempo moves, Pause and Play twice: ${all} note-ons, ${offs} note-offs, ${allOff.length} All notes off, none left sounding; clock: ${ticks.length} ticks within ${tickWorst.toFixed(3)} ms of each other, ${said.join(' ')}`;
+    note = `${ons.length} note-ons, the first ${Math.min(...first).toFixed(0)} ms ahead (${Math.min(...again).toFixed(0)} after Pause), within ${worst.toFixed(3)} ms of each other${step ? ` (one step of ${step.toFixed(1)} ms, a clock jump followed)` : ''}; then 4 tempo moves, Pause and Play twice: ${all} note-ons, ${offs} note-offs, ${allOff.length} All notes off, none left sounding; clock: ${ticks.length} ticks within ${tickWorst.toFixed(3)} ms of each other, ${said.join(' ')}`;
   } catch (e) {
     problems.push(String(e.message).split('\n')[0]);
   }

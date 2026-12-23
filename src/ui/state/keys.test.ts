@@ -72,6 +72,8 @@ function made(
     },
     release: (i) => void asked.push(`release ${i}`),
     onKeysCut: null,
+    rendering: () => null,
+    ready: () => {},
   };
   const hearers = new Set<Hearer>();
   // what thru sent, and to which output
@@ -467,7 +469,13 @@ describe('MIDI learn and the keys', () => {
     const piece = new Piece(SONG.replace('&bar step=4', '&bar step=free(4, 1..8)'));
     const asked: string[] = [];
     let id = 0;
-    const hands: Hands = { press: (_v, _f, vel) => (asked.push(`press ${++id} v${vel}`), id), release: (i) => void asked.push(`release ${i}`), onKeysCut: null };
+    const hands: Hands = {
+      press: (_v, _f, vel) => (asked.push(`press ${++id} v${vel}`), id),
+      release: (i) => void asked.push(`release ${i}`),
+      onKeysCut: null,
+      rendering: () => null,
+      ready: () => {},
+    };
     const hearers = new Set<Hearer>();
     const midi = {
       access: {} as MidiAccess,

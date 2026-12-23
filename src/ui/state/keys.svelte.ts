@@ -7,7 +7,9 @@ import { cellId } from '@yggi/cells/inspect';
 import type { CompileResult, Shifts } from '@yggi/cells';
 import { COMPUTER_KEY_MAP, DRUM_KEY_MAP, gmNotesFor, ignoreKeyEvent, parseMidiMessage, parseSustain, type DrumMap } from '@yggi/webmidi/core';
 import { storageKey } from '../../storageKey';
+import type { HeldKey } from '../../audio/through';
 import { KIT } from './patch';
+import { Processor, type ProcessorName } from './processor.svelte';
 
 const KEY = 'cell-studio:keys';
 
@@ -57,8 +59,11 @@ export interface KeyListener {
 
 /** The hands the keys play with (the Player): a held note on a voice, let go; told when Stop cuts them all. */
 export interface Hands {
-  press(voice: string, freq: number, velocity: number): number;
-  release(id: number): void;
+  press(voice: string, freq: number, velocity: number, at?: number): number;
+  release(id: number, at?: number): void;
+  /** What is being rendered now, the player's second and the piece's there (`ShellPlayer.rendering`): what a processor's notes are placed by. */
+  rendering(): { readonly at: number; readonly piece: number | null } | null;
+  ready(): void;
   onKeysCut: (() => void) | null;
 }
 
@@ -95,7 +100,8 @@ type Playing = { readonly program: CompileResult; readonly shifts: Shifts; reado
 
 /** A key down, or held by the pedal: what it plays. */
 interface Down {
-  readonly id: number;
+  /** The hand's id, or the key a processor is given: the processor sounds it (`Keys.processor`), not the key itself. */
+  readonly plays: number | HeldKey;
   readonly voice: string;
   readonly cell: string;
   /** The input it came from (under All inputs), or ''. */
@@ -174,10 +180,29 @@ export class Keys {
       const note = Number(at.slice(at.lastIndexOf(':') + 1));
       this.listener?.up(at, now());
       this.#thruOff(d);
-      this.#hands.release(d.id);
       this.#down.delete(at);
+      this.#letGo(d);
       this.held.delete(note);
     }
+  }
+
+  // a key taken off what is down lets go: its own note, or its place among the keys a processor is given
+  #letGo(d: Down): void {
+    if (typeof d.plays === 'number') this.#hands.release(d.plays);
+    else this.#feed();
+  }
+  #feed(): void {
+    this.processor.hold([...this.#down.values()].flatMap((d) => (typeof d.plays === 'number' ? [] : [d.plays])));
+  }
+
+  /** The processor the armed voice's keys go through (#784), or none; a kit's go past it. */
+  readonly processor: Processor;
+  // its notes sounding: where thru sent each, and what lights
+  #processed = new SvelteMap<number, Omit<Down, 'plays' | 'sustained'>>();
+  /** Choose what the keys go through (null: nothing): what is held lets go first. */
+  goThrough(name: ProcessorName | null): void {
+    this.panic();
+    this.processor.choose(name);
   }
 
   /** The pads of the kit that the kit channel plays (the on-screen pads, #255): one per member, with its General MIDI note; none without a kit. */
@@ -185,7 +210,9 @@ export class Keys {
   /** The keys the armed melody's scale can play (the dots on the on-screen keys, #255); null: no scale (a kit, a voice no melody plays). */
   readonly scale = $derived.by<ReadonlySet<number> | null>(() => (this.armed === null ? null : scaleKeys(this.piece.program, this.armed, this.piece.shifts, this.piece.env.A4)));
   /** The cells sounding from the keys now (graph ids): the voice played and the cell armed light as a strike's do. */
-  readonly lit = $derived<ReadonlySet<string>>(new Set([...this.#down.values()].flatMap((d) => [cellId(d.voice), cellId(d.cell)])));
+  readonly lit = $derived<ReadonlySet<string>>(
+    new Set([...[...this.#down.values()].filter((d) => typeof d.plays === 'number'), ...this.#processed.values()].flatMap((d) => [cellId(d.voice), cellId(d.cell)])),
+  );
 
   constructor(
     private readonly piece: Playing,
@@ -197,6 +224,23 @@ export class Keys {
     this.#midi = midi;
     this.#claimed = claimed;
     this.#kept = load();
+    this.processor = new Processor(piece, {
+      rendering: () => hands.rendering(),
+      ready: () => hands.ready(),
+      on: (freq, velocity, at) => {
+        const k = this.#keyboard;
+        if (k?.kind !== 'voice') return null;
+        const id = hands.press(k.voice, freq, velocity, at);
+        this.#processed.set(id, { voice: k.voice, cell: k.cell, thru: this.#thruOn(k.voice, freq, false, velocity) });
+        return id;
+      },
+      off: (id, at) => {
+        const d = this.#processed.get(id);
+        if (d) this.#thruOff(d);
+        this.#processed.delete(id);
+        hands.release(id, at);
+      },
+    });
     // (Stop cut them: thru's hardware gets their note-offs too)
     hands.onKeysCut = () => (this.#thruOffs(), this.#forget());
     const unhear = midi.hear((data, source, ms) => this.#heard(data, ms, source));
@@ -206,6 +250,7 @@ export class Keys {
   }
 
   dispose(): void {
+    this.processor.cut();
     this.#stop();
     this.#listen(false);
   }
@@ -279,7 +324,7 @@ export class Keys {
     this.#strike(at);
     if (!n) return;
     const thru = this.#thruOn(n.voice, n.freq, false, velocity);
-    this.#down.set(at, { id: this.#hands.press(n.voice, n.freq, velocity), voice: n.voice, cell, sustained: false, thru });
+    this.#down.set(at, { plays: this.#hands.press(n.voice, n.freq, velocity), voice: n.voice, cell, sustained: false, thru });
   }
 
   /** A row of a cell let go (the piano roll's key column): as a key let go. */
@@ -308,7 +353,7 @@ export class Keys {
       return;
     }
     this.#down.delete(at);
-    this.#hands.release(d.id);
+    this.#letGo(d);
   }
 
   /** Whether the sustain pedal is down (a MIDI pedal's, or the on-screen keys' button). */
@@ -323,7 +368,7 @@ export class Keys {
     for (const [at, d] of [...this.#down])
       if (d.sustained) {
         this.#down.delete(at);
-        this.#hands.release(d.id);
+        this.#letGo(d);
       }
   }
 
@@ -333,6 +378,11 @@ export class Keys {
     if (!drum && played?.kind === 'voice') this.listener?.down(at, { note }, ms);
     this.#strike(at);
     const k = drum ? this.#kit : played;
+    // (the armed voice's keys, as played: the processor is what moves them, so the keys' own snap doesn't too)
+    if (!drum && k?.kind === 'voice' && k.cell === this.armed && this.processor.name) {
+      this.#down.set(at, { plays: { note, velocity }, voice: k.voice, cell: k.cell, sustained: false, source, thru: [] });
+      return this.#feed();
+    }
     let voice: string | null = null;
     let freq: number | null = null;
     if (k?.kind === 'kit') {
@@ -341,7 +391,7 @@ export class Keys {
     } else if (k) [voice, freq] = [k.voice, k.key(note)];
     if (!k || voice === null || freq === null) return;
     const thru = this.#thruOn(voice, freq, k.kind === 'kit', velocity);
-    this.#down.set(at, { id: this.#hands.press(voice, freq, velocity), voice, cell: k.cell, sustained: false, source, thru });
+    this.#down.set(at, { plays: this.#hands.press(voice, freq, velocity), voice, cell: k.cell, sustained: false, source, thru });
   }
 
   // what sounds at `at` (a key or a row struck again) lets go first: a new press, not a second voice on one key
@@ -350,7 +400,7 @@ export class Keys {
     if (!again) return;
     this.#thruOff(again);
     this.#down.delete(at);
-    this.#hands.release(again.id);
+    this.#letGo(again);
   }
 
   // a message from the MIDI input: a note, or the pedal, unless MIDI learn has it
@@ -405,7 +455,7 @@ export class Keys {
   }
 
   // thru: a key's note-off, where its note-on went (once)
-  #thruOff(d: Down): void {
+  #thruOff(d: Pick<Down, 'thru'>): void {
     for (const t of d.thru) this.#midi.sendTo(t.port, [0x80 | (t.channel - 1), t.note, 0]);
     d.thru = [];
   }
@@ -426,12 +476,13 @@ export class Keys {
 
   // thru: a note-off for every key and row down now (held by the pedal too), and the pedal up
   #thruOffs(): void {
-    for (const d of this.#down.values()) this.#thruOff(d);
+    for (const d of [...this.#down.values(), ...this.#processed.values()]) this.#thruOff(d);
     this.#thruPedal(false);
   }
 
   // Stop cut everything: what was down and what the pedal held are gone (the keys still down play again when pressed)
   #forget(): void {
+    this.processor.cut();
     this.#down.clear();
     this.held.clear();
     this.#typing.clear();
@@ -443,7 +494,7 @@ export class Keys {
     this.#thruOffs();
     for (const [at, d] of this.#down) {
       this.listener?.up(at, now());
-      this.#hands.release(d.id);
+      if (typeof d.plays === 'number') this.#hands.release(d.plays);
     }
     this.#forget();
   }

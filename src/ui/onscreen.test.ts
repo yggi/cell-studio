@@ -49,6 +49,8 @@ function made() {
     },
     release: (i) => void asked.push(`release ${i}`),
     onKeysCut: null,
+    rendering: () => null,
+    ready: () => {},
   };
   const midi = { access: {} as MidiAccess, drumsFrom: () => DRUM_PRESETS.GM!, hear: () => () => {}, thruOf: () => [], sendTo: () => {} };
   const keys = new Keys(piece, hands, midi);

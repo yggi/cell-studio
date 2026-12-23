@@ -295,16 +295,16 @@ describe('Midi: All notes off', () => {
     installMidi(fakeAccess([], [fakePort('out-1', 'Circuit'), other]));
     const midi = await made();
     await midi.connect();
-    expect(midi.canPanic).toBe(false);
+    expect(midi.plugged).toBe(false);
     const program = compilePiece(`&bar scan(1 1 1 1) step=2\n&bass step=4n 0\n&sub loop=55\n&far map=midi(3, 2) [&bass * &sub]`);
     midi.attach({ sink: null, internal: true }, { program, title: 'Slot' });
-    expect(midi.canPanic).toBe(false);
+    expect(midi.plugged).toBe(false);
     expect(midi.columns.map((c) => [c.port, c.key])).toEqual([
       [1, 'o1'],
       [2, null],
     ]);
     midi.chooseDevice(2, 'out-2');
-    expect(midi.canPanic).toBe(true);
+    expect(midi.plugged).toBe(true);
     // (a note sent there: the slot has been used)
     const p = plan(program, codeShifts(program));
     midi.play(fakeContext(10), retime(windowAt(p, 0, 1), 10, 1).events, 11);
