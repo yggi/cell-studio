@@ -8,7 +8,8 @@ import { codeShifts, type CompileResult } from '@yggi/cells';
 import { mod, modeName, noteName } from '@yggi/cells/library';
 import { isSelector, kindOf } from './show';
 import { lfoValues } from './cellview';
-import { levelsText } from './meters';
+import { writtenCells } from './made';
+import { leansOf, levelsText } from './meters';
 
 /** A piece of the summary: words, or a cell to link to. */
 export type Bit = string | { readonly ref: string };
@@ -61,7 +62,16 @@ export function connections(result: CompileResult, name: string): Connection[] {
     { relation: 'played by', cells: c.voice ? uniq(result.outputs.filter((o) => o.voice === name && !o.drone).map((o) => o.cell)) : [] },
     {
       relation: 'shaped by',
-      cells: c.voice ? uniq([c.env, c.pitch, ...Object.values(c.paramCells ?? {}).flatMap((p) => p.factors)]).filter((n) => !!result.cells.get(n)) : [],
+      cells: c.voice
+        ? uniq([
+            c.env,
+            c.pitch,
+            ...writtenCells(
+              result,
+              Object.values(c.paramCells ?? {}).flatMap((p) => p.factors),
+            ),
+          ]).filter((n) => !!result.cells.get(n))
+        : [],
     },
     {
       relation: 'goes to',
@@ -76,8 +86,17 @@ export function connections(result: CompileResult, name: string): Connection[] {
       // what it moves: voices whose parameters, pitch or envelope it drives; voices whose notes it bends or shapes
       relation: 'moves',
       cells: uniq([
-        ...all.filter((x) => x.voice && (x.env === name || x.pitch === name || Object.values(x.paramCells ?? {}).some((p) => p.factors.includes(name)))).map((x) => x.name),
-        ...result.outputs.filter((o) => o.mods.some((m) => m.cell === name) || o.levels.some((l) => l.cell === name)).map((o) => o.voice),
+        ...all
+          .filter((x) => x.voice && (x.env === name || x.pitch === name || Object.values(x.paramCells ?? {}).some((p) => writtenCells(result, p.factors).includes(name))))
+          .map((x) => x.name),
+        ...result.outputs
+          .filter((o) =>
+            writtenCells(
+              result,
+              [...o.mods, ...o.levels].map((m) => m.cell),
+            ).includes(name),
+          )
+          .map((o) => o.voice),
       ]),
     },
     { relation: 'steps', cells: uniq(all.filter((x) => x.step?.driver === name).map((x) => x.name)).filter(named) },
@@ -142,7 +161,7 @@ export function summary(result: CompileResult, name: string): Bit[] {
       const even = !c.scan || new Set(c.scan.steps).size === 1;
       const finer = leveled && c.beat > 1 ? `, ${+c.beat.toFixed(2)} steps a beat` : '';
       // (its feel by level, cells v0.4.0: swing= and legato= on the meter)
-      const swing = levelsText(c.meter?.swing);
+      const swing = levelsText(leansOf(c.meter));
       const legato = levelsText(c.meter?.legato);
       const feel = `${swing ? `, swinging ${swing}` : ''}${legato ? `, its notes sounding ${legato} of their length` : ''}`;
       return [`A meter of ${plural(beats, even ? 'beat' : 'uneven beat')}${perMinute ? `, ${perMinute} a minute` : ''}${finer}${feel}`, ...tail('steps', ', stepping '), '.'];

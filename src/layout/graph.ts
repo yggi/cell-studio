@@ -18,6 +18,7 @@ import {
   type WrittenGraph as Written,
 } from '@yggi/cells/inspect';
 import type { CompileResult, ResolvedCell } from '@yggi/cells';
+import { asWritten } from './made';
 
 /** What the drawing adds to a node: its ring, the cell it hangs from as a petal, the room its bulbs take. */
 interface DrawnNode {
@@ -129,11 +130,11 @@ function depthsOf(result: CompileResult): (name: string) => number {
 }
 
 /**
- * cells' written graph as drawing starts from it: each node at its ring (a junction at its voice's), each step between
+ * cells' written graph as drawing starts from it, what compile added read as the text writes it (`asWritten`): each node at its ring (a junction at its voice's), each step between
  * turntables, or through a `belt=`, a belt. `card`: with the built-in card, as `writtenGraph` gives it.
  */
 export function drawnWritten(result: CompileResult, options: { readonly card?: boolean } = {}): WrittenGraph {
-  const written = writtenGraph(result, options);
+  const written = asWritten(result, writtenGraph(result, options));
   const depthOf = depthsOf(result);
   const belts = new Map<string, 'spring' | 'rigid'>();
   for (const c of result.cells.values()) {

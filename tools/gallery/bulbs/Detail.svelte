@@ -15,6 +15,7 @@
    */
   import MeterMock from '../wheels/MeterMock.svelte';
   import { compilePiece } from '../../../src/compile';
+  import { leansOf } from '../../../src/layout/meters';
   import { meterWheel } from '../../../src/layout/meterwheel';
   import { EXAMPLES, type ExampleKey } from '@yggi/cells';
 
@@ -31,7 +32,7 @@
     if (!r.ok) throw new Error(`${key} does not compile`);
     const c = r.cells.get('bar')!;
     const m = c.meter!;
-    const sw = m.swing?.[0];
+    const sw = leansOf(m)[0];
     const wheel = meterWheel(r, 'bar')!;
     // (the meter's own text, as written: `4/4`, `2+2+3`; a hand-written meter, twelve's, has none)
     const written = r.cells.get('bar_meter')?.text;

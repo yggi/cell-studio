@@ -43,8 +43,9 @@ export function audioFeatures(r: CompileResult): Set<string> {
     if (t.dropout > 0) f.add('tape dropout=');
     if (t.heads.some((h) => h.wander > 0)) f.add('tape wander=');
   }
-  if (r.returns.length) f.add('tape head in a mix');
-  if (r.resonances.length) f.add('resonator in a mix');
+  for (const ring of r.rings) f.add(ring.tape ? 'tape head in a mix' : 'resonator in a mix');
+  if (r.stages?.length) f.add('through processors');
+  if (r.outputs.some((o) => o.places?.length)) f.add('a mix as a place');
   return f;
 }
 

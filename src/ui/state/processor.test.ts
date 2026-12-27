@@ -171,7 +171,7 @@ describe('the keys through a processor (#784)', () => {
   it('names each control for the dock', async () => {
     const { keys, go } = await made();
     await go('Arpeggiator');
-    expect(keys.processor.controls.map(controlName)).toEqual(['latch', 'rate', 'gate', 'order', 'octaves']);
+    expect(keys.processor.controls.map(controlName)).toEqual(['rate', 'gate', 'order', 'octaves', 'latch']);
     await go('Sequencer');
     expect(keys.processor.controls.map(controlName)).toEqual([
       'bar swing',

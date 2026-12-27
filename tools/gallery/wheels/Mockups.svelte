@@ -10,6 +10,7 @@
   import BodyMock from './BodyMock.svelte';
   import { compilePiece } from '../../../src/compile';
   import { EXAMPLES, type ExampleKey } from '@yggi/cells';
+  import { leansOf } from '../../../src/layout/meters';
   import MeterMock from './MeterMock.svelte';
   import { sectionTint } from '../../../src/ui/theme';
 
@@ -74,7 +75,7 @@
     if (!r.ok) throw new Error(`${piece} does not compile`);
     const c = r.cells.get(name)!;
     const m = c.meter!;
-    const sw = m.swing?.[0];
+    const sw = leansOf(m)[0];
     return {
       beats: m.beats as number[],
       levels: m.levels as number[],

@@ -101,13 +101,32 @@ describe('routing: one model for what the graph draws as part of the sound (#11)
   it('an instrument (a mix used like a voice) and a sound tape it records: all on the way while it plays', () => {
     const r = compilePiece(EXAMPLES.soundtape.source);
     const s = states(r, 3);
-    for (const k of ['dry', 'tape', 'left', 'right', 'far', 'reel', 'tune->*dry:0', '*dry:0->pluck', 'pluck->dry', 'dry->out', 'dry->tape', 'left->out', 'tape~>reel'])
+    for (const k of [
+      'dry',
+      'send',
+      'tape',
+      'left',
+      'right',
+      'far',
+      'reel',
+      'tune->*dry:0',
+      '*dry:0->pluck',
+      'pluck->dry',
+      'dry->out',
+      'tune->*send:0',
+      '*send:0->pluck',
+      'pluck->send',
+      'send->tape',
+      'left->out',
+      'tape~>reel',
+    ])
       expect(s.get(k), k).toBe('live');
   });
   it('a resonator excited by tape heads, and the heads into the sound card', () => {
     const r = compilePiece(EXAMPLES.resonanz.source);
     const s = states(r, 2);
-    for (const k of ['site->tape', 'h1', 'h1->echo', 'echo->pipeA', 'pipeA->out', 'hammer->*site:0', '*site:0->plate', 'plate->site']) expect(s.get(k), k).toBe('live');
+    for (const k of ['hammer->*send:0', 'plate->send', 'send->tape', 'h1', 'h1->echo', 'echo->pipeA', 'pipeA->out', 'hammer->*site:0', '*site:0->plate', 'plate->site'])
+      expect(s.get(k), k).toBe('live');
   });
   it('switched off: a mix off silences what only goes through it; its voices and their melodies are not routed', () => {
     const r = src('&bar step=1', '&mel step=&bar 0', '&v s=sine loop=C4', '&m [&mel * &v]', `${OUT} &m`);

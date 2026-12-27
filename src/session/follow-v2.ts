@@ -24,6 +24,7 @@
  */
 import { AXIS_NAMES, type CompileOptions, type CompileResult, compileSource, type FeelFrame, type Resolve, resolveSeed, styleAt } from '@yggi/cells';
 import { mainMeter } from '@yggi/cells/midi';
+import { leansOf } from '../layout/meters';
 import { barSeconds, textOf, type Followed } from './follow';
 import type { Fragment, Score } from './protocol-v2';
 import type { Scored } from './scored';
@@ -72,7 +73,7 @@ function meterOf(result: CompileResult): Pick<Framing, 'groups' | 'swing'> | nul
   const main = mainMeter(result);
   const meter = result.cells.get('bar')?.meter ?? (main ? result.cells.get(main.cell)?.meter : undefined);
   if (!meter || !meter.beats.length) return null;
-  const lean = meter.swing?.find((l) => l.level === '8n' || l.level === '16n');
+  const lean = leansOf(meter).find((l) => l.level === '8n' || l.level === '16n');
   return {
     groups: meter.beats.map((b) => (b * 8) / meter.unit),
     swing: lean ? { level: lean.level as '8n' | '16n', share: lean.share } : STRAIGHT,
