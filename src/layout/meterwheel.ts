@@ -13,7 +13,7 @@
  */
 import type { CompileResult } from '@yggi/cells';
 import { selects } from '@yggi/cells/inspect';
-import { clockCell } from './meters';
+import { clockCell, leansOf } from './meters';
 import { swungTurn } from './dial';
 
 interface Span {
@@ -54,7 +54,7 @@ export function meterWheel(result: CompileResult, name: string): MeterWheel | nu
     at += g;
     return { t0: turnOf(first), t1: turnOf(at), first, pulses: g };
   });
-  const sw = m.swing?.[0];
+  const sw = leansOf(m)[0];
   if (!sw) return { pulses, beats, swing: null };
   // (a pair spans two steps of the swung level: `whole` its note, `unit` the pulse's; so 8n on quarters is one pair a pulse,
   // on eighths one a pair of pulses, 16n on quarters two a pulse)

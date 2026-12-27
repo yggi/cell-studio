@@ -8,7 +8,8 @@
   import { flatten, keepsTime, resolvePitch, semitones, tableChain } from '@yggi/cells/inspect';
   import { noteName } from '@yggi/cells/library';
   import { isSelector, voiceBase } from '../layout/show';
-  import { levelsText, lineShare, tapSwing } from '../layout/meters';
+  import { spokenName } from '../layout/made';
+  import { leansOf, levelsText, lineShare, tapSwing } from '../layout/meters';
 
   let { result, name, compact = false }: { result: CompileResult; name: string; compact?: boolean } = $props();
   // (compact: inside the sheet's "More", under its Connections — no heading, no relations twice)
@@ -59,11 +60,11 @@
     // (a line's: what starts notes, as the player reads it)
     const lc = c.paramCells.legato;
     const share = result.outputs.some((o) => o.cell === name) ? lineShare(result, name) : null;
-    if (lc) out.push(['legato', `${lc.factors.map((f) => `&${f}`).join(' × ')}, read at each note`]);
+    if (lc) out.push(['legato', `${lc.factors.map(spokenName).join(' × ')}, read at each note`]);
     else if (share && (share.share !== 1 || c.params.legato !== undefined))
       out.push(['legato', `${fmt(share.share)} of each note's length${share.from ? ` (&${share.from}'s, for ${c.step!.tap})` : ''}`]);
     // a meter's feel by level (cells v0.4.0): swing=8n:.67, legato=16n:.5
-    const swing = levelsText(c.meter?.swing);
+    const swing = levelsText(leansOf(c.meter));
     const legato = levelsText(c.meter?.legato);
     if (swing) out.push(['swing', swing]);
     if (legato) out.push(['legato', `${legato}, for a line tapping it`]);
@@ -142,11 +143,9 @@
     return result.outputs
       .filter((o) => o.parts.some((p) => p.mix === name || p.sink === name) || o.through.includes(name))
       .map((o) => {
-        const pitch = [o.drone ? 'held' : `&${o.cell}${o.pick ? '[…]' : ''}`, ...o.mods.map((m) => `${m.sign > 0 ? '+' : '−'} &${m.cell.startsWith('λ') ? '(…)' : m.cell}`)].join(
-          ' ',
-        );
+        const pitch = [o.drone ? 'held' : `&${o.cell}${o.pick ? '[…]' : ''}`, ...o.mods.map((m) => `${m.sign > 0 ? '+' : '−'} ${spokenName(m.cell)}`)].join(' ');
         const offset = o.offset ? ` ${o.offset > 0 ? '+' : '−'} ${Math.abs(o.offset)}` : '';
-        const vols = o.levels.map((l) => `× &${l.cell.startsWith('λ') ? '(…)' : l.cell}`).join(' ');
+        const vols = o.levels.map((l) => `× ${spokenName(l.cell)}`).join(' ');
         const voice = o.through.length ? `&${o.through[0]} (&${o.voice})` : `&${o.voice}`;
         return { pitch: pitch + offset, vols, voice, l: fmt(o.gains[0]), r: fmt(o.gains[1]) };
       });

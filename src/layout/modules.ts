@@ -14,6 +14,7 @@ import { cellId, edgeId } from '@yggi/cells/inspect';
 import { type GraphEdge, type GraphModel, type GraphNode, drawnNets, isCellNode } from './graph';
 import { type CompileResult, type Jack, jacksOf, LIBRARY, resolveSeed, signatureOf, type Take } from '@yggi/cells';
 import { MOVING } from '@yggi/cells/edit';
+import { writtenCells } from './made';
 import { envelopeBox, VOICE_SIZE } from './voice';
 
 /** A module's head: what it is and its jacks, in its signature's order (its input last). */
@@ -135,23 +136,24 @@ const unnamed = (cell: string) => cell.startsWith('λ');
 /**
  * A voice's or an instrument's own jacks (decision 069 §2), from its resolved cell: its moving sound parameters, and a
  * voice's `pitch=`, `env=` and `fm=` (and `index=` where it has `fm=`), each with the named cells patched into it and
- * its value with no cable; what it takes from an instrument it plays through is that instrument's (decision 067), not
- * its own. Null for a cell that is neither (a melody, a kit, a petal, a module's head: its module's jacks).
+ * its value with no cable; an instrument's (decision 067) are its own, on its wheel. Null for a cell that is neither (a melody, a kit, a petal, a module's head: its module's jacks).
  */
-function ownJacks(n: GraphNode): Jack[] | null {
+function ownJacks(result: CompileResult, n: GraphNode): Jack[] | null {
   if (!isCellNode(n) || n.petalOf || moduleOf(n)) return null;
   const c = n.cell;
   const instrument = !!c.mix && !c.sink && MOVING.some((k) => k in c.params || k in c.paramCells);
   if ((n.kind !== 'voice' && !instrument) || c.kit) return null;
   const jack = (port: string, band: Jack['band'], patched: readonly string[], knob: string | null): Jack => ({ port, kind: 'attribute', band, patched, knob });
   const attribute = (k: string, band: Jack['band']): Jack => {
-    if (c.inherited?.[k]) return jack(k, band, [], null);
     const pc = c.paramCells[k];
     if (pc)
       return jack(
         k,
         band,
-        pc.factors.filter((f) => !unnamed(f)),
+        writtenCells(
+          result,
+          pc.factors.filter((f) => !unnamed(f)),
+        ),
         pc.range ? `${pc.range[0]}..${pc.range[1]}` : pc.factors.some(unnamed) ? '&(…)' : null,
       );
     const v = c.params[k];
@@ -175,7 +177,7 @@ export function withJacks(result: CompileResult, model: GraphModel): GraphModel 
   const folded = withModules(result, model);
   const own = new Map(
     folded.nodes.flatMap((n) => {
-      const jacks = ownJacks(n);
+      const jacks = ownJacks(result, n);
       return jacks ? [[n.id, jacks] as const] : [];
     }),
   );

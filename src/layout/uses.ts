@@ -90,6 +90,8 @@ export function useGroups(result: CompileResult, model: GraphModel): UseGroup[] 
   return (result.takes ?? []).flatMap((u) => {
     // (a module is a wheel of its own, not a cluster: modules.ts, decision 069)
     if (isModuleUse(u)) return [];
+    // (a processor on a voice's line, `through`: drawn as the voice, made.ts)
+    if (u.through) return [];
     const names = u.gave.map(bare);
     if (!names.length) return [];
     const gave = new Set(names);

@@ -67,7 +67,7 @@ describe('at rest, nothing is dimmed (#201)', () => {
 describe('a parameter a voice takes from an instrument is routed into the instrument (decision 067, #433)', () => {
   it('Patchbay: the filter contour goes into &vcf, where it is written and drawn, not into each oscillator', () => {
     const r = compileSource(EXAMPLES.patchbay.source);
-    expect(r.cells.get('saw')!.inherited?.lpf).toBe('vcf');
+    expect(r.cells.get('vcf')!.paramCells.lpf!.factors).toContain('contour');
     const { edges } = routing(r, new Set());
     expect([...edges]).toContain('cell:contour->cell:vcf');
     expect([...edges].filter((id) => id.startsWith('cell:contour->'))).toEqual(['cell:contour->cell:vcf']);

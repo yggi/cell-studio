@@ -77,6 +77,12 @@ export function tickLevel(meter: Ticking | undefined, beatAt: number): number {
 const shareText = (x: number) => String(+x.toFixed(2)).replace(/^0\./, '.');
 
 /**
+ * The levels of a meter's swing that lean: a share of 1/2 is straight. (cells keeps a level written at 1/2 in the piece since
+ * v0.42.0, so a set moves it, as Metronome's swing control does.)
+ */
+export const leansOf = (meter: Pick<Meter, 'swing'> | null | undefined): readonly SwingLevel[] => (meter?.swing ?? []).filter((l) => l.share !== 0.5);
+
+/**
  * A meter's levels, short, as `swing=` and `legato=` write them by level: `8n .67`, `8n .6, 16n .55`; null with none.
  * (A swing leans pairs only since cells v0.18.0, decision 071, so `:pairs` says nothing more and isn't shown.)
  */
@@ -108,7 +114,7 @@ export function tapSwing(result: CompileResult, name: string): SwingLevel[] {
   const t = tapOf(result, name);
   const whole = t ? tapWhole(t.meter, t.tap, t.ratio) : null;
   if (!t || !whole) return [];
-  return (t.meter.swing ?? []).filter((l) => {
+  return leansOf(t.meter).filter((l) => {
     const k = l.whole / whole;
     return k >= 1 - 1e-9 && Math.abs(k - Math.round(k)) < 1e-9;
   });

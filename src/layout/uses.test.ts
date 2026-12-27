@@ -70,11 +70,11 @@ describe('a use’s plate (#505)', () => {
 });
 
 describe("a template copy's head and its settings (#725)", () => {
-  // every example's from lines that take an argument, with the heads they name
+  // every example's from lines that take an argument, with the heads they name (a voice's processors, `through`, are on its own line)
   const lines = Object.entries(EXAMPLES).flatMap(([key, { source }]) => {
     const r = compilePiece(source);
     return (r.takes ?? []).flatMap((t) =>
-      t.args && Object.keys(t.args).length && t.names?.length ? [{ key, source, r, names: (t.names ?? []).map((n) => n.replace(/^&/, '')), line: t.span.line }] : [],
+      !t.through && t.args && Object.keys(t.args).length && t.names?.length ? [{ key, source, r, names: (t.names ?? []).map((n) => n.replace(/^&/, '')), line: t.span.line }] : [],
     );
   });
 

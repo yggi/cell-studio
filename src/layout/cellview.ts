@@ -30,7 +30,7 @@ import { bulbHosts, writtenOf } from './drawn';
 import { gateOf } from './gate';
 import { bulbsOf, fanOf, type Bulb } from './track';
 import { swungTurn } from './dial';
-import { clockCell } from './meters';
+import { clockCell, leansOf } from './meters';
 
 /**
  * Drawn as a grid (entries placed on the grid below) only when it's looked
@@ -491,7 +491,11 @@ export function hubLabel(result: CompileResult, name: string, shifts: Shifts, is
   // a table of sections (decision 016): its sections are the paths the selector reading it switches between
   if (fanOf(result, name)) return { big: String(c.steps), small: c.steps === 1 ? 'path' : 'paths' };
   // (a meter(…) drawn as its braid of levels, swung: the levels its swing leans in place of "steps", cells v0.4.0)
-  const swung = c.meter?.swing?.length ? `swung ${c.meter.swing.map((l) => l.level).join(' ')}` : null;
+  const swung = leansOf(c.meter).length
+    ? `swung ${leansOf(c.meter)
+        .map((l) => l.level)
+        .join(' ')}`
+    : null;
   return { big: String(c.steps), small: swung ?? (c.steps === 1 ? 'step' : 'steps') };
 }
 

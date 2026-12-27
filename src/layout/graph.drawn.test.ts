@@ -5,6 +5,7 @@ import { cellId, edgeId, stepEdgeId, TIME_PARAMS, transformLabel } from '@yggi/c
 import { type GraphModel } from './graph';
 import { EXAMPLES, parse, readsOf } from '@yggi/cells';
 import { expansion } from '@yggi/cells/repository';
+import { chainsOf } from './made';
 import { buildGraph } from './drawn';
 
 /** The edge between two cells along the flow; through a product's junction (graph.ts) when they meet there: into a product whose voice is `to`, out of one whose voice is `from`. */
@@ -76,7 +77,7 @@ describe('edges as wires', () => {
 
   it('carry sound where the source is a sound: a mix written to tape, a modulator, a wave in a pitch sum (FM)', () => {
     const sound = buildGraph(compilePiece(EXAMPLES.soundtape.source), { bulbs: false }).edges;
-    expect(wireOf(buildGraph(compilePiece(EXAMPLES.soundtape.source)), 'dry', 'tape')).toMatchObject({ port: 'write', band: 'audio' });
+    expect(wireOf(buildGraph(compilePiece(EXAMPLES.soundtape.source)), 'send', 'tape')).toMatchObject({ port: 'write', band: 'audio' });
     expect(sound.filter((e) => e.port === 'play').map((e) => e.band)).toEqual(expect.arrayContaining(['audio']));
     expect(sound.filter((e) => e.port === 'play' && e.band !== 'audio')).toEqual([]);
     const notes = buildGraph(compilePiece(EXAMPLES.echotape.source)).edges;
@@ -765,7 +766,11 @@ describe('every cell a line reads is a wire, from every cell of every example, t
       // (every cell the piece has is a line of the expansion: the lines are read, not guessed from the source, and none is left out)
       const names = new Set(decls.map((d) => d.name));
       // (a section its table declares has no line of its own: its name is written on the table's, decision 016)
-      const lines = [...program.cells.values()].filter((c) => !c.lambda && !c.implicit && !MADE.test(c.name) && !DIGIT.test(c.name) && !program.sections?.has(c.name));
+      // (nor what a voice's `through` puts it through: compile's cells, drawn as the voice, `made.test.ts`)
+      const inChain = new Set([...chainsOf(program).values()].flatMap((c) => [...c.cells]));
+      const lines = [...program.cells.values()].filter(
+        (c) => !inChain.has(c.name) && !c.lambda && !c.implicit && !MADE.test(c.name) && !DIGIT.test(c.name) && !program.sections?.has(c.name),
+      );
       expect(
         lines.filter((c) => !names.has(c.name)).map((c) => `&${c.name}`),
         'cells with no line in the expansion',

@@ -11,6 +11,7 @@ import { type Braid, type CompileResult, type FreeSpec, parse, type ResolvedCell
 import { splitWords } from '@yggi/cells/edit';
 import { entries, playedCells, resolvePitch, semitones } from '@yggi/cells/inspect';
 import { kindOf, noteLabel, voiceBase } from './show';
+import { writtenCells } from './made';
 import { clockCell } from './meters';
 
 /** Notes that start together and last as long: one step of the braid (a note, or a chord). */
@@ -332,7 +333,7 @@ function referred(result: CompileResult, name: string): boolean {
     if (x.step?.driver === name || (x.map?.kind === 'table' && x.map.table === name)) return true;
     if (Object.values(x.params).includes(name)) return true;
     if (Object.values(x.paramClocks).some((s) => s.driver === name)) return true;
-    if (Object.values(x.paramCells).some((p) => p.factors.includes(name))) return true;
+    if (Object.values(x.paramCells).some((p) => writtenCells(result, p.factors).includes(name))) return true;
   }
   return false;
 }

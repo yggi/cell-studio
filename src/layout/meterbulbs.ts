@@ -6,6 +6,8 @@
  * cells are bulbs and asks here for the room.
  */
 import type { CompileResult } from '@yggi/cells';
+import { writtenCells } from './made';
+import { leansOf } from './meters';
 import { meterWheel } from './meterwheel';
 
 /** The wheel's size the placement is written at (px); a bulb scales with the wheel. */
@@ -39,15 +41,15 @@ const PLAIN = [0.64, 0.36, 0.72, 0.28];
 function portsOf(result: CompileResult, meter: string, name: string): ReadonlySet<string> {
   const c = result.cells.get(meter);
   const ports = new Set<string>();
-  if (name === c?.swingFrom || c?.swingMoves?.factors.includes(name)) ports.add('swing');
-  if (name === c?.bend?.tableCell || c?.bend?.depth?.factors.includes(name)) ports.add('bend');
+  if (name === c?.swingFrom || writtenCells(result, c?.swingMoves?.factors ?? []).includes(name)) ports.add('swing');
+  if (name === c?.bend?.tableCell || writtenCells(result, c?.bend?.depth?.factors ?? []).includes(name)) ports.add('bend');
   return ports.size ? ports : new Set(['braid']);
 }
 
 /** The meter's bulbs, from the cells drawn as bulbs on it (`names`), each by the port it feeds, placed on the wheel at 148 px. */
 export function meterBulbs(result: CompileResult, meter: string, names: readonly string[]): MeterBulb[] {
   const wheel = meterWheel(result, meter);
-  const swing = result.cells.get(meter)?.meter?.swing?.[0];
+  const swing = leansOf(result.cells.get(meter)?.meter)[0];
   if (!wheel) return [];
   const through = (name: string) => portsOf(result, meter, name);
   const plain = names.filter((n) => !through(n).has('braid') && !through(n).has('swing'));

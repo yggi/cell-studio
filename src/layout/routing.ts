@@ -18,10 +18,11 @@
  * liveAt` is what does now (the same gates the scheduler uses: laps, what a selector picks), within
  * the routing. `stateOf` turns both into what the graph draws.
  */
-import { cellId, clockTapId, edgeId, flows, isJunction, isMidiCard, leaves, ROOT, stepEdgeId, tableChain } from '@yggi/cells/inspect';
+import { cellId, clockTapId, edgeId, type Flow, flows, isJunction, isMidiCard, leaves, ROOT, stepEdgeId, tableChain } from '@yggi/cells/inspect';
 import { type GraphModel } from './graph';
 import { chainMuted, type CompileResult, type Output, outputPlays, type ResolvedCell } from '@yggi/cells';
 import { noteEdge, sourceOf } from '@yggi/cells/inspect';
+import { chainsOf, writtenCells } from './made';
 
 export interface Routing {
   /** Node ids (`cell:name`). */
@@ -128,12 +129,30 @@ export class RouteAcc {
     }
     return plays;
   }
+  private streamed = new Set<string>();
   /** A cell that moves something (a pitch or volume stream, a parameter): its braid and its clock. */
   stream(name: string) {
     const c = this.result.cells.get(name);
-    if (!c || this.off(name)) return;
+    if (!c || this.off(name) || this.streamed.has(name)) return;
+    this.streamed.add(name);
     this.braid(name, c.over ?? c.context);
     this.clock(name);
+    // (a sum of values, decision 079: what it adds, each read from its line)
+    for (const n of new Set(c.sum?.terms.flatMap((t) => [...t.factors, ...(t.gates ?? [])].map((f) => f.cell))))
+      if (!this.off(n)) {
+        this.edge(name, n);
+        this.stream(n);
+      }
+  }
+  /** What moves a cell's own parameters, a voice's, an instrument's, a mix's or a head's: the clocks and the cells its line names (decision 067, #433). */
+  moved(name: string) {
+    this.timed(name);
+    for (const pc of Object.values(this.result.cells.get(name)?.paramCells ?? {}))
+      for (const f of writtenCells(this.result, pc.factors))
+        if (!this.off(f)) {
+          this.edge(f, name);
+          this.stream(f);
+        }
   }
   /** What moves a voice besides its notes: parameter cells, FM modulators (and theirs). */
   voice(name: string, seen = new Set<string>()) {
@@ -148,18 +167,7 @@ export class RouteAcc {
       this.edge(v.map.table, name, clockTapId(cellId(v.map.table), cellId(name), 'map'));
       this.stream(v.map.table);
     }
-    this.timed(name);
-    // (a parameter the voice takes from an instrument it plays through goes into the instrument, where it is written and
-    // the graph draws it: decision 067, #433)
-    for (const [key, pc] of Object.entries(v.paramCells ?? {})) {
-      const into = v.inherited?.[key] ?? name;
-      if (into !== name) this.node(into);
-      for (const f of pc.factors)
-        if (!this.off(f)) {
-          this.edge(f, into);
-          this.stream(f);
-        }
-    }
+    this.moved(name);
     const fm = v.params.fm;
     if (typeof fm === 'string' && this.result.cells.has(fm) && !this.off(fm)) {
       this.edge(fm, name);
@@ -178,24 +186,37 @@ export interface NotesOf {
   members(o: Output): readonly string[];
 }
 
-/** The way an output's sound goes: the mixes it goes through, and the edges between them. */
+/** The way an output's sound goes: the mixes it goes through, those it is read from by name too (a tape's `write=`), and the edges between them. */
 function soundOf(acc: RouteAcc, o: Output) {
-  const on = new Set([sourceOf(acc.result, o), ...o.through, ...o.via, ...o.select.flatMap((x) => [x.cell, acc.result.cells.get(x.cell)!.over!, x.part])]);
+  const on = new Set([
+    sourceOf(acc.result, o),
+    ...o.through,
+    ...o.via,
+    ...(o.mixes ?? []).map((m) => m.mix),
+    ...o.select.flatMap((x) => [x.cell, acc.result.cells.get(x.cell)!.over!, x.part]),
+  ]);
   const from = flows(acc.result).from;
   for (const n of on) {
     acc.node(n);
-    for (const f of from.get(n) ?? []) if (on.has(f.to)) acc.edge(f.from, f.to, f.id);
+    for (const f of from.get(n) ?? []) if (on.has(f.to) && f.kind !== 'key') acc.edge(f.from, f.to, f.id);
   }
 }
 
+/** A flow's edge as the graph draws it: a compressor's key goes in at its port (cells' `flows` names it by its ends alone). */
+const idOf = (f: Flow) => (f.kind === 'key' ? clockTapId(cellId(f.from), cellId(f.to), 'compressorkey') : f.id);
+
 /** An output's notes: what they need. */
 function notesOf(acc: RouteAcc, o: Output, how: NotesOf) {
+  const movers = writtenCells(
+    acc.result,
+    [...o.mods, ...o.levels].map((m) => m.cell),
+  );
   // a drone (a voice alone, decision 028): no notes to start, only what moves it
   if (o.drone) {
-    for (const m of [...o.mods, ...o.levels])
-      if (!acc.off(m.cell)) {
-        acc.edge(m.cell, o.voice);
-        acc.stream(m.cell);
+    for (const m of movers)
+      if (!acc.off(m)) {
+        acc.edge(m, o.voice);
+        acc.stream(m);
       }
     if (o.envelopeCell) acc.edge(o.envelopeCell, o.voice);
     acc.voice(o.voice);
@@ -216,10 +237,10 @@ function notesOf(acc: RouteAcc, o: Output, how: NotesOf) {
     acc.clock(o.tape.tape);
     acc.timed(o.tape.head);
   } else acc.edge(o.cell, o.voice, noteEdge(o)!);
-  for (const m of [...o.mods, ...o.levels])
-    if (!acc.off(m.cell)) {
-      acc.edge(m.cell, o.voice);
-      acc.stream(m.cell);
+  for (const m of movers)
+    if (!acc.off(m)) {
+      acc.edge(m, o.voice);
+      acc.stream(m);
     }
   if (o.envelopeCell) acc.edge(o.envelopeCell, o.voice);
   if (o.kit)
@@ -229,6 +250,14 @@ function notesOf(acc: RouteAcc, o: Output, how: NotesOf) {
         acc.voice(k);
       }
   acc.voice(o.voice);
+  // (put through processors, cells decision 148: what it plays is compile's; its line is played by what the text writes)
+  const chain = chainsOf(acc.result).get(o.voice);
+  if (chain)
+    for (const name of [...chain.players, ...chain.given])
+      if (!acc.off(name)) {
+        acc.edge(name, o.voice);
+        acc.stream(name);
+      }
   // picked by a selector: the selector's own steps (and the score they're spliced from) and its clock
   for (const x of o.select) acc.stream(x.cell);
 }
@@ -257,30 +286,33 @@ function route(result: CompileResult, muted: ReadonlySet<string>, outs: readonly
     if (done.has(n)) continue;
     done.add(n);
     for (const f of flowsFrom.get(n) ?? [])
-      if (!acc.off(f.to)) {
+      if (f.kind !== 'key' && !acc.off(f.to)) {
         acc.edge(f.from, f.to, f.id);
         queue.push(f.to);
       }
   }
+  // a mix a compressor on the way listens to (`compressorkey=`): it moves that sound, and is no way for its own
+  for (const f of flows(result).all) if (f.kind === 'key' && acc.nodes.has(cellId(f.from)) && acc.nodes.has(cellId(f.to))) acc.edge(f.from, f.to, idOf(f));
   // only what reaches a sound card, or a MIDI card (sent)
   const heard = new Set<string>();
   for (const c of result.cells.values()) if ((c.sink || isMidiCard(c)) && acc.nodes.has(cellId(c.name))) heard.add(c.name);
   for (let grew = true; grew;) {
     grew = false;
     for (const [from, fs] of flowsFrom)
-      if (!heard.has(from) && acc.nodes.has(cellId(from)) && fs.some((f) => heard.has(f.to) && acc.edges.has(f.id))) {
+      if (!heard.has(from) && acc.nodes.has(cellId(from)) && fs.some((f) => heard.has(f.to) && acc.edges.has(idOf(f)))) {
         heard.add(from);
         grew = true;
       }
   }
   const sound = new RouteAcc(result, muted);
   for (const n of heard) sound.node(n);
-  for (const [from, fs] of flowsFrom) for (const f of fs) if (heard.has(from) && heard.has(f.to) && acc.edges.has(f.id)) sound.edges.add(f.id);
+  for (const [from, fs] of flowsFrom) for (const f of fs) if (heard.has(from) && heard.has(f.to) && acc.edges.has(idOf(f))) sound.edges.add(idOf(f));
   // the notes of what's heard, and what moves the tapes that are
   for (const o of outs) if (heard.has(sourceOf(result, o))) notesOf(sound, o, how);
   for (const n of heard) if (keeps(result, n)) sound.clock(n);
-  // a read head's at= clock, as a tape's length=: a tap of the clock (the head sounds, not a tape of notes: notesOf has no say)
-  for (const n of heard) sound.timed(n);
+  // what moves each on the way: an instrument's or a mix's parameters, a read head's at= clock, as a tape's length= (the head
+  // sounds, not a tape of notes: notesOf has no say)
+  for (const n of heard) sound.moved(n);
   // a table that names what sounds is on while it does (decision 064): a gate's kit, its drums lit, and a role, its gates
   namesOf(result, sound);
   // an oscilloscope watches: on when what it watches is
