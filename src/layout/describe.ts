@@ -4,7 +4,7 @@
  * For the detail view (the sheet): read at a glance, every cell one tap away.
  */
 import { adsrOf, beatCount, entries, refsOf, resolvePitch, semitones } from '@yggi/cells/inspect';
-import { codeShifts, type CompileResult } from '@yggi/cells';
+import { codeShifts, type CompileResult, type ResolvedCell } from '@yggi/cells';
 import { mod, modeName, noteName } from '@yggi/cells/library';
 import { isSelector, kindOf } from './show';
 import { lfoValues } from './cellview';
@@ -38,6 +38,9 @@ function list(cells: readonly string[], max = 3): Bit[] {
 
 /** The cells a braid splices, subsequences opened, in order. */
 
+/** What a cell's braid is made of: what it splices, and what a sum of notes adds (cells decision 153). */
+const partsIn = (c: ResolvedCell) => [...refsOf(c), ...(c.plus?.terms.map((t) => t.cell) ?? [])];
+
 /** Everything a cell connects to, by relation (only relations that have cells). */
 export function connections(result: CompileResult, name: string): Connection[] {
   const c = result.cells.get(name);
@@ -53,8 +56,8 @@ export function connections(result: CompileResult, name: string): Connection[] {
   };
   const out: Connection[] = [
     { relation: 'reads', cells: uniq([c.over]).filter(named) },
-    { relation: 'stepped by', cells: uniq([c.step?.driver]).filter(named) },
-    { relation: 'made of', cells: uniq(refsOf(c)).filter(named) },
+    { relation: 'stepped by', cells: c.plus ? [] : uniq([c.step?.driver]).filter(named) },
+    { relation: 'made of', cells: uniq(partsIn(c)).filter(named) },
     {
       relation: 'plays on',
       cells: c.voice || c.mix || c.sink ? [] : uniq(result.outputs.filter((o) => !o.kit && plays(o.cell)).map((o) => o.voice)),
@@ -99,10 +102,10 @@ export function connections(result: CompileResult, name: string): Connection[] {
           .map((o) => o.voice),
       ]),
     },
-    { relation: 'steps', cells: uniq(all.filter((x) => x.step?.driver === name).map((x) => x.name)).filter(named) },
+    { relation: 'steps', cells: uniq(all.filter((x) => !x.plus && x.step?.driver === name).map((x) => x.name)).filter(named) },
     {
       relation: 'used by',
-      cells: uniq(all.filter((x) => x.name !== name && (x.over === name || refsOf(x).includes(name))).map((x) => x.name)),
+      cells: uniq(all.filter((x) => x.name !== name && (x.over === name || partsIn(x).includes(name))).map((x) => x.name)),
     },
   ];
   return out.filter((x) => x.cells.length > 0);
@@ -134,6 +137,14 @@ export function summary(result: CompileResult, name: string): Bit[] {
         ? [': what it steps plays while ', ...list(readers), ` ${readers.length === 1 ? 'has' : 'have'} it on`]
         : [': what it steps plays, and no selector switches it'];
     return ['A section of ', { ref: table }, ...on, ...when, '.'];
+  }
+  // a sum of notes (cells decision 153): the notes of one line, the others added
+  if (c.plus) {
+    const [line, ...rest] = conn['made of'] ?? [];
+    const by = c.plus.constant;
+    const semis = by ? `${plural(Math.abs(by), 'semitone')}${by < 0 ? ' down' : ''}` : '';
+    const moved = [...list(rest), ...(semis ? [`${rest.length ? ' and ' : ''}${semis}`] : [])];
+    return ['The notes of ', { ref: line! }, ...(moved.length ? [', moved by ', ...moved] : []), ...tail('used by', ', in '), '.'];
   }
   switch (kind) {
     case 'voice': {
@@ -168,7 +179,16 @@ export function summary(result: CompileResult, name: string): Bit[] {
     }
     case 'adsr': {
       const e = adsrOf(c);
-      return [e ? `An envelope: in over ${e.attack} s, down to ${e.sustain} over ${e.decay} s, out over ${e.release} s` : 'An envelope', ...tail('used by', ', shaping '), '.'];
+      // (a time given as a tap, `8n`, is said as it is written: its seconds follow the tempo, cells decision 154)
+      const time = (key: 'attack' | 'decay' | 'release') => {
+        const by = c.paramClocks[key];
+        return by?.tap && !by.cycle && !by.chain.length ? by.tap : `${+e![key].toFixed(3)} s`;
+      };
+      return [
+        e ? `An envelope: in over ${time('attack')}, down to ${e.sustain} over ${time('decay')}, out over ${time('release')}` : 'An envelope',
+        ...tail('used by', ', shaping '),
+        '.',
+      ];
     }
     case 'lfo': {
       const v = lfoValues(result, name, codeShifts(result));

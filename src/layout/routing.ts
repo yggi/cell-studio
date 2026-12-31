@@ -22,7 +22,7 @@ import { cellId, clockTapId, edgeId, type Flow, flows, isJunction, isMidiCard, l
 import { type GraphModel } from './graph';
 import { chainMuted, type CompileResult, type Output, outputPlays, type ResolvedCell } from '@yggi/cells';
 import { noteEdge, sourceOf } from '@yggi/cells/inspect';
-import { chainsOf, writtenCells } from './made';
+import { chainsOf, splicesChords, writtenCells } from './made';
 
 export interface Routing {
   /** Node ids (`cell:name`). */
@@ -70,6 +70,16 @@ export class RouteAcc {
       // (a table that turns: what turns it)
       if (this.result.cells.get(t)?.step) this.clock(t);
     });
+  }
+  /** What a line's notes take besides its own steps: what a sum adds to each (cells decision 153), what `on=` has it follow. */
+  added(name: string) {
+    const c = this.result.cells.get(name);
+    for (const { cell } of c?.plus?.terms ?? [])
+      if (!this.off(cell)) {
+        this.edge(name, cell);
+        this.stream(cell);
+      }
+    if (c?.on) this.stream(c.on);
   }
   private clocked = new Set<string>();
   /** What moves a cell in time: its step= chain, and its clock's tables. */
@@ -119,9 +129,12 @@ export class RouteAcc {
     if (playable(cell)) {
       if (chainMuted(this.result, table, this.muted)) return false;
       this.tables(table, lender ?? undefined);
+      // (a table of chords spliced by name, `&changes &I &IV`, or a sum of notes: read as the line it plays, cells decision 152)
+      for (const t of tableChain(this.result, table)) if (t !== name && splicesChords(this.result, t)) this.stream(t);
       plays = true;
     }
     this.node(name);
+    this.added(name);
     for (const child of cell.children.keys()) {
       if (this.off(child)) continue;
       this.edge(name, child);
@@ -315,6 +328,16 @@ function route(result: CompileResult, muted: ReadonlySet<string>, outs: readonly
   for (const n of heard) sound.moved(n);
   // a table that names what sounds is on while it does (decision 064): a gate's kit, its drums lit, and a role, its gates
   namesOf(result, sound);
+  // a named sum of notes a mix plays whole (cells decision 153): its line and what it adds go in by themselves, as they would
+  // written in the mix, so it is on while they are
+  for (const c of result.cells.values()) {
+    if (!c.plus || sound.nodes.has(cellId(c.name)) || sound.off(c.name)) continue;
+    const terms = [...c.children.keys(), ...c.plus.terms.map((t) => t.cell)];
+    const mixes = [...result.cells.values()].filter((m) => m.valueReads?.includes(c.name) && sound.nodes.has(cellId(m.name)));
+    if (!mixes.length || !terms.every((t) => sound.nodes.has(cellId(t)))) continue;
+    for (const m of mixes) sound.edge(m.name, c.name);
+    for (const t of terms) sound.edge(c.name, t);
+  }
   // an oscilloscope watches: on when what it watches is
   for (const c of result.cells.values())
     if (typeof c.params.scope === 'string' && !sound.off(c.name)) for (const k of c.children.keys()) if (sound.nodes.has(cellId(k))) sound.edge(c.name, k);

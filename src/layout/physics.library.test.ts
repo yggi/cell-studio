@@ -56,8 +56,9 @@ describe('drawn crossings', () => {
     // sections, the radio in sections and Electro swing's form as a selector; 179 at cells v0.32.0, where the band's
     // click, three cells, is drawn in the radio and the song; 185 at cells v0.36.0, with three pieces new and Hypercell
     // and Cellular Brothers on patches, their knobs drawn; 191 at cells v0.42.0, where six pieces send a tape a mix of its
-    // own and the radio's laid axis is one cell in place of seven)
-    expect(total).toBeLessThanOrEqual(191);
+    // own and the radio's laid axis is one cell in place of seven; 194 at cells v0.43.0, where the band holds its intensity
+    // in a cell of its own, &energy, drawn in the radio and the song)
+    expect(total).toBeLessThanOrEqual(194);
   });
 });
 
