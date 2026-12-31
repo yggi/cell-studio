@@ -26,6 +26,7 @@ import {
 } from '@yggi/cells';
 import { playing, type Slot, unitsFor } from '@yggi/cells/inspect';
 import { mod } from '@yggi/cells/library';
+import { splicesChords } from './made';
 import { liveRouting, type NotesOf, type RouteAcc } from './routing';
 
 const EPS = 1e-9;
@@ -103,6 +104,8 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
     if (!c) cells.set(name, (c = { local: null, entries: new Set() }));
     return c;
   };
+  // (the tables of chords spliced by name whose own line is followed already)
+  const followed = new Set<string>();
   // a note of `cell` looked up: every table it passes through lights the entry it used; `from` reads the
   // first table through over= (else it's inherited: no edge of its own). The tables turn, played or not (#167).
   const markChain = (way: Descent, cell: string, from: string | null, table: string, tableShift: number, value: number, alter: number) => {
@@ -111,6 +114,10 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
       mark(p.cell).entries.add(p.index);
       way.push({ from: prev && result.cells.get(prev)?.over === p.cell ? prev : null, to: p.cell, table: true });
       prev = p.cell;
+      // (chords spliced by name, `&changes &I &IV`: the one it is on)
+      if (!splicesChords(result, p.cell) || followed.has(p.cell)) continue;
+      followed.add(p.cell);
+      descend(way, p.cell, null, 0);
     }
   };
 
@@ -161,7 +168,6 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
     const hits: string[] = [];
     ways.set(o, way);
     members.set(o, hits);
-    const top = result.cells.get(o.cell)!;
     voices.add(cellId(o.voice));
     mark(o.voice);
     for (const v of [...o.via, ...o.through]) if (!muted.has(cellId(v))) mark(v);
@@ -184,13 +190,22 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
     // (a drone, a voice alone: no braid of notes to descend, it holds its own pitch)
     if (o.drone) continue;
 
-    // descend the braid to the step under the playhead
-    let at = o.cell;
-    let pick = o.pick;
-    let extra = o.shift;
-    let local = mod(clk.stepOf(top.clock!) * top.rate, Math.max(1, stepsOf(result, o.cell, o.pick)));
+    followed.clear();
+    descend(way, o.cell, o.pick, o.shift, o.kit && !picked ? { o, hits } : null);
+  }
+
+  /** Down a braid to the step under the playhead: what it splices and reads there. `kit`: the output whose kit its notes play. */
+  function descend(way: Descent, line: string, picks: Output['pick'], shift: number, kit: { readonly o: Output; readonly hits: string[] } | null = null): void {
+    const top = result.cells.get(line)!;
+    const steps = Math.max(1, stepsOf(result, line, picks));
+    // (a table that no clock steps stands at its first)
+    const step = top.clock ? clk.stepOf(top.clock) * top.rate : 0;
+    let at = line;
+    let pick = picks;
+    let extra = shift;
+    let local = mod(step, steps);
     // (the lap it is on: what <a b> and x/n play now, read with the same lap all the way down)
-    const lap = Math.floor((clk.stepOf(top.clock!) * top.rate) / Math.max(1, stepsOf(result, o.cell, o.pick)));
+    const lap = Math.floor(step / steps);
     let ctx = ROOT;
     let ctxShift = 0;
     let ctxFrom: string | null = null;
@@ -224,14 +239,14 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
       if (!now.length) break;
       for (const { atom: a } of now) {
         if (a.kind !== 'note' && a.kind !== 'chord') continue;
-        if (o.kit && !picked) {
+        if (kit) {
           // (a chord through a kit sounds each of its voices: [&bd, &hh] in a groove)
           for (const value of a.kind === 'note' ? [a.value] : a.notes) {
-            const v = voiceFor(result, o, value);
+            const v = voiceFor(result, kit.o, value);
             if (v) {
               mark(v.voice);
               voices.add(cellId(v.voice));
-              hits.push(v.voice);
+              kit.hits.push(v.voice);
             }
           }
         } else {
@@ -276,9 +291,11 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
   const how: NotesOf = {
     braid: (acc: RouteAcc, o: Output) => {
       acc.node(o.cell);
+      acc.added(o.cell);
       for (const e of ways.get(o) ?? []) {
         if (e.from) acc.edge(e.from, e.to, edgeId(cellId(e.from), cellId(e.to)));
         else acc.node(e.to);
+        acc.added(e.to);
         // (a table that turns: what turns it)
         if (e.table && result.cells.get(e.to)?.step) acc.clock(e.to);
       }

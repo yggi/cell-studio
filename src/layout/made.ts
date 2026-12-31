@@ -7,10 +7,13 @@
  *  - a voice's processors (`through`, cells decision 148): each is some ten cells, its stand-ins, its own lines and what it
  *    plays out through. They are the voice's line (`chainsOf`): drawn as the voice, the cells the line names wired into it.
  *
+ *  - a named sum of notes (cells decision 153), `&c [&shape + &roots]`: the line of its finest term, stepped as that term is.
+ *    That step is written nowhere, so it is no wire; what the sum names is.
+ *
  * Pure: no DOM.
  */
 import type { CompileResult } from '@yggi/cells';
-import { edgeId, cellId, isJunction, writtenGraph } from '@yggi/cells/inspect';
+import { edgeId, cellId, isJunction, selects, stepEdgeId, writtenGraph } from '@yggi/cells/inspect';
 
 /** A name no line can write, with what compile puts in it for a part of a cell: a turn or a pick, a range, a plain line as its values. */
 const PART = /[[+]|\.\./;
@@ -33,6 +36,31 @@ export function partsOf(result: CompileResult, name: string): readonly Part[] | 
 
 /** Cells' names (a parameter's factors, a level's) as the text writes them: a part of a cell as the cell, each once. */
 export const writtenCells = (result: CompileResult, names: readonly string[]): string[] => [...new Set(names.flatMap((n) => partsOf(result, n)?.map((p) => p.cell) ?? [n]))];
+
+const chordMemo = new WeakMap<CompileResult, Map<string, boolean>>();
+
+/** Is a cell a line of chords (`[0,2,4] &IV`, rests between them), or a sum of notes with one in it? */
+function isChords(result: CompileResult, name: string, memo: Map<string, boolean>): boolean {
+  const hit = memo.get(name);
+  if (hit !== undefined) return hit;
+  memo.set(name, false); // (a cell that splices itself is none)
+  const c = result.cells.get(name);
+  const steps = c?.units.map((u) => u.atom).filter((a) => a.kind !== 'rest') ?? [];
+  const chord = steps.length > 0 && steps.every((a) => a.kind === 'chord' || (a.kind === 'ref' && isChords(result, a.name, memo)));
+  const is = chord || !!c?.plus?.terms.some((t) => isChords(result, t.cell, memo));
+  memo.set(name, is);
+  return is;
+}
+
+/** A table that is a line of chords spliced by name (`&changes &I &IV`): what reads it reads what it plays (cells decision 152). Not a selector's: its parts. */
+export function splicesChords(result: CompileResult, name: string): boolean {
+  let memo = chordMemo.get(result);
+  if (!memo) {
+    chordMemo.set(result, (memo = new Map()));
+    for (const c of result.cells.values()) if (c.over && selects(result, c.name)) memo.set(c.over, false);
+  }
+  return !!result.cells.get(name)?.units.some((u) => u.atom.kind === 'ref') && isChords(result, name, memo);
+}
 
 /** A cell's name in words: `&k`, `&k[>>]` for a part of it, a range as it is written, `&(…)` for one with no name. */
 export function spokenName(name: string): string {
@@ -116,7 +144,9 @@ export function asWritten(result: CompileResult, graph: Written): Written {
     ids.add(e.id);
     edges.push(e);
   };
+  const stepOf = new Set([...result.cells.values()].flatMap((c) => (c.plus && c.step ? [stepEdgeId(cellId(c.name), cellId(c.step.driver))] : [])));
   for (const e of graph.edges) {
+    if (stepOf.has(e.id)) continue;
     const read = parts.get(e.source);
     if (read && !goes.has(e.target)) {
       through.add(e.id);

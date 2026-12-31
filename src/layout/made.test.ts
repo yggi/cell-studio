@@ -1,10 +1,11 @@
 // The cells compile adds under names no line writes (cells decisions 148, 151), read as the text writes them.
 import { describe, expect, it } from 'vitest';
-import { EXAMPLES } from '@yggi/cells';
+import { codeShifts, type CompileResult, EXAMPLES } from '@yggi/cells';
 import { compilePiece } from '../compile';
-import { connections } from './describe';
+import { connections, summary } from './describe';
 import { buildGraph } from './drawn';
 import { chainsOf, partsOf, spokenName } from './made';
+import { liveAt } from './live';
 import { jacksOfNode } from './modules';
 import { drawn, routing } from './routing';
 
@@ -92,5 +93,75 @@ describe('a voice put through processors (cells decision 148)', () => {
     expect(gave.filter((n) => chainsOf(q).get('v')?.cells.has(n))).toEqual([]);
     expect([...chainsOf(q).keys()]).toEqual(['v']);
     expect(chainsOf(compilePiece(EXAMPLES.pop.source)).size).toBe(0);
+  });
+});
+
+describe('a named sum of notes, and chords spliced by name (cells decisions 152, 153)', () => {
+  const HEAD =
+    '&bar meter("4/4") step=120bpm\n&I over=scale(major, C) [0,2,4]\n&IV over=scale(major, C) [3,5,7]\n&roots step=1m 0 5\n&shape step=8n over=scale(major, C) 0 2 4\n&v s=saw\n';
+  const piece = (lines: string, mix: string) => {
+    const r = compilePiece(`${HEAD}${lines}\n&out loop=SAMPLE_RATE map=sample [${mix} * &v]`);
+    const model = buildGraph(r);
+    const wires = (on: ReadonlySet<string>) => model.edges.filter((e) => on.has(e.id)).map((e) => `${e.from.slice(5)} ${e.port} ${e.to.slice(5)}`);
+    return { r, model, routed: wires(drawn(model, routing(r, r.off)).edges), live: (at: number) => wires(drawn(model, liveAt(r, codeShifts(r), r.off, at)).edges) };
+  };
+  const said = (r: CompileResult, name: string) =>
+    summary(r, name)
+      .map((b) => (typeof b === 'string' ? b : `&${b.ref}`))
+      .join('');
+
+  it('a sum is wired from what it names, and by no step it does not write', () => {
+    const { r, model } = piece('&c [&shape + &roots - 12]', '&c');
+    expect(r.diagnostics).toEqual([]);
+    const into = model.edges.filter((e) => e.to === 'cell:c').map((e) => `${e.from.slice(5)} ${e.port}`);
+    expect(into.sort()).toEqual(['roots braid', 'shape braid']);
+    expect(said(r, 'c')).toBe('The notes of &shape, moved by &roots and 12 semitones down.');
+    expect(connections(r, 'roots').find((c) => c.relation === 'used by')!.cells).toEqual(['c']);
+  });
+  it('a sum is on the way to the card, played whole in a mix or read by a line', () => {
+    for (const [lines, mix, on] of [
+      ['&c [&shape + &roots]', '&c', ['shape braid c', 'roots braid c', 'c braid out']],
+      ['&c [&I + &roots]\n&a step=8n over=&c 0 1 2', '&a', ['I braid c', 'roots braid c', 'c over a']],
+    ] as const) {
+      const p = piece(lines, mix);
+      expect(p.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+      for (const w of on) {
+        expect(p.routed).toContain(w);
+        expect(p.live(1.1), w).toContain(w);
+      }
+    }
+  });
+  it('a sum nothing plays is not', () => {
+    expect(piece('&c [&shape + &roots]', '&shape').routed.filter((w) => / c$|^c /.test(w))).toEqual([]);
+  });
+  it('chords read by name are on the way, and the one sounding is live', () => {
+    const { r, routed, live } = piece('&changes step=1m &I &IV\n&a step=8n over=&changes 0 1 2', '&a');
+    expect(r.diagnostics).toEqual([]);
+    expect(routed).toEqual(expect.arrayContaining(['I braid changes', 'IV braid changes']));
+    // (a bar is 2 s)
+    const chord = (at: number) => live(at).filter((w) => w.endsWith('braid changes'));
+    expect([chord(1.1), chord(3.1), chord(5.1)]).toEqual([['I braid changes'], ['IV braid changes'], ['I braid changes']]);
+  });
+  it('a line of chords that is its own clock is live only on the chords it plays, not in its rests', () => {
+    const { r } = piece('&dial step=1 &I ~', '&dial');
+    // (&I hangs on it as a bulb, with no wire: asked of the cell)
+    const lit = (at: number) => liveAt(r, codeShifts(r), r.off, at).nodes.has('cell:I');
+    expect(r.cells.get('dial')!.clock).toBe('dial');
+    expect([lit(0.5), lit(1.5)]).toEqual([true, false]);
+  });
+});
+
+describe('a length written as a time, where a tempo moves (cells decision 154)', () => {
+  const r = compilePiece(
+    `&k step=1m .2 .8\n&bar meter("4/4") step=60..120bpm * &k\n&t step=4n over=scale(major, C) 0 2\n&e map=adsr .01 8n 0 4n*2\n&v s=saw env=&e glide=8n\n&out loop=SAMPLE_RATE map=sample [&t * &v]`,
+  );
+  it('is a wire from its clock, on the way, and said as it is written', () => {
+    expect(r.diagnostics).toEqual([]);
+    expect(r.cells.get('v')!.paramCells.glide).toMatchObject({ factors: [], length: { clock: 'bar' } }); // (else this tests nothing)
+    const model = buildGraph(r);
+    const { edges } = drawn(model, routing(r, r.off));
+    const wires = model.edges.filter((e) => edges.has(e.id)).map((e) => `${e.from.slice(5)} ${e.port} ${e.to.slice(5)}`);
+    expect(wires).toEqual(expect.arrayContaining(['bar glide v', 'bar decay e', 'bar release e']));
+    expect(summary(r, 'e').join('')).toMatch(/^An envelope: in over 0\.01 s, down to 0 over 8n, out over [\d.]+ s/);
   });
 });
