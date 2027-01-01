@@ -137,20 +137,20 @@
         {#if !close || (CLOSE.near.has(a) && CLOSE.near.has(b))}
           {@const p = m.at.get(a)!}
           {@const q = m.at.get(b)!}
-          <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} class="link" class:strong={close} />
+          <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} class={['link', { strong: close }]} />
         {/if}
       {/each}
       {#each m.placed as n (n.node.key)}
         {#if !close || CLOSE.near.has(n.node.key)}
           {#if n.node.kind === 'frag'}
-            <circle cx={n.x} cy={n.y} r={n.r} fill={n.held[0] && n.held[1] ? colour(n) : 'none'} stroke={colour(n)} stroke-width="2" class:unused={!DEGREE.get(n.node.key)} />
+            <circle cx={n.x} cy={n.y} r={n.r} fill={n.held[0] && n.held[1] ? colour(n) : 'none'} stroke={colour(n)} stroke-width="2" class={{ unused: !DEGREE.get(n.node.key) }} />
           {:else if n.node.kind === 'piece'}
             <rect x={n.x - 4} y={n.y - 4} width="8" height="8" rx="2" class="leaf" />
           {:else}
             <circle cx={n.x} cy={n.y} r={n.r} class="cellnode" />
           {/if}
           {#if showLabel(n, close)}
-            <text x={n.x + n.r + 3} y={n.y + 4} class="lab small" class:piece={n.node.kind !== 'frag'} class:cellLab={n.node.kind === 'cell'}>{n.node.label}</text>
+            <text x={n.x + n.r + 3} y={n.y + 4} class={['lab small', { piece: n.node.kind !== 'frag', cellLab: n.node.kind === 'cell' }]}>{n.node.label}</text>
           {/if}
         {/if}
       {/each}
@@ -382,7 +382,7 @@
       <pre class="code wide">{#each ES as l, i (i)}{@const f = splitFrom(l)}<span class="l"></span><span class="ln">{String(i + 1).padStart(2)}</span><span
             class="dot"
             style:color={f && BY_ID.get(f.id) ? facetColour(BY_ID.get(f.id)!.facet) : 'transparent'}>●</span
-          >{#if f}<span class="code">{f.pre}</span><span class="link" class:hov={f.id === HOVER_ID}>{f.id}</span><span class="code">{f.post}</span>{:else}<span class="code"
+          >{#if f}<span class="code">{f.pre}</span><span class={['link', { hov: f.id === HOVER_ID }]}>{f.id}</span><span class="code">{f.post}</span>{:else}<span class="code"
               >{l}</span
             >{/if}{/each}</pre>
       <div class="pop">

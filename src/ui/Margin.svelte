@@ -67,8 +67,7 @@
   {#each ordered as { e } (e.id)}
     {#if e.kind === 'note'}
       <button
-        class="note"
-        class:off={ctx.muted.has(e.id)}
+        class={['note', { off: ctx.muted.has(e.id) }]}
         onclick={() => ctx.open(e.name)}
         {@attach longpress(() => ctx.toggle(e.id))}
         onpointerenter={() => onlight(e.id)}

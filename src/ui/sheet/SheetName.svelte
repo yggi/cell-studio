@@ -12,7 +12,7 @@
 {:else if readonly}
   <h2 class="name"><span aria-hidden="true">&amp;</span>{rename.draft}</h2>
 {:else}
-  <label class="name" class:bad={!!rename.problem}>
+  <label class={['name', { bad: !!rename.problem }]}>
     <span aria-hidden="true">&amp;</span>
     <input
       bind:value={rename.draft}

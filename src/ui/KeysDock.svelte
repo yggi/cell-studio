@@ -52,8 +52,8 @@
     <!-- (two toggles, one pressed: a tablist would want arrow keys and a panel each, which a dock that swaps its keys doesn't
          have; #338) -->
     <div class="tabs" role="group" aria-label="Keys or pads">
-      <button aria-pressed={dock.tab === 'keys'} class:on={dock.tab === 'keys'} onclick={() => (dock.tab = 'keys')}>Keys</button>
-      <button aria-pressed={dock.tab === 'pads'} class:on={dock.tab === 'pads'} onclick={() => (dock.tab = 'pads')}>Pads</button>
+      <button aria-pressed={dock.tab === 'keys'} class={{ on: dock.tab === 'keys' }} onclick={() => (dock.tab = 'keys')}>Keys</button>
+      <button aria-pressed={dock.tab === 'pads'} class={{ on: dock.tab === 'pads' }} onclick={() => (dock.tab = 'pads')}>Pads</button>
     </div>
     {#if dock.tab === 'keys'}
       <div class="octave" role="group" aria-label="Octave">
@@ -73,7 +73,7 @@
       >
         Velocity
       </button>
-      <label class="armed through" class:on={!!keys.processor.name} title="What the keys go through before the voice: a processor, in the piece's bar and tempo">
+      <label class={['armed through', { on: !!keys.processor.name }]} title="What the keys go through before the voice: a processor, in the piece's bar and tempo">
         <span class="name">{keys.processor.name ?? 'Processor'}</span><span aria-hidden="true">▾</span>
         <select aria-label="Processor" value={keys.processor.name ?? ''} onchange={(e) => keys.goThrough(PROCESSOR_NAMES.find((n) => n === e.currentTarget.value) ?? null)}>
           <option value="">None: the keys as played</option>

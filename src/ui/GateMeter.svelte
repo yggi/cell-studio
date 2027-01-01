@@ -77,8 +77,8 @@
   {#if gain < 1}<line class="gain" x1={bars.x} x2={bars.x + bars.width} y1={bars.yOf(gain)} y2={bars.yOf(gain)} />{/if}
   <g clip-path="url(#{uid}-track)">
     {#each bars.bars as b, i (i)}
-      {@const top = bars.yOf(b.level)}
-      {@const h = bars.yOf(0) - top}
+      {const top = $derived(bars.yOf(b.level))}
+      {const h = $derived(bars.yOf(0) - top)}
       {#if h > 0}
         <rect class="glow" x={b.x - 1.5} y={top - 1.5} width={b.width + 3} height={h + 3} rx={b.width / 4} fill={fillColour(now[i])} />
         <rect class="bar" x={b.x} y={top} width={b.width} height={h} rx={Math.min(b.width / 4, h / 2)} fill={fillColour(now[i])} />

@@ -38,7 +38,7 @@
         <div class="level">
           <span class="k">swing {l.level}</span>
           {#if l.share !== null}
-            {@const at = dragging[i] ?? l.share}
+            {const at = $derived(dragging[i] ?? l.share)}
             <span class="track">
               <input
                 type="range"

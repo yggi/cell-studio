@@ -56,8 +56,7 @@
 </script>
 
 <div
-  class="node voice"
-  class:sectioned={!!section}
+  class={['node voice', { sectioned: !!section }]}
   data-state={state}
   style="width: {data.size}px; height: {data.size}px"
   style:--section={section}
@@ -89,7 +88,7 @@
     </svg>
   {/if}
   <!-- its name, one plate as every node's: its label over its name, or its name -->
-  {#if !data.petal}<div class="name" style:top="{c + bottomOf(data.size)}px" class:lambda={!!lambda} title={lambda ? `&(${lambda})` : label ? `&${data.name}` : undefined}>
+  {#if !data.petal}<div class={['name', { lambda: !!lambda }]} style:top="{c + bottomOf(data.size)}px" title={lambda ? `&(${lambda})` : label ? `&${data.name}` : undefined}>
       {#if label}<span class="label">{@html label}</span><small>&amp;{data.name}</small>
       {:else}{lambda ? `&(${lambda.length > 14 ? lambda.slice(0, 13) + '…' : lambda})` : '&' + data.name}{/if}
     </div>{/if}

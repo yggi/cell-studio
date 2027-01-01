@@ -67,13 +67,11 @@
 </script>
 
 <div
-  class="node cell"
-  class:meter={data.isMeter}
+  class={['node cell', { meter: data.isMeter, sectioned: !!section }]}
   data-state={state}
   style="width: {data.size}px; height: {data.size}px"
   style:--meter={data.meterIndex !== undefined ? meterColour(data.meterIndex) : undefined}
   style:--section={section}
-  class:sectioned={!!section}
   {@attach longpress((at) => ctx.toggle(bulbAt(at) ?? id))}
 >
   <Handle type="target" position={Position.Top} class="center-handle" isConnectable={false} />
@@ -96,7 +94,7 @@
   {/if}
   {#if !data.petal && ctx.rimNamed?.has(id)}
     <!-- (a small wheel with another close under it: its name round its rim, under it, #137) -->
-    {@const R = data.size / 2 + 6}
+    {const R = $derived(data.size / 2 + 6)}
     <svg class="rim-name" style:left="-{R + 10 - data.size / 2}px" style:top="-{R + 10 - data.size / 2}px" width={2 * R + 20} height={2 * R + 20} aria-hidden="true">
       <path id="rim-{id}" d="M {10} {R + 10} A {R} {R} 0 0 0 {2 * R + 10} {R + 10}" fill="none" />
       {#each ['halo', 'ink'] as layer (layer)}
@@ -104,9 +102,8 @@
       {/each}
     </svg>
   {:else if !data.petal}<div
-      class="name"
+      class={['name', { lambda: !!cell?.lambda }]}
       style:--below="{data.below ?? 0}px"
-      class:lambda={!!cell?.lambda}
       title={cell?.lambda ? `&(${cell.lambda})` : label ? `&${data.name}` : undefined}
     >
       {#if drumsKit}drums

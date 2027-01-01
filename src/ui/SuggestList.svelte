@@ -16,7 +16,7 @@
 <ul class="list" role="listbox" aria-label={label}>
   {#each suggestions as s, i (s.text + i)}
     <li role="option" aria-selected={i === active}>
-      <button class="unstyled {s.kind}" class:active={i === active} tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => onpick(s)}>
+      <button class={['unstyled', s.kind, { active: i === active }]} tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => onpick(s)}>
         {s.label}{#if s.detail}<span class="detail">{s.detail}</span>{/if}
       </button>
     </li>

@@ -42,9 +42,9 @@
 <svg data-wheel="kit" width={size} height={size} viewBox="0 0 {size} {size}" role="group" aria-label="&{name}: a drum kit of {members.length}">
   <circle class="disc" cx={c} cy={c} r={geo.rDisc} />
   {#each pieces as p (p.name)}
-    {@const lit = !!ctx.lit?.nodes.has(`cell:${p.name}`)}
-    {@const off = !!ctx.program.cells.get(p.name)?.off}
-    <g class="piece {p.role}" class:hollow={!p.bulb} class:lit class:off>
+    {const lit = $derived(!!ctx.lit?.nodes.has(`cell:${p.name}`))}
+    {const off = $derived(!!ctx.program.cells.get(p.name)?.off)}
+    <g class={['piece', p.role, { hollow: !p.bulb, lit, off }]}>
       {#if cymbal(p.role)}
         <!-- (a stand under it, the plate edge-on; a hi-hat two plates) -->
         <line class="stand" x1={p.x} y1={p.y} x2={p.x} y2={Math.min(size - geo.margin, p.y + p.r * 1.6)} />

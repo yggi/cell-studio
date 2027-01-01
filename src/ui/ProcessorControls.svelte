@@ -16,7 +16,7 @@
 
 <div class="controls" role="group" aria-label="{processor.name} controls">
   {#each processor.controls as c (c.address)}
-    <label class:wide={c.scale === 'text'}>
+    <label class={{ wide: c.scale === 'text' }}>
       <span class="what">{controlName(c)}</span>
       {#if c.choices}
         <select value={c.value} onchange={(e) => processor.set(c.address, +e.currentTarget.value)}>

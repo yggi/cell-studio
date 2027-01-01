@@ -49,12 +49,10 @@
 
 {#snippet list()}
   {#each shown as s (s.name)}
-    {@const st = state(s.name)}
-    {@const away = st === null && s.away}
+    {const st = $derived(state(s.name))}
+    {const away = $derived(st === null && s.away)}
     <button
-      class="unstyled session"
-      class:in={st !== null}
-      class:away
+      class={['unstyled session', { in: st !== null, away }]}
       disabled={away}
       onclick={() => choose(s.name)}
       aria-label="{st ? `${s.name}: ${st}` : away ? `${s.name}: its host is away` : `Join ${s.name}`}, {s.players} {s.players === 1 ? 'player' : 'players'}"

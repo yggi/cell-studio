@@ -132,7 +132,7 @@
   {#if n > 1}
     {#if !showShapes}
       {#each shifts as p, i (i)}
-        {@const t = (i / n) * 2 * Math.PI}
+        {const t = $derived((i / n) * 2 * Math.PI)}
         <g transform="translate({Math.sin(t) * out} {-Math.cos(t) * out})">
           <circle r="10" fill="url(#{uid}-brass)" stroke="rgba(0,0,0,.5)" />
           <text text-anchor="middle" dy="3.5" font-size="9" font-weight="800" fill="#3a2806">{name(p)}</text>
@@ -141,18 +141,18 @@
     {:else}
       {#if body === 'tine'}<circle r={r * 0.9} fill="none" stroke="#4a4f57" stroke-width="4" />{/if}
       {#each shifts as p, i (i)}
-        {@const lit = i === 0 && ringing > 0}
+        {const lit = $derived(i === 0 && ringing > 0)}
         <g transform="rotate({(i / n) * 360})">
           {#if lit}<circle cy={-out} r="12" fill="#ffdc78" opacity=".5" filter="url(#{uid}-glow)" />{/if}
           {#if body === 'tine'}
-            {@const len = Math.max(r * 0.35, r * 0.7 * by(p, 24))}
+            {const len = $derived(Math.max(r * 0.35, r * 0.7 * by(p, 24)))}
             <rect x="-4.5" y={-out} width="9" height={len} rx="4.5" fill="url(#{uid}-steel)" stroke="rgba(0,0,0,.5)" />
           {:else if body === 'bar'}
-            {@const len = Math.max(r * 0.4, r * 0.75 * by(p, 24))}
+            {const len = $derived(Math.max(r * 0.4, r * 0.75 * by(p, 24)))}
             <rect x="-7" y={-out} width="14" height={len} rx="2" fill="url(#{uid}-wood)" stroke="rgba(0,0,0,.5)" />
             <circle cy={-out + len * 0.224} r="1.6" fill="#2a160a" /><circle cy={-out + len * 0.776} r="1.6" fill="#2a160a" />
           {:else if body === 'pipe'}
-            {@const len = Math.max(r * 0.3, r * 0.85 * by(p, 12))}
+            {const len = $derived(Math.max(r * 0.3, r * 0.85 * by(p, 12)))}
             <rect x="-5.5" y={-out} width="11" height={len} rx="1.5" fill="url(#{uid}-pipe)" stroke="rgba(0,0,0,.5)" />
             <ellipse cy={-out} rx="5.5" ry="2" fill="#2c2b25" />
             <path d="M-4 {-out + len - 6} h8" stroke="#2c2b25" stroke-width="2" />
@@ -161,11 +161,11 @@
             <rect x="-5" y={-r * 0.95} width="10" height="3" fill="#3a2a16" />
             <circle cy={-r * 0.45} r="2.5" fill="#8a8f98" />
           {:else if body === 'bell'}
-            {@const s = 11 * by(p, 36)}
+            {const s = $derived(11 * by(p, 36))}
             <path d="M{-s} {-out + s * 0.9} Q{-s} {-out - s} 0 {-out - s} Q{s} {-out - s} {s} {-out + s * 0.9} Z" fill="url(#{uid}-brass)" stroke="rgba(0,0,0,.5)" />
             <line y1={-out + s * 0.9} y2={-r * 0.95} stroke="#6e5216" stroke-width="1.5" />
           {:else if body === 'fork'}
-            {@const len = Math.max(r * 0.35, r * 0.6 * by(p, 24))}
+            {const len = $derived(Math.max(r * 0.35, r * 0.6 * by(p, 24)))}
             <path
               d="M0 {-r * 0.92} V{-out + len - 6} M-4 {-out} V{-out + len - 8} Q-4 {-out + len - 4} 0 {-out + len - 4} Q4 {-out + len - 4} 4 {-out + len - 8} V{-out}"
               fill="none"
@@ -174,15 +174,15 @@
               stroke-linecap="round"
             />
           {:else if body === 'plate'}
-            {@const s = 9 * by(p, 36)}
+            {const s = $derived(9 * by(p, 36))}
             <rect x={-s} y={-out - s} width={s * 2} height={s * 2} fill="url(#{uid}-steel)" stroke="rgba(0,0,0,.5)" />
             <line y1={-out + s} y2={-r * 0.95} stroke="#6e737c" stroke-width="1.5" />
           {:else if body === 'box'}
-            {@const s = 14 * by(p, 36)}
+            {const s = $derived(14 * by(p, 36))}
             <rect x={-s * 1.2} y={-out - s * 0.7} width={s * 2.4} height={s * 1.4} rx="3" fill="url(#{uid}-wood)" stroke="rgba(0,0,0,.5)" />
             <line x1={-s} x2={s} y1={-out} y2={-out} stroke="#2a160a" stroke-width="1.5" />
           {:else if body === 'spring'}
-            {@const len = r * 0.45}
+            {const len = $derived(r * 0.45)}
             <path d={Array.from({ length: 9 }, (_, k) => `${k ? 'L' : 'M'}${k % 2 ? -4 : 4} ${-out + (len * k) / 8}`).join(' ')} fill="none" stroke="#c8ced8" stroke-width="1.6" />
           {/if}
           {#if body !== 'wire'}

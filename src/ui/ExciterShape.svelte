@@ -40,7 +40,7 @@
   {:else if body === 'spring'}
     <path d={Array.from({ length: 13 }, (_, k) => `${k ? 'L' : 'M'}${k % 2 ? w * 0.15 : w * 0.85} ${(h * k) / 12}`).join(' ')} class="coil" />
   {:else if body === 'fork'}
-    {@const base = h * 0.55}
+    {const base = $derived(h * 0.55)}
     <path
       d="M{c} {h} V{base + w * 0.3} M{w * 0.25} 1 V{base} Q{w * 0.25} {base + w * 0.3} {c} {base + w * 0.3} Q{w * 0.75} {base + w * 0.3} {w * 0.75} {base} V1"
       class="prongs"

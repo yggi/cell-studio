@@ -12,7 +12,7 @@
   const title = $derived(template && labelText(ctx.program, name, template, ctx.shifts));
 </script>
 
-<button type="button" class="unstyled link" class:lambda={!!cell?.lambda} {title} onclick={() => ctx.open(name)}>{text}</button>
+<button type="button" class={['unstyled link', { lambda: !!cell?.lambda }]} {title} onclick={() => ctx.open(name)}>{text}</button>
 
 <style>
   .link {

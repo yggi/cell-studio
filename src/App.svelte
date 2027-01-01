@@ -101,7 +101,7 @@
   {/await}
 {/if}
 
-<div class="app" class:selecting={view.tab === 'select'} class:timing={view.tab === 'time'} class:nocode={!view.code}>
+<div class={['app', { selecting: view.tab === 'select', timing: view.tab === 'time', nocode: !view.code }]}>
   <header>
     <div class="what">
       <h1>
@@ -123,7 +123,7 @@
         <span class="path">{library.anyOpen ? (where ?? 'piece') : 'library'}</span>
         <span class="name">
           <span>{library.anyOpen ? (piece.fragment?.id ?? (shortTitle(piece.title) || 'Untitled')) : 'Choose a piece'}</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" class:up={choosing}><path d="M6 9l6 6 6-6" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class={{ up: choosing }}><path d="M6 9l6 6 6-6" /></svg>
         </span>
       </button>
     </div>
@@ -139,13 +139,13 @@
         <Held />
         <!-- the stage: the graph or the piece in time (the library is the piece's name) -->
         <div class="switch" role="tablist" aria-label="View">
-          <button role="tab" aria-selected={stage === 'graph'} class:on={stage === 'graph'} disabled={!library.anyOpen} onclick={() => (view.tab = 'graph')}>
+          <button role="tab" aria-selected={stage === 'graph'} class={{ on: stage === 'graph' }} disabled={!library.anyOpen} onclick={() => (view.tab = 'graph')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="11" cy="18" r="2.5" /><path d="M8 7l7.6.8M7.2 8.2l2.7 7.6M16.6 10l-4.2 6" />
             </svg>
             <span class="label">Graph</span>
           </button>
-          <button role="tab" aria-selected={stage === 'time'} class:on={stage === 'time'} disabled={!library.anyOpen} onclick={() => (view.tab = 'time')}>
+          <button role="tab" aria-selected={stage === 'time'} class={{ on: stage === 'time' }} disabled={!library.anyOpen} onclick={() => (view.tab = 'time')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18v-7M9 18V6M13 18V9M17 18v-5M21 18V9" /></svg>
             <span class="label">Time</span>
           </button>
@@ -164,7 +164,7 @@
           {#if piece.errors}<span class="badge" aria-label="{piece.errors} errors">{piece.errors}</span>{/if}
         </button>
       {/if}
-      <button class="unstyled pane" class:live={midiLive} aria-pressed={panel === 'midi'} onclick={() => view.togglePanel('midi')} aria-label={midiName} title={midiName}>
+      <button class={['unstyled pane', { live: midiLive }]} aria-pressed={panel === 'midi'} onclick={() => view.togglePanel('midi')} aria-label={midiName} title={midiName}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="8.5" /><path d="M10.5 18h3" /><g class="pins">
             <circle cx="8" cy="12" r="1" /><circle cx="16" cy="12" r="1" /><circle cx="9.3" cy="8.6" r="1" /><circle cx="14.7" cy="8.6" r="1" /><circle cx="12" cy="7.5" r="1" />
@@ -184,7 +184,7 @@
     </div>
   </header>
 
-  <section class="canvas" class:away={view.tab !== 'graph'} inert={view.narrow && view.tab !== 'graph'} aria-label="Cell graph">
+  <section class={['canvas', { away: view.tab !== 'graph' }]} inert={view.narrow && view.tab !== 'graph'} aria-label="Cell graph">
     <Graph
       model={piece.graph}
       program={piece.program}
@@ -254,7 +254,7 @@
         {/if}
         {#if piece.fragment && piece.audition}
           <!-- a fragment heard alone (#623): where it was opened from (◂ back), what the host stood in for, a copy to edit -->
-          {@const last = studio.trail.at(-1)}
+          {const last = $derived(studio.trail.at(-1))}
           <div class="following fragment" role="group" aria-label="A fragment, heard alone">
             {#if last}<button class="unstyled back" onclick={() => studio.back()} title="Back to {last.title}">◂ {last.title}</button>{:else}<button
                 class="unstyled back"
@@ -263,7 +263,7 @@
               >
                 ◂ {view.library === 'style' ? 'Style map' : 'Library'}
               </button>{/if}
-            <span role="status" title={piece.audition.why} class:said={!piece.audition.why}>
+            <span role="status" title={piece.audition.why} class={{ said: !piece.audition.why }}>
               {#if piece.audition.why}Silent alone: {piece.audition.why}{:else}Heard alone{/if}
             </span>
             {#each piece.audition.host.filter((h) => h.fills !== null) as h (h.line)}
@@ -324,26 +324,26 @@
   {#if view.narrow}
     {#if library.anyOpen}<div class="bar-slot"><Transport bar /></div>{/if}
     <div class="tabs" role="tablist" aria-label="View">
-      <button role="tab" aria-selected={view.tab === 'graph'} class:on={view.tab === 'graph'} disabled={!library.anyOpen} onclick={() => (view.tab = 'graph')}>
+      <button role="tab" aria-selected={view.tab === 'graph'} class={{ on: view.tab === 'graph' }} disabled={!library.anyOpen} onclick={() => (view.tab = 'graph')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="11" cy="18" r="2.5" /><path d="M8 7l7.6.8M7.2 8.2l2.7 7.6M16.6 10l-4.2 6" />
         </svg>
         Graph
       </button>
-      <button role="tab" aria-selected={view.tab === 'code'} class:on={view.tab === 'code'} disabled={!library.anyOpen} onclick={() => (view.tab = 'code')}>
+      <button role="tab" aria-selected={view.tab === 'code'} class={{ on: view.tab === 'code' }} disabled={!library.anyOpen} onclick={() => (view.tab = 'code')}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5" /></svg>
         Code{#if piece.errors}<span class="badge" aria-label="{piece.errors} errors">{piece.errors}</span>{/if}
       </button>
-      <button role="tab" aria-selected={view.tab === 'time'} class:on={view.tab === 'time'} disabled={!library.anyOpen} onclick={() => (view.tab = 'time')}>
+      <button role="tab" aria-selected={view.tab === 'time'} class={{ on: view.tab === 'time' }} disabled={!library.anyOpen} onclick={() => (view.tab = 'time')}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18v-7M9 18V6M13 18V9M17 18v-5M21 18V9" /></svg>
         Time
       </button>
     </div>
   {/if}
-  <section class="time" class:away={view.tab !== 'time'} inert={view.tab !== 'time'} aria-label="The piece in time">
+  <section class={['time', { away: view.tab !== 'time' }]} inert={view.tab !== 'time'} aria-label="The piece in time">
     <TimeView active={view.tab === 'time' && library.anyOpen} />
   </section>
-  <section class="side" class:away={view.tab !== 'code'} inert={view.narrow && view.tab !== 'code'} aria-label="Program">
+  <section class={['side', { away: view.tab !== 'code' }]} inert={view.narrow && view.tab !== 'code'} aria-label="Program">
     <Editor
       bind:this={studio.editor}
       bind:value={piece.code}
@@ -393,7 +393,7 @@
       {#await import('./ui/ExtractDialog.svelte') then m}<m.default lines={extracting} onclose={() => (extracting = null)} />{/await}
     {/if}
   </section>
-  <section class="select" class:away={view.tab !== 'select'} class:front={view.tab === 'select'} inert={view.tab !== 'select'} aria-label="Choose a piece">
+  <section class={['select', { away: view.tab !== 'select', front: view.tab === 'select' }]} inert={view.tab !== 'select'} aria-label="Choose a piece">
     <Picker embedded />
   </section>
 </div>

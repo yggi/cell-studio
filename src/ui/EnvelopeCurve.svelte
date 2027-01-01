@@ -42,7 +42,7 @@
   const clip = $derived(`env-fill-${voice.replace(/[^A-Za-z0-9_-]/g, '_')}`);
 </script>
 
-<g class="envelope" class:default={!written}>
+<g class={['envelope', { default: !written }]}>
   {#if now}
     <defs><clipPath id={clip}><rect {x} y={now.y} {width} height={y + height - now.y} /></clipPath></defs>
     <!-- (the curve filled from below up to the level now) -->

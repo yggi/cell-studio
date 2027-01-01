@@ -271,10 +271,9 @@
 </script>
 
 <div
-  class="scope"
+  class={['scope', { round }]}
   data-wheel="scope"
   {@attach onScreen((v) => (visible = v))}
-  class:round
   style:width="{W}px"
   style:height="{H}px"
   role="img"
@@ -299,9 +298,9 @@
     {/if}
     {#if mode === 'spectrum'}
       {#each lanes as ln, li (li)}
-        {@const lh = box.h / lanes.length}
-        {@const y0 = box.y + li * lh}
-        {@const bw = (box.w - 8) / ln.levels.length}
+        {const lh = $derived(box.h / lanes.length)}
+        {const y0 = $derived(box.y + li * lh)}
+        {const bw = $derived((box.w - 8) / ln.levels.length)}
         {#each ln.levels as lv, k (k)}
           <rect
             x={box.x + 4 + k * bw + 1}

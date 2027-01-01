@@ -102,7 +102,7 @@
   {#if bar.length}
     <div class="bar" role="group" aria-label="values">
       {#each bar as b}
-        <button class="val" class:on={b.on} style={b.style} onclick={() => apply(b.text)}>{b.label}</button>
+        <button class={['val', { on: b.on }]} style={b.style} onclick={() => apply(b.text)}>{b.label}</button>
       {/each}
     </div>
   {/if}
@@ -121,7 +121,7 @@
         </span>
       {/each}
       <span class="extra">
-        {#each actions as a}<button class:danger={a.danger} onclick={a.run}>{a.label}</button>{/each}
+        {#each actions as a}<button class={{ danger: a.danger }} onclick={a.run}>{a.label}</button>{/each}
       </span>
     </div>
   {/if}

@@ -124,7 +124,7 @@
       proOptions={{ hideAttribution: true }}
     />
   </div>
-  <div class="cap" class:silent title={silent ? 'its source is silent at this moment: a fallback, not what the app draws' : undefined}>
+  <div class={['cap', { silent }]} title={silent ? 'its source is silent at this moment: a fallback, not what the app draws' : undefined}>
     {c.label}{silent ? ' · silent' : ''}
   </div>
 </div>

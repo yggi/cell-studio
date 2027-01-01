@@ -86,11 +86,11 @@
   <div class="facets" role="group" aria-label="What it shows">
     <!-- (pieces and fragments, each on or off; then a fragment's facet) -->
     {#each [['piece', 'pieces'], ['fragment', 'fragments']] as const as [kind, name] (kind)}
-      <button class="unstyled chip kind" class:on={kinds[kind]} aria-pressed={kinds[kind]} onclick={() => (kinds = { ...kinds, [kind]: !kinds[kind] })}>{name}</button>
+      <button class={['unstyled chip kind', { on: kinds[kind] }]} aria-pressed={kinds[kind]} onclick={() => (kinds = { ...kinds, [kind]: !kinds[kind] })}>{name}</button>
     {/each}
     <span class="sep" aria-hidden="true"></span>
     {#each FACETS as f (f)}
-      <button class="unstyled chip f" class:on={facet === f} style:--c={facetColour(f, FACETS)} aria-pressed={facet === f} onclick={() => (facet = facet === f ? null : f)}>
+      <button class={['unstyled chip f', { on: facet === f }]} style:--c={facetColour(f, FACETS)} aria-pressed={facet === f} onclick={() => (facet = facet === f ? null : f)}>
         {f}
       </button>
     {/each}

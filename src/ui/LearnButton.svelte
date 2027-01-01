@@ -17,7 +17,7 @@
   });
 </script>
 
-<span class="learn" class:wide>
+<span class={['learn', { wide }]}>
   {#if knob}
     <span class="knob" title="Moved by {knobName(knob)}">{knobName(knob)}</span>
     <button class="unstyled forget" onclick={() => learn.forget(place)} aria-label="Forget {knobName(knob)} for {name}" title="Forget {knobName(knob)}">
@@ -25,8 +25,7 @@
     </button>
   {:else}
     <button
-      class="unstyled ask"
-      class:waiting
+      class={['unstyled ask', { waiting }]}
       aria-pressed={waiting}
       aria-label="Learn {name}"
       onclick={() => learn.learn(place)}

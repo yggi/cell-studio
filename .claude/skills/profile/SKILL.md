@@ -126,7 +126,7 @@ destination, so it works headless.
   to recompile where the sample rate isn't 48 kHz (headless is 44.1 kHz) and the tower options, made again the same,
   reheated it for 8–12 s; `setOptions` now ignores options equal by value. `WARM=<ms>` on `measure.mjs`, `cpu.mjs`
   and `trace.mjs` measures past such a settling (`WARM=16000`); the default 4 s includes it.
-- Beware ablations by class: the graph's own container has `class:sky`, so `.sky{display:none}` hides the whole graph.
+- Beware ablations by class: the graph's own container has the class `sky`, so `.sky{display:none}` hides the whole graph.
   `?sky=off` switches the sky off. After #628 Bach 847's sky is ~2 % of busy in its own JS; the rest of its cost is the
   browser painting and compositing a full-screen canvas at each draw, so how often it draws (`EVERY`) is the lever.
 - Count what re-runs, not only where time goes: wrapping Svelte's `update_reaction` in a non-minified build (time and

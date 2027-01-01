@@ -29,8 +29,8 @@
 <div class="tags" role="group" aria-label="Filter by tag">
   {#each KINDS as k (k)}
     {#if tagsByKind[k].length}
-      {@const on = filter[k]}
-      <label class="kind" class:on={!!on} style:--hue={on ? colours.get(on) : undefined}>
+      {const on = $derived(filter[k])}
+      <label class={['kind', { on: !!on }]} style:--hue={on ? colours.get(on) : undefined}>
         <select aria-label="Filter by {k}" value={on ?? ''} onchange={(ev) => (filter[k] = ev.currentTarget.value || null)}>
           <option value="">Any {k}</option>
           {#each tagsByKind[k] as { t, n } (t)}<option value={t}>{tagName(t)} ({n})</option>{/each}

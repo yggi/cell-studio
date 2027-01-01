@@ -20,7 +20,7 @@
 <div class="pad {size}" role="group" aria-label="Keypad" style:grid-template-columns="repeat({cols}, 1fr)">
   {#each labels as l, i (i)}
     <button
-      class:on={Math.round(value) === at(i)}
+      class={{ on: Math.round(value) === at(i) }}
       aria-pressed={Math.round(value) === at(i)}
       onclick={(e) => {
         e.stopPropagation(); // (a key, not a tap on its cell)

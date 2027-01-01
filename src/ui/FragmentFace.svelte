@@ -39,7 +39,7 @@
     {#if picture.kind !== 'none'}
       <svg width={W} height={H} viewBox="0 0 {W} {H}" aria-hidden="true">
         {#if picture.kind === 'grid'}
-          {@const rh = Math.min(16, H / Math.max(1, picture.rows.length))}
+          {const rh = $derived(Math.min(16, H / Math.max(1, picture.rows.length)))}
           {#each picture.rows as row, r (row.voice)}
             <text x="0" y={r * rh + rh * 0.72} class="lab">{row.voice}</text>
             {#each row.slots as v, i (i)}
@@ -51,29 +51,29 @@
             <rect x={n.x * W} y={(1 - n.y) * (H - 6)} width={Math.max(2, n.w * W - 1)} height="6" rx="2" class="note" />
           {/each}
         {:else if picture.kind === 'sections'}
-          {@const w = W / picture.sections.length}
+          {const w = $derived(W / picture.sections.length)}
           {#each picture.sections as s, i (i)}
             <rect x={i * w + 2} y="16" width={w - 4} height="44" rx="6" class="section" opacity={1 - 0.2 * (s.letter.charCodeAt(0) - 65)} />
             <text x={i * w + w / 2} y="43" class="lab mid ink">{s.letter}</text>
             <text x={i * w + w / 2} y="76" class="lab mid">{s.name}</text>
           {/each}
         {:else if picture.kind === 'keys'}
-          {@const ws = whites(picture.lo, picture.hi)}
-          {@const kw = W / ws.length}
+          {const ws = $derived(whites(picture.lo, picture.hi))}
+          {const kw = $derived(W / ws.length)}
           {#each ws as m, i (m)}
-            <rect x={i * kw + 1} y="4" width={kw - 2} height={H - 8} rx="2" class="white" class:lit={picture.lit.includes(m)} />
+            <rect x={i * kw + 1} y="4" width={kw - 2} height={H - 8} rx="2" class={['white', { lit: picture.lit.includes(m) }]} />
           {/each}
           {#each ws as m, i (m)}
             {#if BLACK.has((m + 1) % 12) && m + 1 <= picture.hi}
-              <rect x={(i + 1) * kw - kw * 0.3} y="4" width={kw * 0.6} height={(H - 8) * 0.6} rx="2" class="black" class:lit={picture.lit.includes(m + 1)} />
+              <rect x={(i + 1) * kw - kw * 0.3} y="4" width={kw * 0.6} height={(H - 8) * 0.6} rx="2" class={['black', { lit: picture.lit.includes(m + 1) }]} />
             {/if}
           {/each}
         {:else if picture.kind === 'ticks'}
           {#each picture.ticks as t, i (i)}
-            <line x1={6 + t.x * (W - 12)} x2={6 + t.x * (W - 12)} y1={t.strong ? 10 : 34} y2={H - 10} class="tick" class:strong={t.strong} />
+            <line x1={6 + t.x * (W - 12)} x2={6 + t.x * (W - 12)} y1={t.strong ? 10 : 34} y2={H - 10} class={['tick', { strong: t.strong }]} />
           {/each}
         {:else if picture.kind === 'roles'}
-          {@const cols = Math.min(3, picture.roles.length)}
+          {const cols = $derived(Math.min(3, picture.roles.length))}
           {#each picture.roles as role, i (role)}
             <rect x={(i % cols) * (W / cols) + 2} y={Math.floor(i / cols) * 26 + 2} width={W / cols - 4} height="22" rx="11" class="role" />
             <text x={(i % cols) * (W / cols) + W / cols / 2} y={Math.floor(i / cols) * 26 + 17} class="lab mid">&{role}</text>
@@ -85,7 +85,7 @@
       <div class="controls">
         {#each controls as c (c.name)}
           {#if c.kind === 'knob'}
-            {@const p = pointer(c.value, 11)}
+            {const p = $derived(pointer(c.value, 11))}
             <span class="control" title="&{c.name}: {c.value} by default">
               <svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><circle r="12" class="knob" /><line x2={p.x} y2={p.y} class="pointer" /></svg>
               &{c.name} <span class="faint">{c.value}</span>
