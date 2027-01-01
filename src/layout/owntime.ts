@@ -5,9 +5,7 @@
  * off, it stands still. Every playhead and `{lap}` read it here, so the pictures are where the sound is (#29).
  */
 import type { CompileResult, Shifts } from '@yggi/cells';
-// eslint-disable-next-line no-restricted-imports -- `/inspect` exports it from cells' next release: this moves there with the pin (#29)
-import { sectionTime } from '@yggi/cells/engine/sectiontime';
-import { clocking, lapOf } from '@yggi/cells/inspect';
+import { clocking, lapOf, sectionTime } from '@yggi/cells/inspect';
 
 export { sectionTime };
 
