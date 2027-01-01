@@ -8,11 +8,11 @@
  *    plays out through. They are the voice's line (`chainsOf`): drawn as the voice, the cells the line names wired into it.
  *
  *  - a named sum of notes (cells decision 153), `&c [&shape + &roots]`: the line of its finest term, stepped as that term is.
- *    That step is written nowhere, so it is no wire; what the sum names is.
+ *    That step is written nowhere, so it is no wire; what the sum names is (`namedIn`), a named sum among it by its own name.
  *
  * Pure: no DOM.
  */
-import type { CompileResult } from '@yggi/cells';
+import type { CompileResult, ResolvedCell } from '@yggi/cells';
 import { edgeId, cellId, isJunction, selects, stepEdgeId, writtenGraph } from '@yggi/cells/inspect';
 
 /** A name no line can write, with what compile puts in it for a part of a cell: a turn or a pick, a range, a plain line as its values. */
@@ -36,6 +36,12 @@ export function partsOf(result: CompileResult, name: string): readonly Part[] | 
 
 /** Cells' names (a parameter's factors, a level's) as the text writes them: a part of a cell as the cell, each once. */
 export const writtenCells = (result: CompileResult, names: readonly string[]): string[] => [...new Set(names.flatMap((n) => partsOf(result, n)?.map((p) => p.cell) ?? [n]))];
+
+/** What a cell's line names to play: what it splices, or a sum of notes' line and what it adds to it, a named sum in it by its own name (`&d [&c + 12]` names `&c`). */
+export function namedIn(c: ResolvedCell): string[] {
+  const spliced = [...c.children.keys()];
+  return c.plus ? [...new Set([...(c.lineOf ? [c.lineOf] : spliced), ...(c.valueReads ?? [])])] : spliced;
+}
 
 const chordMemo = new WeakMap<CompileResult, Map<string, boolean>>();
 

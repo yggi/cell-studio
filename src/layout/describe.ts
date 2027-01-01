@@ -8,7 +8,7 @@ import { codeShifts, type CompileResult, type ResolvedCell } from '@yggi/cells';
 import { mod, modeName, noteName } from '@yggi/cells/library';
 import { isSelector, kindOf } from './show';
 import { lfoValues } from './cellview';
-import { writtenCells } from './made';
+import { namedIn, writtenCells } from './made';
 import { leansOf, levelsText } from './meters';
 
 /** A piece of the summary: words, or a cell to link to. */
@@ -39,7 +39,7 @@ function list(cells: readonly string[], max = 3): Bit[] {
 /** The cells a braid splices, subsequences opened, in order. */
 
 /** What a cell's braid is made of: what it splices, and what a sum of notes adds (cells decision 153). */
-const partsIn = (c: ResolvedCell) => [...refsOf(c), ...(c.plus?.terms.map((t) => t.cell) ?? [])];
+const partsIn = (c: ResolvedCell) => (c.plus ? namedIn(c) : refsOf(c));
 
 /** Everything a cell connects to, by relation (only relations that have cells). */
 export function connections(result: CompileResult, name: string): Connection[] {
@@ -138,13 +138,14 @@ export function summary(result: CompileResult, name: string): Bit[] {
         : [': what it steps plays, and no selector switches it'];
     return ['A section of ', { ref: table }, ...on, ...when, '.'];
   }
-  // a sum of notes (cells decision 153): the notes of one line, the others added
+  // a sum of notes (cells decision 153): the notes of one line, the others added (a named sum in it by its terms: they and the constant are what it plays)
   if (c.plus) {
-    const [line, ...rest] = conn['made of'] ?? [];
+    const line = [...c.children.keys()][0]!;
+    const rest = uniq(c.plus.terms.map((t) => t.cell)).filter((n) => n !== line);
     const by = c.plus.constant;
     const semis = by ? `${plural(Math.abs(by), 'semitone')}${by < 0 ? ' down' : ''}` : '';
     const moved = [...list(rest), ...(semis ? [`${rest.length ? ' and ' : ''}${semis}`] : [])];
-    return ['The notes of ', { ref: line! }, ...(moved.length ? [', moved by ', ...moved] : []), ...tail('used by', ', in '), '.'];
+    return ['The notes of ', { ref: line }, ...(moved.length ? [', moved by ', ...moved] : []), ...tail('used by', ', in '), '.'];
   }
   switch (kind) {
     case 'voice': {

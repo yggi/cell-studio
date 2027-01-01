@@ -259,7 +259,8 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
       if (!hit) break;
       const a = hit.atom;
       if (a.kind !== 'ref') break;
-      way.push({ from: at, to: a.name });
+      // (a sum whose line is a named sum's is wired from that sum, not from the line: `added`)
+      way.push({ from: cell.lineOf ? null : at, to: a.name });
       const span = stepsOf(result, a.name, a.pick) || 1;
       local = Math.min(span - EPS, Math.max(0, ((local - hit.at) / hit.dur) * span));
       at = a.name;

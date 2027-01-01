@@ -131,6 +131,28 @@ describe('a named sum of notes, and chords spliced by name (cells decisions 152,
       }
     }
   });
+  it('a named sum inside another is wired by its own name, drawn and lit with it (#1319 in cells)', () => {
+    const C = '&c [&shape + &roots]\n';
+    for (const [lines, mix, on] of [
+      [`${C}&d [&c + 12]`, '&d', ['shape braid c', 'roots braid c', 'c braid d', 'd braid out']],
+      [`${C}&d [&c + 12]\n&e [&d - 5]`, '&e', ['roots braid c', 'c braid d', 'd braid e', 'e braid out']],
+      [`${C}&fast step=16n over=scale(major, C) 0 1\n&d [&fast + &c]`, '&d', ['shape braid c', 'c braid d', 'fast braid d', 'd braid out']],
+      // (&roots, the line of &c and read by nothing else, is a bulb on it)
+      ['&c [&I + &roots]\n&d [&c + 12]\n&a step=8n over=&d 0 1 2', '&a', ['I braid c', 'c braid d', 'd over a']],
+    ] as const) {
+      const p = piece(lines, mix);
+      expect(p.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+      const all = p.model.edges.map((e) => `${e.from.slice(5)} ${e.port} ${e.to.slice(5)}`);
+      expect(all.filter((w) => /^(shape|roots|I) braid (d|e)$/.test(w))).toEqual([]);
+      for (const w of on) {
+        expect(p.routed, lines).toContain(w);
+        expect(p.live(1.1), lines).toContain(w);
+      }
+    }
+    const { r } = piece(`${C}&d [&c - 12]`, '&d');
+    expect(connections(r, 'd').find((c) => c.relation === 'made of')!.cells).toEqual(['c']);
+    expect(said(r, 'd')).toBe('The notes of &shape, moved by &roots and 12 semitones down.');
+  });
   it('a sum nothing plays is not', () => {
     expect(piece('&c [&shape + &roots]', '&shape').routed.filter((w) => / c$|^c /.test(w))).toEqual([]);
   });

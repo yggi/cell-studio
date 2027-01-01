@@ -177,11 +177,13 @@ const RULES: readonly Rule[] = [
   },
   {
     // a splice (#221, decision 014): a cell read by one edge only, a ref without a pick or a delay, both it and the
-    // braid that splices it drawn as tracks: a bulb on its braid's track, at its time
+    // braid that splices it drawn as tracks: a bulb on its braid's track, at its time (what a sum of notes adds has no
+    // step on it: it keeps its node)
     kind: 'a splice, on its braid',
     host: (n, s) => {
       const r = plainRead(n, s);
-      return r && isTrack(s.result, n) && isTrack(s.result, s.byId.get(r.to)) ? r.to : null;
+      const host = r ? s.byId.get(r.to) : undefined;
+      return r && n.kind === 'cell' && host?.kind === 'cell' && host.cell.children.has(n.cell.name) && isTrack(s.result, n) && isTrack(s.result, host) ? r.to : null;
     },
     reach: (result, host, hosts) => (host.kind === 'cell' && !host.petalOf && isTrack(result, host) ? trackRoom(result, host.cell.name, hosts, 128 * host.cell.size) : null),
     mine: () => true,

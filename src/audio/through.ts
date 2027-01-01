@@ -16,8 +16,11 @@ export const PROCESSORS: ReadonlyMap<string, string> = new Map(
     .split(/^## /m)
     .slice(1)
     .flatMap((part) => {
-      // (over the keys: it reads the stack held, `&in`, and plays out as MIDI)
-      const text = [...part.matchAll(/```cells\n([\s\S]*?)```/g)].map((m) => m[1]!).find((c) => /^&in\b/m.test(c) && /map=midi/.test(c));
+      // (over the keys: it reads the stack held, `&in`, and plays out as MIDI. Lanes takes `&in` and reads only its level:
+      // a device's track, the same notes whatever keys are held)
+      const text = [...part.matchAll(/```cells\n([\s\S]*?)```/g)]
+        .map((m) => m[1]!)
+        .find((c) => /^&in\b/m.test(c) && /^&(?!in\b|keys from\b).*&in\b/m.test(c) && /map=midi/.test(c));
       return text ? [[part.split('\n')[0]!.trim(), text] as const] : [];
     }),
 );
