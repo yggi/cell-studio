@@ -169,11 +169,20 @@ export function kindOf(result: CompileResult, name: string): Kind {
   // a bar written as levels (meter(…)): a meter, whatever it reads through
   if (result.clocks.has(name) && c.meter?.written === 'meter') return 'meter';
   // it loops at a rate, and nothing plays it as a melody: it moves something (a vibrato, a sweep, a breath)
-  if (c.loops && !result.outputs.some((o) => o.cell === name)) return 'lfo';
+  if (oscillates(result, name) && !result.outputs.some((o) => o.cell === name)) return 'lfo';
   if (c.map?.kind === 'amp' || c.map?.kind === 'lin' || c.map?.kind === 'db') return 'volume';
   const readAsTable = [...result.cells.values()].some((x) => x.over === name);
   const played = result.outputs.some((o) => o.cell === name);
   return readAsTable && !played ? 'table' : 'braid';
+}
+
+/**
+ * Whether a cell turns its whole braid at its rate (`loop=`, a wave, `hold`), rather than stepping. Not a table written with
+ * `hold` that a line reads (chord changes under a melody): it steps, as one without the word (cells#1334).
+ */
+export function oscillates(result: CompileResult, name: string): boolean {
+  const c = result.cells.get(name);
+  return !!c?.loops && !(c.held && [...result.cells.values()].some((x) => x.over === name));
 }
 
 /** A selector: a cell reading a table of sections (decision 016) — its numbers pick which play. */

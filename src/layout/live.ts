@@ -7,6 +7,7 @@
  * it goes through picks it.
  */
 import { cellId, clocking, edgeId, footOf, lapOf, playedCells, resolveIn, ROOT, selects, shiftsAt, slots, stepsOf } from '@yggi/cells/inspect';
+import { oscillates } from './show';
 import {
   type Atom,
   type CompileResult,
@@ -137,7 +138,7 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
 
   // what oscillates (loop=, played by nothing, moving something): where in its cycle it is
   for (const c of result.cells.values()) {
-    if (!c.loops || !c.clock || c.voice || c.mix || c.sink || played.has(c.name)) continue;
+    if (!oscillates(result, c.name) || !c.clock || c.voice || c.mix || c.sink || played.has(c.name)) continue;
     const period = Math.max(1, stepsOf(result, c.name, null));
     const live = mark(c.name);
     if (live.local === null) live.local = mod(stepOf(c.name), period);

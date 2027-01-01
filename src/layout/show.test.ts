@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compilePiece, ownLine } from '../compile';
 import { codeShifts, eventsBetween, EXAMPLES, plan } from '@yggi/cells';
 import { setAttr } from '@yggi/cells/edit';
+import { summary } from './describe';
 import { liveAt } from './live';
 import { cellView, hubLabel, lfoValues } from './cellview';
 import { buildGraph } from './drawn';
@@ -217,6 +218,30 @@ describe('show=lfo: what moves other cells', () => {
     expect(at(10)).toBeGreaterThan(at(5));
     // it oscillates; it doesn't turn like a table (its range stays its own)
     expect(liveAt(r, codeShifts(r), new Set(), 30).shifts('breath')).toBe(0);
+  });
+  it('chords written with hold are a table that turns under its melody, as without the word (cells#1334)', () => {
+    const seen = ['hold ', ''].map((hold) => {
+      const r = compilePiece(`&bar meter("4/4") step=120bpm
+&key C D E F G A B
+&chords ${hold}over=&key step=1m [0,2,4] [3,5,7]
+&tune over=&chords step=8n 0 1 2 3
+&flute s=sine loop=C4
+&out [&tune * &flute]`);
+      const live = (t: number) => liveAt(r, codeShifts(r), new Set(), t);
+      return {
+        kind: kindOf(r, 'chords'),
+        show: inferShow(r, 'chords'),
+        says: summary(r, 'chords'),
+        at: [0.1, 0.6, 2.1, 4.1].map((t) => [live(t).cells.get('chords')!.local, [...live(t).cells.get('chords')!.entries], live(t).shifts('chords')]),
+      };
+    });
+    expect(seen[0]).toEqual(seen[1]);
+    expect(seen[0]).toMatchObject({ kind: 'table', show: 'table' });
+    expect(seen[0]!.at.map((x) => x[2])).toEqual([0, 0, 1, 0]);
+  });
+  it('levels held, which no line reads as a table, still oscillate', () => {
+    const r = compilePiece('&bar meter("4/4") step=90bpm\n&w hold step=1m 0 1\n&v s=sine loop=C4 lpf=200..2000 * &w\n&out [&v]');
+    expect(kindOf(r, 'w')).toBe('lfo');
   });
 });
 
