@@ -1,14 +1,15 @@
 <script lang="ts">
   /** A cell, named in another's sheet: tap to open its own. */
   import { getGraphContext } from './context';
-  import { labelText } from '../layout/labels';
+  import { labelText, lapsFilled } from '../layout/labels';
 
   let { name }: { name: string } = $props();
   const ctx = getGraphContext();
   const cell = $derived(ctx.program.cells.get(name));
   // an unnamed cell shows what it is; a labelled one says its label on hover
   const text = $derived(cell?.lambda ? `&(${cell.lambda.length > 18 ? cell.lambda.slice(0, 17) + '…' : cell.lambda})` : `&${name}`);
-  const title = $derived(cell?.label && !cell.note ? labelText(ctx.program, name, cell.label, ctx.shifts) : undefined);
+  const template = $derived(cell?.label && !cell.note ? lapsFilled(ctx.program, name, cell.label, ctx.shifts, () => ctx.heads.seconds) : undefined);
+  const title = $derived(template && labelText(ctx.program, name, template, ctx.shifts));
 </script>
 
 <button type="button" class="unstyled link" class:lambda={!!cell?.lambda} {title} onclick={() => ctx.open(name)}>{text}</button>

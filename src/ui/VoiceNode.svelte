@@ -14,7 +14,7 @@
   import CellGlyph from './CellGlyph.svelte';
   import EnvelopeCurve from './EnvelopeCurve.svelte';
   import { bottomOf, chipPlaces, envelopeBox, modifiersOf, voiceOutline } from '../layout/voice';
-  import { formatLabel } from '../layout/labels';
+  import { formatLabel, lapsFilled } from '../layout/labels';
   import { drawnShifts, turnKey } from '../layout/turning';
 
   let { id, data }: NodeProps<VoiceFlowNode> = $props();
@@ -34,7 +34,8 @@
   const state = $derived(nodeState(ctx, id));
   const freeCell = $derived(ctx.program.cells.get(data.name));
   const lambda = $derived(ctx.program.cells.get(data.name)?.lambda ?? null);
-  const rawLabel = $derived(ctx.program.cells.get(data.name)?.label ?? null);
+  const written = $derived(ctx.program.cells.get(data.name)?.label ?? null);
+  const rawLabel = $derived(written && lapsFilled(ctx.program, data.name, written, ctx.shifts, () => ctx.heads.seconds));
   const label = $derived(rawLabel ? formatLabel(ctx.program, data.name, rawLabel, stillShifts) : null);
   // an instrument shows its waveform (show=spectrum: its spectrum)
   const wave = $derived(effectiveShow(ctx.program, data.name).show !== 'spectrum');

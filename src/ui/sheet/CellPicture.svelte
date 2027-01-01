@@ -7,7 +7,7 @@
   import { getGraphContext } from '../context';
   import { hubLabel } from '../../layout/cellview';
   import { summary } from '../../layout/describe';
-  import { formatLabel } from '../../layout/labels';
+  import { formatLabel, lapsFilled } from '../../layout/labels';
   import { sheetPicture } from '../../layout/braidwheel';
   import { drawnShifts } from '../../layout/turning';
   import CellGlyph from '../CellGlyph.svelte';
@@ -22,6 +22,7 @@
   const bits = $derived(cell ? summary(ctx.program, name) : []);
   const picture = $derived(cell ? sheetPicture(cell) : null);
   // (labels read the live shifts, as the graph does: they change as tables turn)
+  const template = $derived(cell?.label ? lapsFilled(ctx.program, name, cell.label, ctx.shifts, () => ctx.heads.seconds) : '');
   const live = $derived(drawnShifts(ctx.program, ctx.shifts, ctx.heads.shifts, name));
 </script>
 
@@ -31,10 +32,10 @@
       {#each bits as bit}{#if typeof bit === 'string'}{bit}{:else}<CellLink name={bit.ref} />{/if}{/each}{#if cell.off}<span class="state"> Switched off.</span>{/if}
     </p>
   {/if}
-  {#if cell.label && !cell.note}<p class="label">{@html formatLabel(ctx.program, name, cell.label, live)}</p>{/if}
+  {#if cell.label && !cell.note}<p class="label">{@html formatLabel(ctx.program, name, template, live)}</p>{/if}
 
   {#if picture === 'note'}
-    <p class="notetext">{@html formatLabel(ctx.program, name, cell.label ?? '', live)}</p>
+    <p class="notetext">{@html formatLabel(ctx.program, name, template, live)}</p>
   {:else if picture === 'signal'}
     <!-- (a mix's or the sound card's hub doesn't turn: hubLabel reads no shifts for them, so the code's are enough, as on its node) -->
     <div class="dial"><SpectrumWheel {name} size={216} hub={hubLabel(ctx.program, name, ctx.shifts, false, null)} /></div>

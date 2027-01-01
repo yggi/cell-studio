@@ -14,7 +14,7 @@
   import { refsOf } from '@yggi/cells/inspect';
   import { type GraphModel } from '../layout/graph';
   import { sideEntries } from '../layout/side';
-  import { formatLabel } from '../layout/labels';
+  import { formatLabel, lapsFilled } from '../layout/labels';
   import { drawnShifts } from '../layout/turning';
   import { getGraphContext } from './context';
   import ScopeView from './ScopeView.svelte';
@@ -51,7 +51,14 @@
   const labelOf = (name: string) => {
     void ctx.turned;
     const c = ctx.program.cells.get(name);
-    return c?.label ? formatLabel(ctx.program, name, c.label, drawnShifts(ctx.program, ctx.shifts, untrack(() => ctx.heads.shifts) ?? ctx.shifts, name)) : '';
+    return c?.label
+      ? formatLabel(
+          ctx.program,
+          name,
+          lapsFilled(ctx.program, name, c.label, ctx.shifts, () => ctx.heads.seconds),
+          drawnShifts(ctx.program, ctx.shifts, untrack(() => ctx.heads.shifts) ?? ctx.shifts, name),
+        )
+      : '';
   };
   const channels = (name: string) => refsOf(ctx.program.cells.get(name));
 </script>
