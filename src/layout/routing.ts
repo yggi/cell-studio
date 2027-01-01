@@ -18,11 +18,11 @@
  * liveAt` is what does now (the same gates the scheduler uses: laps, what a selector picks), within
  * the routing. `stateOf` turns both into what the graph draws.
  */
-import { cellId, clockTapId, edgeId, type Flow, flows, isJunction, isMidiCard, leaves, ROOT, stepEdgeId, tableChain } from '@yggi/cells/inspect';
+import { cellId, clockTapId, edgeId, flows, isJunction, isMidiCard, leaves, ROOT, stepEdgeId, tableChain } from '@yggi/cells/inspect';
 import { type GraphModel } from './graph';
 import { chainMuted, type CompileResult, type Output, outputPlays, type ResolvedCell } from '@yggi/cells';
 import { noteEdge, sourceOf } from '@yggi/cells/inspect';
-import { chainsOf, splicesChords, writtenCells } from './made';
+import { chainsOf, namedIn, splicesChords, writtenCells } from './made';
 
 export interface Routing {
   /** Node ids (`cell:name`). */
@@ -74,10 +74,11 @@ export class RouteAcc {
   /** What a line's notes take besides its own steps: what a sum adds to each (cells decision 153), what `on=` has it follow. */
   added(name: string) {
     const c = this.result.cells.get(name);
-    for (const { cell } of c?.plus?.terms ?? [])
-      if (!this.off(cell)) {
-        this.edge(name, cell);
-        this.stream(cell);
+    // (its own line is its braid's, unless it is a named sum's: `&d [&c + 12]` is wired from &c)
+    for (const n of c?.plus ? namedIn(c) : [])
+      if (!this.off(n) && !c!.children.has(n)) {
+        this.edge(name, n);
+        this.stream(n);
       }
     if (c?.on) this.stream(c.on);
   }
@@ -137,7 +138,7 @@ export class RouteAcc {
     this.added(name);
     for (const child of cell.children.keys()) {
       if (this.off(child)) continue;
-      this.edge(name, child);
+      if (!cell.lineOf) this.edge(name, child);
       if (this.braid(child, table, lender, seen)) plays = true;
     }
     return plays;
@@ -214,9 +215,6 @@ function soundOf(acc: RouteAcc, o: Output) {
     for (const f of from.get(n) ?? []) if (on.has(f.to) && f.kind !== 'key') acc.edge(f.from, f.to, f.id);
   }
 }
-
-/** A flow's edge as the graph draws it: a compressor's key goes in at its port (cells' `flows` names it by its ends alone). */
-const idOf = (f: Flow) => (f.kind === 'key' ? clockTapId(cellId(f.from), cellId(f.to), 'compressorkey') : f.id);
 
 /** An output's notes: what they need. */
 function notesOf(acc: RouteAcc, o: Output, how: NotesOf) {
@@ -305,21 +303,21 @@ function route(result: CompileResult, muted: ReadonlySet<string>, outs: readonly
       }
   }
   // a mix a compressor on the way listens to (`compressorkey=`): it moves that sound, and is no way for its own
-  for (const f of flows(result).all) if (f.kind === 'key' && acc.nodes.has(cellId(f.from)) && acc.nodes.has(cellId(f.to))) acc.edge(f.from, f.to, idOf(f));
+  for (const f of flows(result).all) if (f.kind === 'key' && acc.nodes.has(cellId(f.from)) && acc.nodes.has(cellId(f.to))) acc.edge(f.from, f.to, f.id);
   // only what reaches a sound card, or a MIDI card (sent)
   const heard = new Set<string>();
   for (const c of result.cells.values()) if ((c.sink || isMidiCard(c)) && acc.nodes.has(cellId(c.name))) heard.add(c.name);
   for (let grew = true; grew;) {
     grew = false;
     for (const [from, fs] of flowsFrom)
-      if (!heard.has(from) && acc.nodes.has(cellId(from)) && fs.some((f) => heard.has(f.to) && acc.edges.has(idOf(f)))) {
+      if (!heard.has(from) && acc.nodes.has(cellId(from)) && fs.some((f) => heard.has(f.to) && acc.edges.has(f.id))) {
         heard.add(from);
         grew = true;
       }
   }
   const sound = new RouteAcc(result, muted);
   for (const n of heard) sound.node(n);
-  for (const [from, fs] of flowsFrom) for (const f of fs) if (heard.has(from) && heard.has(f.to) && acc.edges.has(idOf(f))) sound.edges.add(idOf(f));
+  for (const [from, fs] of flowsFrom) for (const f of fs) if (heard.has(from) && heard.has(f.to) && acc.edges.has(f.id)) sound.edges.add(f.id);
   // the notes of what's heard, and what moves the tapes that are
   for (const o of outs) if (heard.has(sourceOf(result, o))) notesOf(sound, o, how);
   for (const n of heard) if (keeps(result, n)) sound.clock(n);
@@ -330,13 +328,22 @@ function route(result: CompileResult, muted: ReadonlySet<string>, outs: readonly
   namesOf(result, sound);
   // a named sum of notes a mix plays whole (cells decision 153): its line and what it adds go in by themselves, as they would
   // written in the mix, so it is on while they are
+  const wire = (c: ResolvedCell) => {
+    for (const n of namedIn(c)) {
+      if (sound.off(n)) continue;
+      const named = result.cells.get(n);
+      // (a named sum in it, whose terms are on as its are)
+      if (named?.plus && !sound.nodes.has(cellId(n))) wire(named);
+      sound.edge(c.name, n);
+    }
+  };
   for (const c of result.cells.values()) {
     if (!c.plus || sound.nodes.has(cellId(c.name)) || sound.off(c.name)) continue;
     const terms = [...c.children.keys(), ...c.plus.terms.map((t) => t.cell)];
     const mixes = [...result.cells.values()].filter((m) => m.valueReads?.includes(c.name) && sound.nodes.has(cellId(m.name)));
     if (!mixes.length || !terms.every((t) => sound.nodes.has(cellId(t)))) continue;
     for (const m of mixes) sound.edge(m.name, c.name);
-    for (const t of terms) sound.edge(c.name, t);
+    wire(c);
   }
   // an oscilloscope watches: on when what it watches is
   for (const c of result.cells.values())

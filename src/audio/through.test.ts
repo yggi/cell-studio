@@ -3,6 +3,7 @@ import { compileSource, createPlayer, resolveSeed } from '@yggi/cells';
 import { withHeldNotes } from '@yggi/cells/edit';
 import { barSeconds } from '../session/follow';
 import { PROCESSOR_NAMES } from '../ui/state/processor.svelte';
+import page from '../../node_modules/@yggi/cells/docs/language/processors.md?raw';
 import { inBar, processorControls, PROCESSORS, Through, withControls } from './through';
 
 /**
@@ -37,6 +38,11 @@ function play(change: (c: (typeof TIMELINE)[number]) => void, to: (s: number) =>
 describe('a processor over the keys (#784)', () => {
   it("offers the six of cells' page that play over the keys", () => {
     expect([...PROCESSORS.keys()].sort()).toEqual([...PROCESSOR_NAMES].sort());
+  });
+
+  it('leaves out Lanes, whose notes are its own whatever keys are held', () => {
+    expect(page).toContain('\n## Lanes\n'); // (else this tests nothing)
+    expect(PROCESSORS.has('Lanes')).toBe(false);
   });
 
   it.each([...PROCESSORS.keys()])("%s plays its native vector's notes over the vector's timeline, each let go where it is", (name) => {

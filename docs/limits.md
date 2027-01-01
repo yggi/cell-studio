@@ -41,7 +41,7 @@ What Cell studio doesn't do yet or does with a catch, documented rather than tra
 - The signal path's layout (`?layout=flow`) has no tower axis since #440: each cell's time scale shows in the tower layout and its strip, and in the time view.
 - Tags start as blocks and hubs pull a cluster as one, but clusters still touch in the largest pieces (30 overlapping pairs over the library; [notes/27-layout.md](notes/27-layout.md)); BWV 847 is wide. A meter's net crosses some edges in the densest pieces (about 12 crossings over the library; [#27](https://github.com/yggi/cell-studio/issues/27)).
 - A voice with more than about ten products in one mix has its junction dots stacked on its rim: they overlap rather than spread (measured in [#194](https://github.com/yggi/cell-studio/issues/194); no example comes close).
-- A restarted or resumed section's playhead shows the global clock, not its own time ([#29](https://github.com/yggi/cell-studio/issues/29)).
+- A restarted or resumed section's playhead shows the global clock, not its own time, on all it steps: its notes, and since cells v0.44.0 its levels, parameters and harmonies ([#29](https://github.com/yggi/cell-studio/issues/29)).
 - A piece with an `anchor=` clock shows its heads at 0 while stopped; they jump to the anchored time of day at Play.
 - Splices nest seven deep in a braid's track (`MAX_DEPTH` is 6 and the top level counts as 0, `layout/track.ts`); deeper ones are not drawn as bulbs.
 - A note about a cell drawn as a bulb (not a node) has no rim to wear its number; a cell watched by several scopes wears one dot per scope, which tells them apart only while a scope is pointed at in the margin.
