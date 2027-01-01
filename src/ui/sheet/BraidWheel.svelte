@@ -128,7 +128,7 @@
 {/if}
 
 {#if editingStep !== null && listed.kind === 'list' && editingStep < listed.tokens.length}
-  {@const i = editingStep}
+  {const i = $derived(editingStep)}
   <StepEditor
     token={listed.tokens[i]}
     {names}

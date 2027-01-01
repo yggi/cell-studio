@@ -58,7 +58,7 @@
     <PieceWheel id={entry.id} source={entry.source ?? entry.load!} stored={entry.miniature} tags={entry.tags} {colours} {size} {labels} {current} {miniature} />
     {#if petals}
       {#each facts as f, i (i)}
-        {@const p = at(i)}
+        {const p = $derived(at(i))}
         <span class="petal" style:left="{p.x}px" style:top="{p.y}px" style:width="{petal}px" style:height="{petal}px" style:font-size="{petal * 0.3}px">
           <b>{f.big}</b><small>{f.small}</small>
         </span>

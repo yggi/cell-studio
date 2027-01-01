@@ -496,7 +496,7 @@
 {#if tineStrands.length}
   <g class={`bus edge-${state}`}>
     {#each tineStrands as t, i (i)}
-      <path d={tinePaths[i]} class:dim={t.dim} style={`stroke: ${t.colour}`} />
+      <path d={tinePaths[i]} class={{ dim: t.dim }} style={`stroke: ${t.colour}`} />
     {/each}
   </g>
 {/if}
@@ -506,7 +506,7 @@
       <path class="bus-sheath" d={spline} style={`stroke-width: ${strands.length * GAP + 6}px`} />
     {/if}
     {#each strands as s, i (i)}
-      <path d={strandPaths[i]} class:dim={s.dim} style={`stroke: ${s.colour}`} />
+      <path d={strandPaths[i]} class={{ dim: s.dim }} style={`stroke: ${s.colour}`} />
     {/each}
   </g>
 {/if}
@@ -527,11 +527,11 @@
     <EdgeReconnectAnchor type="target" position={{ x: targetX, y: targetY }} size={44} class="cable-end"><span class="grip"></span></EdgeReconnectAnchor>
   {/if}
   {#if socketAt}
-    <circle class="reader-socket" class:off={d.off} cx={socketAt.x} cy={socketAt.y} r={EDGE.socket} style:stroke={colour ?? restColour ?? undefined} />
+    <circle class={['reader-socket', { off: d.off }]} cx={socketAt.x} cy={socketAt.y} r={EDGE.socket} style:stroke={colour ?? restColour ?? undefined} />
   {/if}
   {#each tags as tag (tag.text)}
     <!-- (a label on the wire, the wire gapped under it by a halo of the background: under the letters, its own layer) -->
-    <g class="edge-tag" class:off={d.off} class:name={tag.name} transform="translate({tag.x.toFixed(1)} {tag.y.toFixed(1)}) rotate({tag.angle.toFixed(1)})">
+    <g class={['edge-tag', { off: d.off, name: tag.name }]} transform="translate({tag.x.toFixed(1)} {tag.y.toFixed(1)}) rotate({tag.angle.toFixed(1)})">
       <text class="halo" text-anchor="middle" dy="0.35em">{tag.text}</text>
       <text text-anchor="middle" dy="0.35em" style:fill={colour ?? restColour ?? undefined}>{tag.text}</text>
     </g>

@@ -104,25 +104,25 @@
   <circle cx={C} cy={C} r={R_RIM} fill="var(--wheel-disc)" />
   <!-- the pulses: a cell each, as tall as its level is strong, on a faint track the height of the room -->
   {#each levels as lv, i (i)}
-    {@const l = Math.max(0, Math.min(3, lv))}
-    {@const t0 = turnAt(i)}
-    {@const t1 = pulseEnd(i)}
+    {const l = $derived(Math.max(0, Math.min(3, lv)))}
+    {const t0 = $derived(turnAt(i))}
+    {const t1 = $derived(pulseEnd(i))}
     <path d={sector(BASE, BASE + MAX, t0, t1, 1)} fill="var(--wheel-rest)" opacity="0.8" />
     <path d={sector(BASE, BASE + MAX * HEIGHT[l]!, t0, t1, 1)} fill={ink} opacity={lit === i ? 1 : l === 0 ? 0.85 : 0.6} />
     {#if lit === i}<path d={sector(BASE, BASE + MAX * HEIGHT[l]!, t0, t1, 1)} fill="none" stroke="var(--wheel-disc)" stroke-width="1" />{/if}
   {/each}
   <!-- the beats: an arc each, as long as its pulses, numbered on the rim -->
   {#each beats as g, b (b)}
-    {@const t0 = turnAt(starts[b]!)}
-    {@const t1 = pulseEnd(starts[b]! + g - 1)}
+    {const t0 = $derived(turnAt(starts[b]!))}
+    {const t1 = $derived(pulseEnd(starts[b]! + g - 1))}
     <path d={sector(BEATS.r0, BEATS.r1, t0, t1, 1.6)} fill={ink} opacity={litBeat === b ? 1 : 0.4} />
-    {@const [lx, ly] = pt(70.3, t0 + 4 / (2 * Math.PI * 70))}
+    {const [lx, ly] = $derived(pt(70.3, t0 + 4 / (2 * Math.PI * 70)))}
     <text class="beat" x={lx} y={ly} opacity={litBeat === b ? 1 : 0.75}>{b + 1}</text>
   {/each}
   <!-- the swing ring: the swung level's pairs, long then short; the straight groups even -->
   {#if swing}
     {#each pairs as p, i (i)}
-      {@const split = p.t0 + (p.t1 - p.t0) * swing.share}
+      {const split = $derived(p.t0 + (p.t1 - p.t0) * swing.share)}
       <path d={sector(RING.r0, RING.r1, p.t0, split, 0.9)} fill={ink} opacity="0.9" />
       <path d={sector(RING.r0, RING.r1, split, p.t1, 0.9)} fill={ink} opacity="0.32" />
     {/each}
@@ -134,8 +134,8 @@
   <text class="big" x={C} y={C - 6}>{turn === null ? bpm : bar + 1}</text>
   <text class="small" x={C} y={C + 12}>{`${turn === null ? 'bpm, ' : ''}${beats.length}/bar`}</text>
   {#if turn !== null}
-    {@const [hx0, hy0] = pt(R_HUB - 3, turn)}
-    {@const [hx1, hy1] = pt(R_RIM, turn)}
+    {const [hx0, hy0] = $derived(pt(R_HUB - 3, turn))}
+    {const [hx1, hy1] = $derived(pt(R_RIM, turn))}
     <line x1={hx0} y1={hy0} x2={hx1} y2={hy1} stroke="var(--wheel-hand-edge)" stroke-width="4.2" stroke-linecap="butt" />
     <line x1={hx0} y1={hy0} x2={hx1} y2={hy1} stroke="var(--wheel-hand)" stroke-width="2.5" stroke-linecap="butt" />
   {/if}

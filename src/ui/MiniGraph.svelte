@@ -82,7 +82,7 @@
   {#if shape}
     {#each shape.edges as e}<line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke-width={shape.edge} />{/each}
     {#each shape.nodes as n}
-      {@const { fill, ring } = paint(n.colour)}
+      {const { fill, ring } = $derived(paint(n.colour))}
       <circle cx={n.x} cy={n.y} r={n.r} style:fill={ring ? 'var(--wheel-disc)' : fill} style:stroke={ring ? fill : 'none'} stroke-width={ring ? n.r * 0.32 : 0} />
     {/each}
   {/if}

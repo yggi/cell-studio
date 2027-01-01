@@ -108,8 +108,8 @@
     <pre class="text">{proposal.fragment}</pre>
     <p class="line">The piece takes it: <code>{proposal.line}</code></p>
     <ul class="checks">
-      <li class:ok={proposal.same}>{proposal.same ? '✓ The piece plays the same.' : '✗ The piece would not play the same.'}</li>
-      <li class:ok={!proposal.known}>{proposal.known ? `The library holds it already, as ${proposal.known}.` : '✓ No fragment of the library reads the same.'}</li>
+      <li class={{ ok: proposal.same }}>{proposal.same ? '✓ The piece plays the same.' : '✗ The piece would not play the same.'}</li>
+      <li class={{ ok: !proposal.known }}>{proposal.known ? `The library holds it already, as ${proposal.known}.` : '✓ No fragment of the library reads the same.'}</li>
     </ul>
     {#if problem}<p class="why">{problem}</p>{/if}
     <footer>

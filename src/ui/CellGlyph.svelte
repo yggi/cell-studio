@@ -416,12 +416,12 @@
   {#each ticks as t}<line class="tick" style:stroke-width="{geo.tick.width}px" x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />{/each}
   {#if clockTicks.length}
     <circle class="clock-rim" cx={c} cy={c} r={geo.tick.r0} style:stroke-width="{geo.tick.width}px" />
-    {#each clockTicks as t, i (i)}<line class="clock-tick" class:long={t.long} style:stroke-width="{geo.tick.width}px" x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />{/each}
+    {#each clockTicks as t, i (i)}<line class={['clock-tick', { long: t.long }]} style:stroke-width="{geo.tick.width}px" x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />{/each}
   {/if}
   {#snippet inner()}
     {#if hubSlots.length}
       <circle class="hub" cx={c} cy={c} r={hubRing.r1 + 1} />
-      {#each hubSlots as sl, i (i)}<path class="hub-slot" class:held={sl.held} d={sl.d} fill={sl.fill} />{/each}
+      {#each hubSlots as sl, i (i)}<path class={['hub-slot', { held: sl.held }]} d={sl.d} fill={sl.fill} />{/each}
       {#each gears as g, i (i)}<path class="gear" d={g.d} stroke={g.stroke} style:stroke-width="{Math.max(1, 1.8 * k)}px" />{/each}
     {/if}
   {/snippet}
@@ -430,8 +430,7 @@
     {#if sectionRings.length}
       <!-- a table of sections: each section a closed ring, no track between them (its sections take no time on it) -->
       {#each sectionRings as t, i (i)}<circle
-          class="section-ring"
-          class:dim={!!ctx.lit && !t.on}
+          class={['section-ring', { dim: !!ctx.lit && !t.on }]}
           cx={t.L.C[0]}
           cy={t.L.C[1]}
           r={t.L.rho}
@@ -441,7 +440,7 @@
     {:else}
       {#each threads as d, i (i)}<path class="bulb-thread" {d} />{/each}
       {#each geometry as slot, i}
-        <g class="slot" class:lit={lit.has(i)} stroke-width={slot.w}>
+        <g class={['slot', { lit: lit.has(i) }]} stroke-width={slot.w}>
           {#each slot.d as d, j}<path {d} fill={fills[i][j]} fill-rule="evenodd" />{/each}
         </g>
       {/each}
@@ -464,8 +463,7 @@
     {#if !interactive}
       <!-- (and for the keyboard: Enter or Space opens it, Shift+Enter switches it off or on, as a hold does) -->
       {#each bulbs as b, i (i)}<circle
-          class="bulb-hit"
-          class:off={!!ctx.program.cells.get(b.L.bulb.name)?.off}
+          class={['bulb-hit', { off: !!ctx.program.cells.get(b.L.bulb.name)?.off }]}
           data-bulb={b.L.bulb.name}
           role="button"
           tabindex="0"
@@ -480,8 +478,7 @@
   {/snippet}
   {#if interactive}
     <g
-      class="rim interactive"
-      class:dragging
+      class={['rim interactive', { dragging }]}
       onpointerdown={down}
       onpointermove={move}
       onpointerup={up}
@@ -498,7 +495,7 @@
       {@render inner()}
     </g>
   {:else}
-    <g class="rim" class:easing style="transform: rotate({spin}deg); transform-origin: {c}px {c}px">
+    <g class={['rim', { easing }]} style="transform: rotate({spin}deg); transform-origin: {c}px {c}px">
       {@render slots()}
       {#each sieve as d, i (i)}<path class="sieve" {d} />{/each}
       {#if meterLit}<path class="meter-now" d={meterLit} />{/if}
@@ -515,8 +512,8 @@
     {#if lfoDot}<circle class="lfo-dot" cx={lfoDot.x} cy={lfoDot.y} r={Math.max(3, size / 26)} />{/if}
   {/if}
   {#each pins as pin}
-    {@const now = pin.step === nowStep}
-    <path class="pin" class:now d={pin.d} fill={pin.on ? pin.fill : 'var(--wheel-rest)'} opacity={pin.on ? (hand === null || now ? 1 : 0.4) : now ? 0.9 : 0.5} />
+    {const now = $derived(pin.step === nowStep)}
+    <path class={['pin', { now }]} d={pin.d} fill={pin.on ? pin.fill : 'var(--wheel-rest)'} opacity={pin.on ? (hand === null || now ? 1 : 0.4) : now ? 0.9 : 0.5} />
   {/each}
   {#each beatLabels as l}
     <text class="beat" x={l.x} y={l.y} font-size={Math.max(7, size / 13)}>{l.text}</text>
@@ -551,7 +548,7 @@
   {#if curve}
     {#each envLabels as l (l.text)}<text class="envlabel" x={l.x} y={l.y} style:text-anchor={l.anchor} style:font-size="{envFont}px">{l.text}</text>{/each}
   {:else}
-    {#if bigFont}<text class="big" class:pop onanimationend={() => (pop = false)} x={c} y={c} dy={smallFont ? '0.1em' : '0.35em'} style:font-size="{bigFont}px">
+    {#if bigFont}<text class={['big', { pop }]} onanimationend={() => (pop = false)} x={c} y={c} dy={smallFont ? '0.1em' : '0.35em'} style:font-size="{bigFont}px">
         {label.big}
       </text>{/if}
     {#if smallFont}<text class="small" x={c} y={c + (bigFont ?? 0) * 0.1} dy="1.45em" style:font-size="{smallFont}px">{label.small}</text>{/if}
@@ -592,8 +589,8 @@
     </g>
   {/if}
   {#each meterAt ? [] : [...accessed] as i (i)}
-    {@const sg = view.segments[i]}
-    {@const p = readAt(sg, geo)}
+    {const sg = $derived(view.segments[i])}
+    {const p = $derived(readAt(sg, geo))}
     <circle class="read" cx={p.x} cy={p.y} r={Math.max(2.2, size * 0.022)} />
   {/each}
 </svg>

@@ -41,7 +41,7 @@
 </script>
 
 {#snippet card(e: Entry)}
-  <div class="card" class:current={e.id === current} bind:clientWidth={cardWidth}>
+  <div class={['card', { current: e.id === current }]} bind:clientWidth={cardWidth}>
     <!-- (one target: the wheel is a picture, its tags chosen from the chips) -->
     <button class="unstyled open" data-id={e.id} onclick={() => onpick(e.id)} aria-label="Open {e.title}">
       <span class="mini"><PieceNode entry={e} {colours} size={wheel} labels current={e.id === current} /></span>

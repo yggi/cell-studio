@@ -97,7 +97,7 @@
           {#if f.option === 'text+attributes' && wheels[baseOf(f)]}
             <svg class="overlay">
               {#each f.removed.filter((n) => n !== 'bar_meter') as name, k (name)}
-                {@const b = bulbAt(wheels[baseOf(f)]!, FIRST_SPLIT, k)}
+                {const b = $derived(bulbAt(wheels[baseOf(f)]!, FIRST_SPLIT, k))}
                 <line x1={b.from.x} y1={b.from.y} x2={b.at.x} y2={b.at.y} stroke="var(--accent)" stroke-width="1.2" />
                 <circle cx={b.at.x} cy={b.at.y} r={b.r} fill="var(--wheel-disc)" stroke="var(--accent)" stroke-width="1.6" />
                 <text x={b.at.x} y={b.at.y} class="bulb">{name}</text>

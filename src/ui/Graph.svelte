@@ -628,12 +628,11 @@
 
 {#snippet clusterName(c: (typeof clusters)[number])}
   {#if c.use === null}
-    <div class="cluster-name" class:plate={c.plate} style:left="{c.nx}px" style:top="{c.ny}px" style:--hue={c.colour}>{c.tag}</div>
+    <div class={['cluster-name', { plate: c.plate }]} style:left="{c.nx}px" style:top="{c.ny}px" style:--hue={c.colour}>{c.tag}</div>
   {:else}
     <!-- a use's cluster: named by its line; the cells it gave that nothing reads, folded in, each opens its sheet -->
     <div
-      class="cluster-name use"
-      class:plate={c.plate}
+      class={['cluster-name use', { plate: c.plate }]}
       style:left="{c.nx}px"
       style:top="{c.ny}px"
       style:max-width="{c.plate ? PLATE_WIDTH : 2 * tagRoom(c.tag)}px"
@@ -647,7 +646,7 @@
   {/if}
 {/snippet}
 
-<div class="graph" class:margined={hasMargin} class:stripped={towered} class:sky style:--strip-width="{stripW}px" style:--margin-width="{MARGIN_WIDTH}px" bind:clientWidth={graphW}>
+<div class={['graph', { margined: hasMargin, stripped: towered, sky }]} style:--strip-width="{stripW}px" style:--margin-width="{MARGIN_WIDTH}px" bind:clientWidth={graphW}>
   {#if hasMargin}<Margin model={shown.model} heightOf={(id) => layout.position(id)?.y} settled={layout.fitToken} onlight={(id) => (sideLit = id)} />{/if}
   <div class="flow" bind:clientWidth={flowW} bind:this={flowEl}>
     {#if sky}<TowerSky {spires} {viewport} zone={layout.zone} mode={skyMode as SkyMode} />{/if}
@@ -783,12 +782,11 @@
   <div class="top">
     <div class="toolbar">
       {#if !locked}<button class="add-cell" onclick={onadd} title="Add a cell (blank: the chromatic default)">+ cell</button>{/if}
-      <button class="forces-toggle" class:on={legendOpen} onclick={() => (legendOpen = !legendOpen)} aria-pressed={legendOpen} title="What the colours and values mean">
+      <button class={['forces-toggle', { on: legendOpen }]} onclick={() => (legendOpen = !legendOpen)} aria-pressed={legendOpen} title="What the colours and values mean">
         legend
       </button>
       <button
-        class="forces-toggle"
-        class:on={towered}
+        class={['forces-toggle', { on: towered }]}
         onclick={() => layout.setMode(towered ? 'flow' : 'tower')}
         aria-pressed={towered}
         title="Lay the graph out by the frequency tower: each cell at its time scale, the sound card a strip at the right"
@@ -796,8 +794,7 @@
         tower layout
       </button>
       {#if hasSide}<button
-          class="forces-toggle"
-          class:on={marginOpen}
+          class={['forces-toggle', { on: marginOpen }]}
           onclick={() => {
             marginOpen = !marginOpen;
             sideFits++;

@@ -48,8 +48,8 @@
       <circle class="ring" cx={R} cy={R} r={R} />
     {/if}
     {#each shown as j, i (j.port)}
-      {@const p = jackAt(i, shown.length, size, shape)}
-      <g transform="translate({R + p.x},{R + p.y})" class="jack {j.band}" class:lit={!!cable} data-port={j.port}>
+      {const p = $derived(jackAt(i, shown.length, size, shape))}
+      <g transform="translate({R + p.x},{R + p.y})" class={['jack', j.band, { lit: !!cable }]} data-port={j.port}>
         {#if j.patched.length}
           <circle r={DOT} class="cable" />
         {:else if isSet(j.knob)}
@@ -65,7 +65,7 @@
   </g>
 </svg>
 {#each shown as j, i (j.port)}
-  {@const p = jackAt(i, shown.length, size, shape)}
+  {const p = $derived(jackAt(i, shown.length, size, shape))}
   <Handle
     type="target"
     id={jackHandle(j.port)}

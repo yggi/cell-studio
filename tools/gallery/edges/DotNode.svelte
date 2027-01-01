@@ -6,7 +6,7 @@
   const d = $derived(data as { name: string; w: number; h: number; round: boolean; sources: string[]; targets: string[] });
 </script>
 
-<div class="dot" class:round={d.round} style:width="{d.w}px" style:height="{d.h}px">
+<div class={['dot', { round: d.round }]} style:width="{d.w}px" style:height="{d.h}px">
   <Handle type="target" position={Position.Top} class="center-handle" isConnectable={false} />
   {#each d.targets as id (id)}<Handle type="target" {id} position={Position.Top} class="center-handle" isConnectable={false} />{/each}
   <span>{d.name}</span>

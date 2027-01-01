@@ -130,15 +130,13 @@
 <svelte:window {onkeydown} />
 
 <div
-  class="picker"
-  class:embedded
-  class:immersive={embedded && view !== 'cards'}
+  class={['picker', { embedded, immersive: embedded && view !== 'cards' }]}
   role={embedded ? 'region' : 'dialog'}
   aria-modal={embedded ? undefined : true}
   aria-label="Choose a piece"
 >
   <div class="top" bind:clientHeight={topHeight}>
-    <header class:quiet={embedded}>
+    <header class={{ quiet: embedded }}>
       <h2>Choose a piece</h2>
       <div class="end">
         <button class="unstyled filesbtn" aria-label="Files, MIDI and more" onclick={() => studio.view.showPanel('file')}>Files ▾</button>
@@ -161,7 +159,7 @@
       <!-- the library's three views: its cards, its wheel (by tags and collections), its style map (by cells' axes) -->
       <div class="views" role="radiogroup" aria-label="View">
         {#each [['cards', 'Cards'], ['wheel', 'Wheel'], ['style', 'Style']] as const as [v, name] (v)}
-          <button role="radio" aria-checked={view === v} class="unstyled" class:on={view === v} onclick={() => (screen.library = v)}>{name}</button>
+          <button role="radio" aria-checked={view === v} class={['unstyled', { on: view === v }]} onclick={() => (screen.library = v)}>{name}</button>
         {/each}
       </div>
     </div>
@@ -208,8 +206,8 @@
       <div class="arranging" role="status">
         <svg viewBox="-110 -110 220 220" aria-hidden="true">
           {#each ['#e0524f', '#c9d64a', '#4fd07f', '#4f86e0', '#b45be0'] as c, i (i)}
-            {@const a0 = (i / 5) * 2 * Math.PI - Math.PI / 2 - Math.PI / 5 + 0.05}
-            {@const a1 = (i / 5) * 2 * Math.PI - Math.PI / 2 + Math.PI / 5 - 0.05}
+            {const a0 = $derived((i / 5) * 2 * Math.PI - Math.PI / 2 - Math.PI / 5 + 0.05)}
+            {const a1 = $derived((i / 5) * 2 * Math.PI - Math.PI / 2 + Math.PI / 5 - 0.05)}
             <path
               d="M{100 * Math.cos(a0)},{100 * Math.sin(a0)} A100,100 0 0 1 {100 * Math.cos(a1)},{100 * Math.sin(a1)}"
               stroke={c}

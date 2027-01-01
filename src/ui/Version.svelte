@@ -28,8 +28,7 @@
 </script>
 
 <button
-  class="unstyled version"
-  class:wrapped={children}
+  class={['unstyled version', { wrapped: children }]}
   onclick={() => (open = true)}
   aria-label="Cell studio, version {shortVersion(build)}, details"
   title="Version {shortVersion(build)}"

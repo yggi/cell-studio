@@ -16,8 +16,7 @@
 {#if c.phase}
   <div class="strip" role="group" aria-label="Converting to cells">
     <div
-      class="bar"
-      class:busy={c.phase === 'folding'}
+      class={['bar', { busy: c.phase === 'folding' }]}
       role="progressbar"
       aria-label="Conversion"
       aria-valuemin="0"

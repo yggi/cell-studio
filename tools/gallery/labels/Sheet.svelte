@@ -101,8 +101,7 @@
 {#snippet onWire(t: { text: string; fill: string; x?: number; y?: number; transform?: string; anchor?: string; small?: boolean; path?: string })}
   {#each ['halo', 'ink'] as layer (layer)}
     <text
-      class="gap {layer}"
-      class:small={t.small}
+      class={['gap', layer, { small: t.small }]}
       x={t.x}
       y={t.y}
       transform={t.transform}

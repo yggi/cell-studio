@@ -36,8 +36,8 @@
   });
 </script>
 
-{#if inOn}<span class="dot in" class:gone={inGone} bind:this={inDot} data-testid="midi-in"></span>{/if}
-{#if outOn}<span class="dot out" class:gone={outGone} bind:this={outDot} data-testid="midi-out"></span>{/if}
+{#if inOn}<span class={['dot in', { gone: inGone }]} bind:this={inDot} data-testid="midi-in"></span>{/if}
+{#if outOn}<span class={['dot out', { gone: outGone }]} bind:this={outDot} data-testid="midi-out"></span>{/if}
 
 <style>
   .dot {

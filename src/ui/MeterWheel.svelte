@@ -102,16 +102,16 @@
     <circle class="disc" cx={c} cy={c} r={geo.rDisc} />
     <!-- the pulses: a cell each, as tall as its level is strong, on a track the height of the room -->
     {#each wheel.pulses as p, i (i)}
-      {@const h = (top - base) * PULSE_HEIGHT[Math.max(0, Math.min(3, p.level))]!}
+      {const h = $derived((top - base) * PULSE_HEIGHT[Math.max(0, Math.min(3, p.level))]!)}
       <path class="track" d={sector(base, top, p.t0, p.t1)} />
-      <path class="pulse" class:lit={lit === i} class:first={p.level === 0} d={sector(base, base + h, p.t0, p.t1)} style:fill={ink} />
+      <path class={['pulse', { lit: lit === i, first: p.level === 0 }]} d={sector(base, base + h, p.t0, p.t1)} style:fill={ink} />
     {/each}
     <!-- the beats: an arc each, numbered on the rim -->
     {#each wheel.beats as b, i (i)}
-      <path class="beat" class:lit={litBeat === i} d={sector(beatBand[0], beatBand[1], b.t0, b.t1, 1.6 * k + 0.2)} style:fill={ink} />
+      <path class={['beat', { lit: litBeat === i }]} d={sector(beatBand[0], beatBand[1], b.t0, b.t1, 1.6 * k + 0.2)} style:fill={ink} />
       {#if labelled}
-        {@const [x, y] = polar(c, c, geo.rOuter + 3.3 * k, b.t0 + (4 * k) / (2 * Math.PI * geo.rOuter))}
-        <text class="number" class:lit={litBeat === i} {x} {y} style:font-size="{labelFont}px">{i + 1}</text>
+        {const [x, y] = $derived(polar(c, c, geo.rOuter + 3.3 * k, b.t0 + (4 * k) / (2 * Math.PI * geo.rOuter)))}
+        <text class={['number', { lit: litBeat === i }]} {x} {y} style:font-size="{labelFont}px">{i + 1}</text>
       {/if}
     {/each}
     <!-- the swing ring: the swung level's pairs, a long arc then a short; a group that isn't a pair stays even -->
@@ -129,12 +129,11 @@
     {#if smallFont}<text class="small" x={c} y={c + (bigFont ?? 0) * 0.1} dy="1.45em" style:font-size="{smallFont}px">{label.small}</text>{/if}
     <!-- its own cells: a stalk from the rim to each, a disc (a chip for the meter's text) with its value, its name under it -->
     {#each bulbs as b (b.name)}
-      {@const [hx, hy] = b.hub}
-      {@const r = (b.kind === 'text' ? 7 : BULB_R) * b.sc}
-      {@const w = (8 + 4.2 * b.text.length) * b.sc}
+      {const [hx, hy] = $derived(b.hub)}
+      {const r = $derived((b.kind === 'text' ? 7 : BULB_R) * b.sc)}
+      {const w = $derived((8 + 4.2 * b.text.length) * b.sc)}
       <g
-        class="bulb"
-        class:off={b.look === 'off' || b.look === 'unrouted'}
+        class={['bulb', { off: b.look === 'off' || b.look === 'unrouted' }]}
         data-bulb={b.name}
         role="button"
         tabindex="-1"

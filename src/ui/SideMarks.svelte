@@ -20,8 +20,8 @@
 {#if marks.length}
   <span class="marks" aria-hidden="true" style:--keep={keep}>
     {#each marks as m (m.entry)}
-      {#if m.colour}<span class="dot" class:lit={ctx.sideLit === m.entry} style:background={m.colour}></span>
-      {:else}<span class="num" class:lit={ctx.sideLit === m.entry}>{m.mark}</span>{/if}
+      {#if m.colour}<span class={['dot', { lit: ctx.sideLit === m.entry }]} style:background={m.colour}></span>
+      {:else}<span class={['num', { lit: ctx.sideLit === m.entry }]}>{m.mark}</span>{/if}
     {/each}
   </span>
 {/if}

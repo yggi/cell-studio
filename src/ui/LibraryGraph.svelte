@@ -384,7 +384,7 @@
   };
 </script>
 
-<div class="frame" class:bare bind:clientWidth={width} bind:clientHeight={height} data-lens={lens} data-zoom={zoom.toFixed(3)} data-mix={mix.toFixed(2)}>
+<div class={['frame', { bare }]} bind:clientWidth={width} bind:clientHeight={height} data-lens={lens} data-zoom={zoom.toFixed(3)} data-mix={mix.toFixed(2)}>
   <div class="zoom" role="group" aria-label="Zoom">
     <button onclick={() => (zoom = Math.max(0.25, zoom / 1.25))} aria-label="Zoom out">−</button>
     <button onclick={() => fit()}>Fit</button>
@@ -396,10 +396,10 @@
       <div class="lens" style:opacity={mix ? 1 - mix : undefined} inert={mix === 1} hidden={mix === 1}>
         <!-- the library as a wheel: the genres its rim, everything else inside -->
         {#if layout.ring}
-          {@const c = { x: px(-layout.x0), y: px(-layout.y0) }}
-          {@const R = px(layout.ring.r)}
-          {@const band = px(64)}
-          {@const n = layout.ring.genres.length}
+          {const c = $derived({ x: px(-layout.x0), y: px(-layout.y0) })}
+          {const R = $derived(px(layout.ring.r))}
+          {const band = $derived(px(64))}
+          {const n = $derived(layout.ring.genres.length)}
           <svg class="ring" width={px(layout.w)} height={px(layout.h)} aria-hidden="true">
             <defs>
               <radialGradient id="disc">
@@ -409,15 +409,14 @@
             </defs>
             <circle cx={c.x} cy={c.y} r={R - band / 2} fill="url(#disc)" />
             {#each layout.ring.genres as g (g.tag)}
-              {@const a0 = g.angle - Math.PI / n + 0.02}
-              {@const a1 = g.angle + Math.PI / n - 0.02}
-              {@const ro = R + band / 2}
-              {@const ri = R - band / 2}
-              {@const pt = (r: number, a: number) => `${c.x + r * Math.cos(a)},${c.y + r * Math.sin(a)}`}
-              {@const below = Math.sin(g.angle) > 0.2}
+              {const a0 = $derived(g.angle - Math.PI / n + 0.02)}
+              {const a1 = $derived(g.angle + Math.PI / n - 0.02)}
+              {const ro = $derived(R + band / 2)}
+              {const ri = $derived(R - band / 2)}
+              {const pt = $derived((r: number, a: number) => `${c.x + r * Math.cos(a)},${c.y + r * Math.sin(a)}`)}
+              {const below = $derived(Math.sin(g.angle) > 0.2)}
               <path
-                class="seg"
-                class:dim={tag !== null && tag !== g.tag}
+                class={['seg', { dim: tag !== null && tag !== g.tag }]}
                 d="M{pt(ro, a0)} A{ro},{ro} 0 0 1 {pt(ro, a1)} L{pt(ri, a1)} A{ri},{ri} 0 0 0 {pt(ri, a0)}Z"
                 style:fill={colours.get(g.tag)}
               />
@@ -429,7 +428,7 @@
           </svg>
           <!-- (the segments answer taps, like the tags they are) -->
           {#each layout.ring.genres as g (g.tag)}
-            {@const R2 = px(layout.ring.r)}
+            {const R2 = $derived(px(layout.ring.r))}
             <button
               class="unstyled segtap"
               style:left="{c.x + R2 * Math.cos(g.angle)}px"
@@ -450,12 +449,11 @@
         {/if}
         <!-- the tutorial and the MIDI library: cells of their own beside the wheel, their pieces in order along a thread -->
         {#each layout.sides.filter((t) => t.folded) as t (t.tag)}
-          {@const R = px(t.r)}
-          {@const n = searching ? entries.filter((e) => sideOf(e) === t.tag && shown.has(e.id)).length : t.order.length}
+          {const R = $derived(px(t.r))}
+          {const n = $derived(searching ? entries.filter((e) => sideOf(e) === t.tag && shown.has(e.id)).length : t.order.length)}
           <!-- (folded: a small disc at the wheel's rim, its name and how many pieces it holds; a tap opens it) -->
           <button
-            class="unstyled satellite"
-            class:dim={(tag !== null && tag !== t.tag) || (searching && !n)}
+            class={['unstyled satellite', { dim: (tag !== null && tag !== t.tag) || (searching && !n) }]}
             style:left="{px(t.x - layout.x0)}px"
             style:top="{px(t.y - layout.y0)}px"
             style:width="{2 * R}px"
@@ -487,11 +485,11 @@
           </button>
         {/each}
         {#each layout.sides.filter((t) => !t.folded) as t, i (t.tag)}
-          {@const c = { x: px(t.x - layout.x0), y: px(t.y - layout.y0) }}
-          {@const R = px(t.r)}
-          {@const band = px(40)}
-          {@const pt = (r: number, a: number) => `${c.x + r * Math.cos(a)},${c.y + r * Math.sin(a)}`}
-          {@const name = tagName(t.tag).toUpperCase()}
+          {const c = $derived({ x: px(t.x - layout.x0), y: px(t.y - layout.y0) })}
+          {const R = $derived(px(t.r))}
+          {const band = $derived(px(40))}
+          {const pt = $derived((r: number, a: number) => `${c.x + r * Math.cos(a)},${c.y + r * Math.sin(a)}`)}
+          {const name = $derived(tagName(t.tag).toUpperCase())}
           <svg class="ring" width={px(layout.w)} height={px(layout.h)} aria-hidden="true">
             <defs>
               <radialGradient id="side-disc-{i}">
@@ -500,7 +498,7 @@
               </radialGradient>
             </defs>
             <circle cx={c.x} cy={c.y} r={R - band / 2} fill="url(#side-disc-{i})" />
-            <circle class="seg" class:dim={tag !== null && tag !== t.tag} cx={c.x} cy={c.y} r={R} fill="none" stroke-width={band} style:stroke={colours.get(t.tag)} />
+            <circle class={['seg', { dim: tag !== null && tag !== t.tag }]} cx={c.x} cy={c.y} r={R} fill="none" stroke-width={band} style:stroke={colours.get(t.tag)} />
             <path id="side-rim-{i}" d="M{pt(R, Math.PI)} A{R},{R} 0 0 1 {pt(R, 0)}" fill="none" />
             <!-- (its name along the upper half of its rim, as large as the genres' but over the top of it only: clear of the pills along its sides) -->
             <text class="segname" font-size={Math.min(Math.max(12, px(26)), (Math.PI * R * 0.55) / (0.84 * name.length))} dy="0.35em">
@@ -528,8 +526,7 @@
         <!-- clusters: the pieces a tag gathers, washed in its colour (as cells tagged alike in a piece's graph) -->
         {#each clusters as c (c.tag)}
           <div
-            class="cluster"
-            class:off={tag !== null && tag !== c.tag}
+            class={['cluster', { off: tag !== null && tag !== c.tag }]}
             style:left="{px(c.x - layout.x0)}px"
             style:top="{px(c.y - layout.y0)}px"
             style:width="{px(c.r * 2)}px"
@@ -541,20 +538,17 @@
         {#if tag}
           <svg width={px(layout.w)} height={px(layout.h)} aria-hidden="true">
             {#each layout.edges.filter((e) => e.target === `t:${tag}` && visible(e.source.slice(2)) && !foldedId(e.source)) as e (e.id)}
-              {@const a = pos(e.source)}
-              {@const b = pos(e.target)}
+              {const a = $derived(pos(e.source))}
+              {const b = $derived(pos(e.target))}
               {#if a && b}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />{/if}
             {/each}
           </svg>
         {/if}
         {#each [...tags].filter(([t]) => asNode(t)) as [t, n] (t)}
-          {@const p = pos(`t:${t}`)}
+          {const p = $derived(pos(`t:${t}`))}
           {#if p}
             <button
-              class="tagnode"
-              class:genre={isGenre(t)}
-              class:on={tag === t}
-              class:dim={tag !== null && tag !== t}
+              class={['tagnode', { genre: isGenre(t), on: tag === t, dim: tag !== null && tag !== t }]}
               style:left="{p.x}px"
               style:top="{p.y}px"
               style:font-size="{Math.max(isGenre(t) ? 11 : 9, Math.min(26, px(tagFont(n) * lib.tagScale)))}px"
@@ -570,8 +564,8 @@
       {#if mix > 0 && style}
         <!-- the style map's own, showing as the lens turns to it: its frame and the axes' ends, the ties, its
              landmarks, meeting points and fragments, and their names -->
-        {@const [fx, fy] = [px(SM), px(SM)]}
-        {@const [fw, fh] = [px(styleBox.w - 2 * SM), px(styleBox.h - 2 * SM)]}
+        {const [fx, fy] = $derived([px(SM), px(SM)])}
+        {const [fw, fh] = $derived([px(styleBox.w - 2 * SM), px(styleBox.h - 2 * SM)])}
         <div class="lens" style:opacity={mix < 1 ? mix : undefined} inert={mix < 1}>
           <svg class="map" width={px(box.w)} height={px(box.h)} aria-hidden="true">
             <rect x={fx} y={fy} width={fw} height={fh} class="mapframe" />
@@ -582,22 +576,22 @@
             <!-- the preset styles' areas (cells decision 132) and, faint round each, the blend to one reach past its
                  edge (decision 145): drawn under everything else -->
             {#each styleAreas as a (a.key)}
-              {@const o = mapBox(a.outer)}
-              {@const n = mapBox(a.inner)}
+              {const o = $derived(mapBox(a.outer))}
+              {const n = $derived(mapBox(a.inner))}
               <rect class="blend" x={o.x} y={o.y} width={o.w} height={o.h} rx="6" />
               <rect class="area" x={n.x} y={n.y} width={n.w} height={n.h} rx="4" />
             {/each}
             {#if mix === 1}
               {#each style.graph.edges as [a, b], i (i)}
-                {@const p = pos(a)}
-                {@const q = pos(b)}
+                {const p = $derived(pos(a))}
+                {const q = $derived(pos(b))}
                 {#if p && q}<line class="tie" x1={p.x} y1={p.y} x2={q.x} y2={q.y} />{/if}
               {/each}
             {/if}
             {#each styleOnly as n (n.node.key)}
-              {@const c = pos(n.node.key)}
-              {@const on = styleLit(n)}
-              {@const held = n.anchors[0] !== null || n.anchors[1] !== null}
+              {const c = $derived(pos(n.node.key))}
+              {const on = $derived(styleLit(n))}
+              {const held = $derived(n.anchors[0] !== null || n.anchors[1] !== null)}
               {#if c}
                 {#if n.node.kind === 'fragment'}
                   <!-- svelte-ignore a11y_no_noninteractive_tabindex (a fragment is a button exactly when it is focusable: what can be opened) -->
@@ -605,11 +599,7 @@
                     cx={c.x}
                     cy={c.y}
                     r={rOf(n)}
-                    class="frag"
-                    class:loose={!held}
-                    class:own={n.node.own === true}
-                    class:dim={!on}
-                    class:selected={`fragment:${n.node.label}` === selected}
+                    class={['frag', { loose: !held, own: n.node.own === true, dim: !on, selected: `fragment:${n.node.label}` === selected }]}
                     style:--c={n.node.facet ? facetColour(n.node.facet, FACETS) : undefined}
                     data-key={n.node.key}
                     role={on ? 'button' : undefined}
@@ -625,23 +615,20 @@
               {/if}
             {/each}
             {#each styleNames as l (l.key)}
-              <text x={l.x} y={l.y} class="name" class:landmark={l.landmark}>{l.text}</text>
+              <text x={l.x} y={l.y} class={['name', { landmark: l.landmark }]}>{l.text}</text>
             {/each}
           </svg>
         </div>
       {/if}
       {#each entries.filter((e) => visible(e.id) && (!folded(e) || (mix > 0 && onStyle(`p:${e.id}`))) && pieceShows(e.id) > 0) as e (e.id)}
-        {@const p = pos(`p:${e.id}`)}
+        {const p = $derived(pos(`p:${e.id}`))}
         {#if p}
-          {@const d = px(2 * (lib.wheel.get(`p:${e.id}`) ?? PR))}
-          {@const g = grown(e.id)}
+          {const d = $derived(px(2 * (lib.wheel.get(`p:${e.id}`) ?? PR)))}
+          {const g = $derived(grown(e.id))}
           <button
-            class="unstyled piece"
+            class={['unstyled piece', { dim: !lit(e), peeking: peek === e.id, current: e.id === current }]}
             style:opacity={pieceShows(e.id) < 1 ? pieceShows(e.id) : undefined}
             inert={pieceShows(e.id) < 1}
-            class:dim={!lit(e)}
-            class:peeking={peek === e.id}
-            class:current={e.id === current}
             style:left="{p.x}px"
             style:top="{p.y}px"
             style:width="{d}px"
@@ -664,7 +651,7 @@
             {#if g > 0}
               <!-- (its miniature only once its wheel shows: fetched and drawn when zoomed in to) -->
               <!-- (its facts in a row just under its title: the title's foot, in the wheel's own unscaled px) -->
-              {@const foot = d * (0.5 + 0.24 * g) + pillFont * 0.85 + 3}
+              {const foot = $derived(d * (0.5 + 0.24 * g) + pillFont * 0.85 + 3)}
               <span class="grow" style:transform="scale({g})">
                 <PieceNode entry={e} {colours} size={d} petals={d * g >= 96} podsAt={d / 2 + (foot - d / 2) / g} current={e.id === current} miniature={lib.done} />
               </span>

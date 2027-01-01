@@ -40,9 +40,9 @@
   <g style:--tick={TICK}>
     {#each runs as [a, b], i (i)}
       {#if i === pulling}
-        <path class="belt" class:slip={d.slipping} d="M{a.x},{a.y} L{b.x},{b.y}" stroke-width={4 + tension * 2.5} style:--t={tension} />
+        <path class={['belt', { slip: d.slipping }]} d="M{a.x},{a.y} L{b.x},{b.y}" stroke-width={4 + tension * 2.5} style:--t={tension} />
       {:else}
-        <path class="belt slack" class:slip={d.slipping} d={runPath(a, b, sag, i === 0 ? -1 : 1)} stroke-width="4" />
+        <path class={['belt slack', { slip: d.slipping }]} d={runPath(a, b, sag, i === 0 ? -1 : 1)} stroke-width="4" />
       {/if}
     {/each}
     {#if tag}

@@ -68,7 +68,7 @@
 {/snippet}
 
 {#snippet braid()}
-  <div class="braidfree" class:row={variant === 'row'}>
+  <div class={['braidfree', { row: variant === 'row' }]}>
     <span class="what">{held ? 'braid, held (not in the code yet)' : 'braid'}</span>
     <code>{f.braid}</code>
     {#if held}
@@ -89,7 +89,7 @@
 {#if f.key === 'braid'}
   {@render braid()}
 {:else if variant === 'row'}
-  <div class="ctl" class:midi={!!place}>
+  <div class={['ctl', { midi: !!place }]}>
     <span class="k">{key}</span>
     {#if f.key === 'text'}
       <input class="text" type="text" value={f.text ?? ''} spellcheck="false" autocomplete="off" aria-label="{owner}: text" oninput={(e) => onfree(f, e.currentTarget.value)} />

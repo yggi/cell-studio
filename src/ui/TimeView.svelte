@@ -471,7 +471,7 @@
 <div class="time">
   <div class="toolbar">
     {#each LAYERS as l (l.key)}
-      <button class="toggle" class:on={settings.layers[l.key]} aria-pressed={settings.layers[l.key]} title={l.title} onclick={() => settings.toggle(l.key)}>{l.label}</button>
+      <button class={['toggle', { on: settings.layers[l.key] }]} aria-pressed={settings.layers[l.key]} title={l.title} onclick={() => settings.toggle(l.key)}>{l.label}</button>
     {/each}
     {#if settings.layers.scalogram}
       <select bind:value={settings.signal} title="What the scalogram listens to">
@@ -502,7 +502,7 @@
       ondblclick={fit}
       aria-label="The piece in time: frequency up, time across"
     ></canvas>
-    <div class="cursor" style:transform="translateX({cursorX}px)" class:out={cursorX < 0 || cursorX > width}></div>
+    <div class={['cursor', { out: cursorX < 0 || cursorX > width }]} style:transform="translateX({cursorX}px)"></div>
     {#if active && height}
       <TowerStrips
         ins={[]}

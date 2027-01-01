@@ -133,7 +133,7 @@
   const health = $derived(live.longMaxMs > 100 || live.fps < 30 ? 'bad' : live.longMaxMs > 50 || live.blockedPct > 15 || live.scale > 1.2 ? 'warn' : 'ok');
 </script>
 
-<div class="perf" class:open>
+<div class={['perf', { open }]}>
   {#if !open}
     <button class="pill {health}" onclick={() => (open = true)} aria-label="Performance overlay">
       {running ? `test ${running.index}/${running.total}` : recordingFrom !== null ? `● ${clock(recordedSeconds)}` : 'perf'} · {live.fps.toFixed(0)} fps · {live.longCount} long
@@ -172,7 +172,7 @@
           on this device. The piece open now is put back afterwards.
         </p>
         <div class="row">
-          <button class:rec={recordingFrom !== null} onclick={toggleRecord}>{recordingFrom === null ? '● Record' : '■ Stop'}</button>
+          <button class={{ rec: recordingFrom !== null }} onclick={toggleRecord}>{recordingFrom === null ? '● Record' : '■ Stop'}</button>
           <button onclick={copy}>Copy report</button>
           {#if typeof navigator !== 'undefined' && 'share' in navigator}<button onclick={share}>Share</button>{/if}
         </div>

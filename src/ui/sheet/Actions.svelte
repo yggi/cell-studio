@@ -54,10 +54,10 @@
       </div>
     </div>
   {:else}
-    <button class="btn switch" class:on={!off} onclick={() => ctx.toggle(`cell:${name}`)} aria-pressed={!off}>
+    <button class={['btn switch', { on: !off }]} onclick={() => ctx.toggle(`cell:${name}`)} aria-pressed={!off}>
       <span class="dot" aria-hidden="true"></span>{off ? 'Off' : 'On'}
     </button>
-    <button class="btn" class:on={pinned} onclick={onpin} aria-pressed={pinned}>{pinned ? 'Pinned' : 'Pin'}</button>
+    <button class={['btn', { on: pinned }]} onclick={onpin} aria-pressed={pinned}>{pinned ? 'Pinned' : 'Pin'}</button>
     <button class="btn" onclick={onshowcode}>Show in code</button>
     {#if deletable}<button class="unstyled delete" onclick={() => (confirming = true)}>Delete…</button>{/if}
   {/if}

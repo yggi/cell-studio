@@ -44,8 +44,8 @@
 
 <svg class="looms" aria-hidden="true">
   {#each drawn as l (l.id)}
-    {@const h = l.pill.y1 - l.pill.y0}
-    {@const flash = lit(l.loom)}
+    {const h = $derived(l.pill.y1 - l.pill.y0)}
+    {const flash = $derived(lit(l.loom))}
     <rect class="pill" x={l.pill.x0} y={l.pill.y0} width={l.pill.x1 - l.pill.x0} height={h} rx={h / 2} />
     <!-- (the ports' connectors into the hub: the meter, the selection) -->
     <path class="connector meter" d="M{l.ports.meter.x},{l.ports.meter.y} L{l.hub.x},{l.hub.y}" />

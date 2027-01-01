@@ -225,9 +225,8 @@
 </script>
 
 <div
-  class="socket"
+  class={['socket', { live }]}
   data-wheel="socket"
-  class:live
   data-state={drawnState}
   style="width: {data.size}px; height: {data.size}px"
   title={data.channel ? `&${data.source} on MIDI channel ${data.channel}, heard here` : `&${data.source} into the sound card`}

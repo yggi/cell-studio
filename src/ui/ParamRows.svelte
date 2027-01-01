@@ -95,8 +95,7 @@
       <button
         role="radio"
         aria-checked={reading === r}
-        class="unstyled"
-        class:on={reading === r}
+        class={['unstyled', { on: reading === r }]}
         title={means}
         onclick={() => reading !== r && onedit(withReading(source, name, r))}
       >

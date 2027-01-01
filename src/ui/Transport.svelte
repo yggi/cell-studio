@@ -40,7 +40,7 @@
   const clock = (sec: number) => clockText(sec, sec >= 3600 || (span ?? 0) >= 3600);
 </script>
 
-<div class="transport" class:bar class:holding={piece.held.size > 0} role="group" aria-label="Transport">
+<div class={['transport', { bar, holding: piece.held.size > 0 }]} role="group" aria-label="Transport">
   {#if bar}
     <Timeline now={playback.now} {span} sections={piece.sections} onseek={(t) => playback.seek(t)} {clock} />
   {/if}
@@ -49,8 +49,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
     </button>
     <button
-      class="unstyled play"
-      class:on={playing}
+      class={['unstyled play', { on: playing }]}
       onclick={() => playback.toggle()}
       disabled={playback.starting}
       title={studio.following ? (playing ? 'Silence the session (it is still followed)' : 'Hear the session: its host’s transport turns this one') : undefined}
@@ -64,9 +63,7 @@
     </button>
     {#if recorder.any}
       <button
-        class="unstyled record"
-        class:armed={recorder.state === 'armed'}
-        class:taking={recorder.state === 'taking'}
+        class={['unstyled record', { armed: recorder.state === 'armed', taking: recorder.state === 'taking' }]}
         onclick={() => recorder.record()}
         disabled={recorder.state === 'off' && !recorder.target}
         aria-label="Record"

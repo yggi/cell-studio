@@ -65,8 +65,7 @@
 
 <span class="tempo" bind:this={wrap}>
   <button
-    class="unstyled value"
-    class:held
+    class={['unstyled value', { held }]}
     aria-label="Tempo {Math.round(tempo.value)}: drag, or press for a slider"
     aria-expanded={open}
     title="Tempo: drag, or press for a slider"
@@ -80,7 +79,7 @@
     <small aria-hidden="true">♩</small>{Math.round(tempo.value)}
   </button>
   <!-- (always there, only out of sight until pressed: a screen reader or a script reaches the slider itself; focused, it shows) -->
-  <span class="pop" class:up class:open>
+  <span class={['pop', { up, open }]}>
     <input
       type="range"
       min={tempo.lo}

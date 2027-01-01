@@ -92,7 +92,7 @@
 
 <!-- (keys bubble up from whatever in the drawer has focus; the drawer itself isn't a control) -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<aside class="drawer" class:wide={view.panel === 'midi'} aria-label="Sidebar" bind:this={drawer} {onkeydown}>
+<aside class={['drawer', { wide: view.panel === 'midi' }]} aria-label="Sidebar" bind:this={drawer} {onkeydown}>
   <header>
     <div class="tabs" role="tablist" aria-label="Sidebar page" tabindex="-1" onkeydown={onTabKey}>
       {#each PAGES as [page, label] (page)}
@@ -102,12 +102,11 @@
           aria-selected={view.panel === page}
           aria-controls="sidebar-page"
           tabindex={view.panel === page ? 0 : -1}
-          class="unstyled"
-          class:on={view.panel === page}
+          class={['unstyled', { on: view.panel === page }]}
           disabled={!enabled(page)}
           onclick={() => (view.panel = page)}
         >
-          {label}{#if page === 'midi'}<span class="dot" class:live role="img" aria-label={live ? 'connected' : 'not connected'}></span>{/if}
+          {label}{#if page === 'midi'}<span class={['dot', { live }]} role="img" aria-label={live ? 'connected' : 'not connected'}></span>{/if}
         </button>
       {/each}
     </div>

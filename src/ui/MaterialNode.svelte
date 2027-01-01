@@ -497,19 +497,19 @@
       <g class="recording" aria-hidden="true" transform="rotate({((tapeAt / tape.L) * 360) % 360} {R} {R})">
         {#each rec as l, j (j)}
           {#if l > 0.02}
-            {@const cj = ((j + 0.5) / N) * tape.L}
-            {@const deg = turn - (cj / tape.L) * 360}
-            {@const a = polar(deg, R * 0.79)}
-            {@const b2 = polar(deg, R * (0.79 + 0.16 * l))}
+            {const cj = $derived(((j + 0.5) / N) * tape.L)}
+            {const deg = $derived(turn - (cj / tape.L) * 360)}
+            {const a = $derived(polar(deg, R * 0.79))}
+            {const b2 = $derived(polar(deg, R * (0.79 + 0.16 * l)))}
             <line x1={a.x} y1={a.y} x2={b2.x} y2={b2.y} style:opacity={0.35 + 0.65 * l} />
           {/if}
         {/each}
       </g>
       <!-- the heads, fixed on the turned wheel: the write head, the read heads where they sit -->
-      {@const w = polar(turn, R * 0.97)}
+      {const w = $derived(polar(turn, R * 0.97))}
       <rect class="head write" x={w.x - 6} y={w.y - 4} width="12" height="8" rx="2" transform="rotate({turn + 90} {w.x} {w.y})" />
       {#each tape.heads as h (h.name)}
-        {@const p = polar(headAngle(h.at), R * 0.97)}
+        {const p = $derived(polar(headAngle(h.at), R * 0.97))}
         <rect class="head read" x={p.x - 5} y={p.y - 4} width="10" height="8" rx="2" transform="rotate({headAngle(h.at) + 90} {p.x} {p.y})" />
       {/each}
     {/if}
@@ -517,7 +517,7 @@
   {#if places.length}
     <!-- its exciters: each its body's element at its turn, its free end out to its strand — tap one to play it -->
     {#each places as t, i (i)}
-      {@const p = polar(-90 + t.turn * 360, (t.inner + t.outer) / 2)}
+      {const p = $derived(polar(-90 + t.turn * 360, (t.inner + t.outer) / 2))}
       <button
         class="exciter"
         style:left="{p.x}px"
@@ -547,14 +547,12 @@
     {/if}
   {/if}
   {#each bulbs as b (b.name)}
-    {@const p = polar(headAngle(b.at), b.dist)}
+    {const p = $derived(polar(headAngle(b.at), b.dist))}
     <!-- (its name inside while it fits at 7 px; longer, round its outer rim, #137) -->
-    {@const fits = (b.r * 2.6) / Math.max(3, b.name.length + 1) >= 7}
+    {const fits = $derived((b.r * 2.6) / Math.max(3, b.name.length + 1) >= 7)}
     <!-- a read head: tapped, it opens; held, it switches off (Graph.svelte); playing into nothing that sounds, dimmed -->
     <button
-      class="head-bulb"
-      class:live={b.look === 'live'}
-      class:off={b.look === 'off' || b.look === 'unrouted'}
+      class={['head-bulb', { live: b.look === 'live', off: b.look === 'off' || b.look === 'unrouted' }]}
       data-bulb={b.name}
       style:left="{p.x}px"
       style:top="{p.y}px"
@@ -572,7 +570,7 @@
       {fits ? `&${b.name}` : ''}
     </button>
     {#if !fits}
-      {@const R2 = b.r + 12}
+      {const R2 = $derived(b.r + 12)}
       <svg class="head-rim" style:left="{p.x - R2 - 4}px" style:top="{p.y - R2 - 4}px" width={2 * R2 + 8} height={2 * R2 + 8} aria-hidden="true">
         <path id="{d.name}-{b.name}-rim" d={rimArc([R2 + 4, R2 + 4], b.r + 4)} fill="none" />
         {#each ['halo', 'ink'] as layer (layer)}
@@ -587,11 +585,11 @@
   <Handle type="source" position={Position.Bottom} class="center-handle" isConnectable={false} />
   {#if tape}
     <!-- edges meet the tape at its heads -->
-    {@const w = polar(turn, R * 1.02)}
+    {const w = $derived(polar(turn, R * 1.02))}
     <Handle type="target" id="head-write" position={Position.Top} class="head-handle" style="left: {w.x}px; top: {w.y}px" isConnectable={false} />
     {#each tape.heads as h (h.name)}
       <!-- (a head drawn as a bulb: its edges leave from the bulb's hub, under it) -->
-      {@const p = polar(headAngle(h.at), bulbs.find((b) => b.name === h.name)?.dist ?? R * 1.02)}
+      {const p = $derived(polar(headAngle(h.at), bulbs.find((b) => b.name === h.name)?.dist ?? R * 1.02))}
       <Handle type="source" id="head-{h.name}" position={Position.Bottom} class="head-handle" style="left: {p.x}px; top: {p.y}px" isConnectable={false} />
     {/each}
   {/if}

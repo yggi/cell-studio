@@ -205,7 +205,7 @@
   onDestroy(() => stopFrames());
 </script>
 
-<div class="wheel" class:resting data-wheel="spectrum" style="width: {size}px; height: {size}px">
+<div class={['wheel', { resting }]} data-wheel="spectrum" style="width: {size}px; height: {size}px">
   <canvas bind:this={canvas} {@attach onScreen((v) => (visible = v))} width={px} height={px} style="width: {size}px; height: {size}px"></canvas>
   {#if bigFont}<span class="note" {title} style:font-size="{bigFont}px">
       {hub}{#if smallFont}<small style:font-size="{smallFont}px">{small}</small>{/if}

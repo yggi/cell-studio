@@ -71,7 +71,7 @@
 </script>
 
 <Sheet label={d.title} {onclose} layer={61} focus=".primary" class="detail" portal>
-  {#snippet header()}<h3 class:code={!!f}>{d.title}</h3>{/snippet}
+  {#snippet header()}<h3 class={{ code: !!f }}>{d.title}</h3>{/snippet}
   {#if f && heard}
     <button class="unstyled face" onclick={open} aria-label="Open {d.title}"><FragmentFace label={d.title} facets={f.facets} text={f.text} {heard} /></button>
     {#if card?.signature}<code class="signature">{card.signature}</code>{/if}
@@ -140,7 +140,7 @@
   </p>
   <div class="dtags">
     {#each d.tags as t (t)}
-      <button class="tag" class:on={tag === t} style:--hue={hue(t)} onclick={() => onpicktag(t)}>{tagName(t)}</button>
+      <button class={['tag', { on: tag === t }]} style:--hue={hue(t)} onclick={() => onpicktag(t)}>{tagName(t)}</button>
     {/each}
   </div>
   <div class="actions">
