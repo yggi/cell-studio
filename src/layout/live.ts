@@ -27,6 +27,7 @@ import {
 import { playing, type Slot, unitsFor } from '@yggi/cells/inspect';
 import { mod } from '@yggi/cells/library';
 import { splicesChords } from './made';
+import { ownStep } from './owntime';
 import { liveRouting, type NotesOf, type RouteAcc } from './routing';
 
 const EPS = 1e-9;
@@ -99,6 +100,8 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
   const played = playedCells(result);
   const now = shiftsAt(result, statics, seconds);
   const clk = clocking(result, statics, seconds);
+  // (each cell in its own time: a section's from where its selector switched it on, #29)
+  const stepOf = (name: string): number => ownStep(result, statics, clk, name, seconds) ?? 0;
   const mark = (name: string): LiveCell => {
     let c = cells.get(name);
     if (!c) cells.set(name, (c = { local: null, entries: new Set() }));
@@ -125,7 +128,7 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
   for (const c of result.cells.values()) {
     if (!c.clock || !selects(result, c.name)) continue;
     const period = Math.max(1, stepsOf(result, c.name, null));
-    const at = clk.stepOf(c.clock) * c.rate;
+    const at = stepOf(c.name);
     if (c.laps && at >= c.laps * period) continue;
     const live = mark(c.name);
     live.local = mod(at, period);
@@ -137,7 +140,7 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
     if (!c.loops || !c.clock || c.voice || c.mix || c.sink || played.has(c.name)) continue;
     const period = Math.max(1, stepsOf(result, c.name, null));
     const live = mark(c.name);
-    if (live.local === null) live.local = mod(clk.stepOf(c.clock) * c.rate, period);
+    if (live.local === null) live.local = mod(stepOf(c.name), period);
   }
 
   // clocks: the beat under the playhead, and the bar count
@@ -175,7 +178,7 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
       if (muted.has(cellId(m.cell))) continue;
       const mc = result.cells.get(m.cell)!;
       const live = mark(m.cell);
-      if (mc.clock) live.local = mod(clk.stepOf(mc.clock) * mc.rate, Math.max(1, mc.steps));
+      if (mc.clock) live.local = mod(stepOf(m.cell), Math.max(1, mc.steps));
     }
     // (a kit read held under a melody: the member it picks now, decision 029; the melody's braid is descended as any)
     const picked = o.kit && o.mods.some((m) => m.picks);
@@ -196,10 +199,9 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
 
   /** Down a braid to the step under the playhead: what it splices and reads there. `kit`: the output whose kit its notes play. */
   function descend(way: Descent, line: string, picks: Output['pick'], shift: number, kit: { readonly o: Output; readonly hits: string[] } | null = null): void {
-    const top = result.cells.get(line)!;
     const steps = Math.max(1, stepsOf(result, line, picks));
     // (a table that no clock steps stands at its first)
-    const step = top.clock ? clk.stepOf(top.clock) * top.rate : 0;
+    const step = stepOf(line);
     let at = line;
     let pick = picks;
     let extra = shift;
@@ -286,7 +288,7 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
   const phases = new Map<string, number>();
   for (const c of result.cells.values())
     if (c.clock && !c.voice) {
-      const s = clk.stepOf(c.clock) * c.rate;
+      const s = stepOf(c.name);
       phases.set(c.name, s - Math.floor(s));
     }
   const how: NotesOf = {

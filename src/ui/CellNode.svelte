@@ -19,7 +19,7 @@
   import WaveGlyph from './WaveGlyph.svelte';
   import { hubLabel } from '../layout/cellview';
   import { meterWheel } from '../layout/meterwheel';
-  import { formatLabel } from '../layout/labels';
+  import { formatLabel, lapsFilled } from '../layout/labels';
   import { drawnShifts, turnKey } from '../layout/turning';
   import { meterColour } from './theme';
 
@@ -56,7 +56,8 @@
   );
   // label=: the name shown (a template, filled in live); a cell that is only a label is a note, in the margin
   const shown = $derived(stillShifts);
-  const label = $derived(cell?.label ? formatLabel(ctx.program, data.name, cell.label, shown) : null);
+  const template = $derived(cell?.label ? lapsFilled(ctx.program, data.name, cell.label, ctx.shifts, () => ctx.heads.seconds) : null);
+  const label = $derived(template ? formatLabel(ctx.program, data.name, template, shown) : null);
   // the drums' kit the grooves read (unnamed, VOICE_KIT): named drums
   const drumsKit = $derived(data.name === VOICE_KIT);
   // a meter written as levels is drawn by its own wheel (#701); a scan, by the cell's

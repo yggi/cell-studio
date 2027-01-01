@@ -6,6 +6,7 @@
  *   {tonic}  its first note          {mode}   its mode, bold: **Dorian**, **Minor** (*Aeolian*)
  *   {steps}  how many steps          {tempo}  beats a minute (a meter's beats: beat=, meter(…))
  *   {shift}  how far it is turned    {name}   &name
+ *   {lap}    how many times it has come round, from 0 (`lapsFilled`: the one field that moves with the time)
  *   {&key:tonic}  a field of another cell (for notes, which have none of their own)
  *
  *   **bold**   *italic*   \n a new line
@@ -13,6 +14,7 @@
 import { entries, flatten, LABEL_FIELDS, resolveIn, resolvePitch, semitones } from '@yggi/cells/inspect';
 import type { CompileResult, Shifts } from '@yggi/cells';
 import { mod, modeName } from '@yggi/cells/library';
+import { lapAt } from './owntime';
 
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
@@ -59,6 +61,15 @@ export function fieldsOf(result: CompileResult, name: string, shifts: Shifts, ne
     /* not resolvable: no note fields */
   }
   return out;
+}
+
+/**
+ * A template with its laps filled in ({lap}, {&line:lap}) at `seconds`, the rest left for `formatLabel`. Apart, so that
+ * a label is made again only when one turns over: what this returns is the same text until then, and `seconds` is read
+ * only by a template that has one. A cell no clock steps has no laps: its field stays as written.
+ */
+export function lapsFilled(result: CompileResult, name: string, template: string, statics: Shifts, seconds: () => number): string {
+  return template.replace(/\{(?:&([A-Za-z_][A-Za-z0-9_]*):)?lap\}/g, (whole, cell: string | undefined) => String(lapAt(result, statics, cell ?? name, seconds()) ?? whole));
 }
 
 const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

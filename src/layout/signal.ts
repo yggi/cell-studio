@@ -7,6 +7,7 @@
 import type { CompileResult, Shifts } from '@yggi/cells';
 import { clocking, stepsOf } from '@yggi/cells/inspect';
 import { tickLevel } from './meters';
+import { sectionTime } from './owntime';
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -44,11 +45,25 @@ export function sentSince(result: CompileResult, statics: Shifts, cell: string, 
   const map = clocking(result, statics, now).map(k.clock);
   const period = periodOf(result, cell);
   const out: Sent[] = [];
-  for (let j = Math.floor(map.stepAt(now) * k.rate + 1e-9); j >= 0 && out.length < max; j--) {
-    const at = map.q(j / k.rate);
-    if (!Number.isFinite(at)) break;
-    out.push({ at, local: mod(j, period), index: j });
-    if (at <= now - span) break;
+  // (in the cell's own time, #29: back through each stretch its section was on for without a break; off, it sent nothing)
+  let t = now;
+  for (let on = sectionTime(result, statics, cell, t); !on || on.on; on = sectionTime(result, statics, cell, t)) {
+    const base = on?.base ?? 0;
+    let at = t;
+    for (let j = Math.floor((map.stepAt(t) - base) * k.rate + 1e-9); j >= 0; j--) {
+      at = map.q(base + j / k.rate);
+      if (!Number.isFinite(at)) return out;
+      // (a step under way when a `resume` section was switched off: what is left of it, from where it went on)
+      const then = sectionTime(result, statics, cell, at);
+      const cut = !!then && (!then.on || then.base !== base);
+      if (cut && !then.on) at = then.until;
+      if (cut && at >= (out.at(-1)?.at ?? now) - 1e-6) return out;
+      out.push({ at, local: mod(j, period), index: j });
+      if (cut || at <= now - span || out.length >= max) return out;
+    }
+    if (!on) return out;
+    t = at - 1e-6;
+    if (t < 0) return out;
   }
   return out;
 }
