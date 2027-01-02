@@ -62,3 +62,10 @@ describe('the sliders’ spans', () => {
     expect(valueAt(0.25, lin)).toBe(0.25);
   });
 });
+
+it('an equalizer’s band spans its ±15 dB, its turning points a frequency’s span', () => {
+  for (const key of ['low', 'mid', 'high']) expect(spanOf(key, -6, 6)).toEqual({ min: -15, max: 15, scale: 'linear' });
+  expect(spanOf('mid', -20, 0).min).toBe(-20);
+  expect(spanOf('midf', 200, 900).scale).toBe('log');
+  expect(spanOf('midq', 1, 2).max).toBe(30);
+});

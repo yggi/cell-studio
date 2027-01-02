@@ -47,11 +47,16 @@ export function meterNow(segments: readonly { index: number; t0: number; t1: num
  * The cell a clock counts in, and how many of the clock's steps make one of that cell's: a clock's own cell, 1; a tap
  * of a meter (`step=16n`, decision 040: the clock `bar:16n`), the meter, and the tap's steps a step of the meter (4 on
  * a bar of four quarters, ¼ for `1m`). A view that measures a cell against its meter reads the meter through this,
- * never `cells.get(c.clock)`.
+ * never `cells.get(c.clock)`. A line with a swing of its own (cells decision 156: the clock `tune:swing`) leans its own
+ * steps and keeps their count: its driver's cell.
  */
 export function clockCell(result: CompileResult, clock: string): { cell: string; perStep: number } | null {
   const k = result.clocks.get(clock);
   if (!k) return null;
+  if (k.lean) {
+    const on = clockCell(result, k.lean.driver);
+    return on && { cell: on.cell, perStep: on.perStep * k.lean.rate };
+  }
   return { cell: k.cell, perStep: k.tap ? k.tap.positions.length / k.tap.lap : 1 };
 }
 
@@ -105,12 +110,20 @@ function tapOf(result: CompileResult, name: string): { meter: Meter; meterName: 
   return { meter, meterName: step.driver, tap: step.tap, ratio: step.chain.reduce((r, x) => (x.op === '×' ? r * x.n : r / x.n), 1) };
 }
 
+/** The swing a line or a clock has of its own, in place of its meter's (`step=8n swing=.6`, cells decision 156): the share of each pair of its steps the first takes; null with none. */
+export function ownSwing(result: CompileResult, name: string): number | null {
+  const clock = result.cells.get(name)?.clock;
+  const k = clock ? result.clocks.get(clock) : null;
+  return k?.lean && k.cell === name ? k.lean.share : null;
+}
+
 /**
  * The levels of its meter's swing that move a tap's steps (cells v0.4.0: `swing=8n:.67` on the meter): a level the tap's
  * step divides into a whole number of times, so the second of each pair is one of its steps (`8n` and `16n` under
- * swung eighths; not `4n`, nor `8t`, which stays even).
+ * swung eighths; not `4n`, nor `8t`, which stays even). None where the line swings by itself (`ownSwing`).
  */
 export function tapSwing(result: CompileResult, name: string): SwingLevel[] {
+  if (ownSwing(result, name) !== null) return [];
   const t = tapOf(result, name);
   const whole = t ? tapWhole(t.meter, t.tap, t.ratio) : null;
   if (!t || !whole) return [];

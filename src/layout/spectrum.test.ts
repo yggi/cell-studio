@@ -83,3 +83,14 @@ describe('voice wheels', () => {
     expect(Math.max(...half.left)).toBeLessThan(Math.max(...full.left));
   });
 });
+
+describe('two voices multiplied at rest (cells v0.46.0, decision 156)', () => {
+  it('shows the sum and the difference of their frequencies, and neither of them', () => {
+    const r = compilePiece('&one s=sine loop=300\n&two s=sine loop=400\n&bell [&one * &two]\n&out map=sample [&bell]');
+    const { left } = restingProfile(r, 'bell', codeShifts(r), 120);
+    const at = (f: number) => left[Math.floor(freqTurn(f) * 120)]!;
+    expect(at(700)).toBeGreaterThan(0.5);
+    expect(at(100)).toBeGreaterThan(0.5);
+    expect([at(300), at(400)]).toEqual([0, 0]);
+  });
+});

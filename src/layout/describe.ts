@@ -62,7 +62,7 @@ export function connections(result: CompileResult, name: string): Connection[] {
       relation: 'plays on',
       cells: c.voice || c.mix || c.sink ? [] : uniq(result.outputs.filter((o) => !o.kit && plays(o.cell)).map((o) => o.voice)),
     },
-    { relation: 'played by', cells: c.voice ? uniq(result.outputs.filter((o) => o.voice === name && !o.drone).map((o) => o.cell)) : [] },
+    { relation: 'played by', cells: c.voice ? uniq(result.outputs.filter((o) => (o.voice === name || o.ring === name) && !o.drone).map((o) => o.cell)) : [] },
     {
       relation: 'shaped by',
       cells: c.voice
@@ -79,7 +79,7 @@ export function connections(result: CompileResult, name: string): Connection[] {
     {
       relation: 'goes to',
       cells: c.voice
-        ? uniq(result.outputs.filter((o) => o.voice === name).flatMap((o) => o.parts.map((p) => p.mix)))
+        ? uniq(result.outputs.filter((o) => o.voice === name || o.ring === name).flatMap((o) => o.parts.map((p) => p.mix)))
         : c.mix && !c.sink
           ? uniq(all.filter((x) => x.sink && x.units.some((u) => u.atom.kind === 'ref' && u.atom.name === name)).map((x) => x.name))
           : [],

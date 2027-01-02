@@ -48,3 +48,8 @@ describe('a cell in words', () => {
     expect(lead['goes to']).toEqual(['mix']);
   });
 });
+
+it('a voice that multiplies another is played by the same lines (cells v0.46.0, decision 156)', () => {
+  const r = compilePiece('&a step=2 0 7\n&one s=sine loop=C4\n&two s=sine loop=300\n&bell [&one * &two]\n&out map=sample [&a * &bell]');
+  for (const v of ['one', 'two']) expect(text(summary(r, v)), v).toMatch(/, played by &a/);
+});

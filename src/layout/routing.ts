@@ -22,6 +22,7 @@ import { cellId, clockTapId, edgeId, flows, isJunction, isMidiCard, leaves, ROOT
 import { type GraphModel } from './graph';
 import { chainMuted, type CompileResult, type Output, outputPlays, type ResolvedCell } from '@yggi/cells';
 import { noteEdge, sourceOf } from '@yggi/cells/inspect';
+import { clockCell } from './meters';
 import { chainsOf, namedIn, splicesChords, writtenCells } from './made';
 
 export interface Routing {
@@ -99,9 +100,9 @@ export class RouteAcc {
       } else if (!table) this.edge(at, st.driver, stepEdgeId(cellId(at), cellId(st.driver)));
       at = st.driver;
     }
-    // (a tap's clock, step=16n, is its meter's: the meter is the cell)
+    // (a tap's clock, step=16n, is its meter's: the meter is the cell, through a line's own swing too)
     const own = this.result.cells.get(name)?.clock;
-    const clock = own ? (this.result.clocks.get(own)?.cell ?? own) : null;
+    const clock = own ? (clockCell(this.result, own)?.cell ?? own) : null;
     if (clock && !this.off(clock)) this.tables(clock);
     this.timed(name);
   }
@@ -204,6 +205,8 @@ export interface NotesOf {
 function soundOf(acc: RouteAcc, o: Output) {
   const on = new Set([
     sourceOf(acc.result, o),
+    // (the voice it is multiplied by goes into the same mix, beside it: cells decision 156)
+    ...(o.ring ? [o.ring] : []),
     ...o.through,
     ...o.via,
     ...(o.mixes ?? []).map((m) => m.mix),
@@ -223,6 +226,7 @@ function notesOf(acc: RouteAcc, o: Output, how: NotesOf) {
     [...o.mods, ...o.levels].map((m) => m.cell),
   );
   // a drone (a voice alone, decision 028): no notes to start, only what moves it
+  if (o.ring) acc.voice(o.ring);
   if (o.drone) {
     for (const m of movers)
       if (!acc.off(m)) {

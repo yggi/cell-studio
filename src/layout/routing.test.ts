@@ -137,3 +137,26 @@ describe('the routing as drawn (#618)', () => {
     expect(r.nodes.has('cell:band') && r.nodes.has('cell:drumsOut')).toBe(true);
   });
 });
+
+describe('two voices multiplied (cells v0.46.0, decision 156)', () => {
+  const r = src('&a step=2 0 ~', '&one s=sine loop=C4', '&two s=sine loop=300', '&bell low=-3 [&one * &two]', `${OUT} [&a * &bell]`);
+
+  it('light together, each with its wire into the mix, and go dark together', () => {
+    expect(['cell:one', 'cell:two', 'cell:bell'].every((n) => on(r).nodes.has(n))).toBe(true);
+    const live = (t: number) => liveAt(r, codeShifts(r), r.off, t);
+    expect([...live(0.1).voices].sort()).toEqual(['cell:one', 'cell:two']);
+    expect(['cell:one->cell:bell', 'cell:two->cell:bell'].filter((e) => live(0.1).edges.has(e))).toHaveLength(2);
+  });
+});
+
+describe('a line that swings by itself (cells v0.46.0, decision 156)', () => {
+  it('lights its own cells alone: its clock, named for it, is none of them', () => {
+    const r = src('&bar meter("4/4") step=120bpm', '&a step=8n swing=.7 0 2 4 5', '&v s=sine loop=C4', `${OUT} [&a * &v]`);
+    const live = liveAt(r, codeShifts(r), r.off, 0.3);
+    expect([...live.cells.keys()].filter((n) => !r.cells.has(n))).toEqual([]);
+    expect([...live.bars.keys()].filter((n) => !r.cells.has(n))).toEqual([]);
+    // (a pair is half a second and its second step starts .7 through it: at .3 s the line is still on its first)
+    expect(Math.floor(live.cells.get('a')!.local!)).toBe(0);
+    expect(Math.floor(liveAt(r, codeShifts(r), r.off, 0.36).cells.get('a')!.local!)).toBe(1);
+  });
+});

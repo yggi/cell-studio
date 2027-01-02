@@ -8,6 +8,7 @@ clock  live 44b1af9b6bd29239
 voice  live eb0de4c5bc899cf1
 effects  live 1cd2e60cf45e7061
 band-pass  live 8f540faad1183186
+equalizer  live f040e71fc5c9429e
 compressor  live 603d139a01e6b17f
 transpose  live fcfb610f72c75cc9
 twinkle  live a1d9f1d09d729a84

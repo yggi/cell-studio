@@ -27,12 +27,13 @@ const RANGE = /^(-?\d*\.?\d+)\.\.(-?\d*\.?\d+)$/;
 
 /**
  * A slider's span for a parameter (by our name: cutoff is lpf). A frequency (cells' attribute table, `hz`): 20 Hz to
- * 20 kHz, log; a resonance (`lpq`, `hpq`, `bpq`): 0 to 30; a send or a share (`room`, `delay`, and any other): 0 to 1,
+ * 20 kHz, log; a resonance (`lpq`, `hpq`, `bpq`, `midq`): 0 to 30; an equalizer's band (`low`, `mid`, `high`): −15 to 15 dB; a send or a share (`room`, `delay`, and any other): 0 to 1,
  * widened to take a range written past it.
  */
 export function spanOf(key: string, lo: number, hi: number): Span {
   const k = canonicalParam(key);
   if (ATTRIBUTES[k]?.hz) return { min: 20, max: 20000, scale: 'log' };
+  if (/^(low|mid|high)$/.test(k)) return { min: Math.min(-15, lo, hi), max: Math.max(15, lo, hi), scale: 'linear' };
   const top = /q$/.test(k) ? 30 : 1;
   return { min: Math.min(0, lo, hi), max: Math.max(top, lo, hi), scale: 'linear' };
 }
