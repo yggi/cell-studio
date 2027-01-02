@@ -146,8 +146,9 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
 
   // clocks: the beat under the playhead, and the bar count
   for (const [name, info] of result.clocks) {
-    // (a tap, step=16n, is a clock of its meter's, not a cell: its meter's beat and bar are the ones drawn)
-    if (info.tap) continue;
+    // (a tap, step=16n, is a clock of its meter's, not a cell: its meter's beat and bar are the ones drawn; nor is a line's own
+    // swing, `tune:swing`, cells decision 156: the line has its playhead)
+    if (info.tap || info.lean) continue;
     const beat = Math.floor(clk.stepOf(name) + EPS);
     // (a clock that is a stepped cell, a meter stepped by a tempo, counts its own steps: the clock's `beats` is 1 for it, and
     // the bar's beats would all be the first, the bar count the beat count, #710)
@@ -174,6 +175,11 @@ export function liveAt(result: CompileResult, statics: Shifts, muted: ReadonlySe
     members.set(o, hits);
     voices.add(cellId(o.voice));
     mark(o.voice);
+    // (the voice it is multiplied by sounds with it, cells decision 156)
+    if (o.ring && !muted.has(cellId(o.ring))) {
+      voices.add(cellId(o.ring));
+      mark(o.ring);
+    }
     for (const v of [...o.via, ...o.through]) if (!muted.has(cellId(v))) mark(v);
     for (const m of [...o.mods, ...o.levels]) {
       if (muted.has(cellId(m.cell))) continue;

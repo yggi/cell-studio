@@ -68,11 +68,33 @@ export function bandsFromFFT(db: Float32Array, sampleRate: number, bands: number
   return out;
 }
 
+/** A voice's partials at its pitch 0: each its frequency and its magnitude; null for a noise. */
+function partialsOf(result: CompileResult, voice: string, shifts: Shifts): { f: number; a: number }[] | null {
+  const c = result.cells.get(voice)!;
+  const src = c.params.s !== undefined ? DOUGH_SOURCES[String(c.params.s)] : null;
+  if (src === 'white' || src === 'pink' || src === 'brown') return null;
+  // FM: its sidebands, exactly (Bessel), at its brightest
+  if (typeof c.params.fm === 'string') return fmLines(result, voice, c.freq).map((l) => ({ f: l.f, a: l.a }));
+  let mags: number[];
+  if (src === 'sine') mags = [1];
+  else if (src === 'sawtooth') mags = Array.from({ length: 64 }, (_, k) => 1 / (k + 1));
+  else if (src === 'square') mags = Array.from({ length: 64 }, (_, k) => ((k + 1) % 2 ? 1 / (k + 1) : 0));
+  else if (src === 'triangle') mags = Array.from({ length: 64 }, (_, k) => ((k + 1) % 2 ? 1 / ((k + 1) * (k + 1)) : 0));
+  else {
+    const { real, imag } = harmonics(waveform(result, voice, shifts, 256), 64);
+    const m = Array.from({ length: 64 }, (_, k) => Math.hypot(real[k + 1], imag[k + 1]));
+    const top = Math.max(...m, 1e-9);
+    mags = m.map((x) => x / top);
+  }
+  return mags.map((a, k) => ({ f: c.freq * (k + 1), a }));
+}
+
 /**
  * What a voice would show at rest: the harmonics of its waveform at its
  * pitch 0 (or a noise slope), split by its pan. Levels 0…1 per band.
+ * `ring`: the voice it is multiplied by (cells decision 156), so the sums and differences of their partials.
  */
-export function restingSpectrum(result: CompileResult, voice: string, shifts: Shifts, bands: number): { left: Float32Array; right: Float32Array } {
+export function restingSpectrum(result: CompileResult, voice: string, shifts: Shifts, bands: number, ring?: string): { left: Float32Array; right: Float32Array } {
   const c = result.cells.get(voice)!;
   const level = new Float32Array(bands);
   const put = (f: number, mag: number) => {
@@ -81,27 +103,18 @@ export function restingSpectrum(result: CompileResult, voice: string, shifts: Sh
     level[b] = Math.max(level[b], Math.min(1, Math.max(0, (20 * Math.log10(mag) + 60) / 60)));
   };
   const src = c.params.s !== undefined ? DOUGH_SOURCES[String(c.params.s)] : null;
-  if (src === 'white' || src === 'pink' || src === 'brown') {
+  const own = partialsOf(result, voice, shifts);
+  const other = ring && result.cells.has(ring) ? partialsOf(result, ring, shifts) : null;
+  if (!own) {
     const tilt = src === 'white' ? 0 : src === 'pink' ? 0.5 : 1; // amplitude ~ f^-tilt
     for (let b = 0; b < bands; b++) put(bandFreq(b, bands), 0.5 * Math.pow(bandFreq(b, bands) / 200, -tilt));
-  } else if (typeof c.params.fm === 'string') {
-    // FM: its sidebands, exactly (Bessel), at its brightest
-    for (const l of fmLines(result, voice, c.freq)) put(l.f, l.a);
-  } else {
-    const f0 = c.freq;
-    let mags: number[];
-    if (src === 'sine') mags = [1];
-    else if (src === 'sawtooth') mags = Array.from({ length: 64 }, (_, k) => 1 / (k + 1));
-    else if (src === 'square') mags = Array.from({ length: 64 }, (_, k) => ((k + 1) % 2 ? 1 / (k + 1) : 0));
-    else if (src === 'triangle') mags = Array.from({ length: 64 }, (_, k) => ((k + 1) % 2 ? 1 / ((k + 1) * (k + 1)) : 0));
-    else {
-      const { real, imag } = harmonics(waveform(result, voice, shifts, 256), 64);
-      const m = Array.from({ length: 64 }, (_, k) => Math.hypot(real[k + 1], imag[k + 1]));
-      const top = Math.max(...m, 1e-9);
-      mags = m.map((x) => x / top);
-    }
-    mags.forEach((m, k) => put(f0 * (k + 1), m));
-  }
+  } else if (other) {
+    for (const x of own)
+      for (const y of other) {
+        put(x.f + y.f, (x.a * y.a) / 2);
+        put(Math.abs(x.f - y.f), (x.a * y.a) / 2);
+      }
+  } else for (const p of own) put(p.f, p.a);
   // split by its pan (0 left, .5 centre, 1 right): the far side fades, the near one stays full (the language's sound.md)
   const pan = typeof c.params.pan === 'number' ? Math.max(0, Math.min(1, c.params.pan)) : 0.5;
   const side = (g: number) => level.map((v) => (v > 0 && g > 0 ? Math.max(0, v + (20 * Math.log10(g)) / 60) : 0));
@@ -150,7 +163,9 @@ export function restingProfile(result: CompileResult, name: string, shifts: Shif
   if (!c) return empty;
   if (c.voice) return restingSpectrum(result, name, shifts, bands);
   if (c.mix) {
-    const parts = c.mix.filter((b) => result.cells.get(b.voice.name)?.voice).map((b) => ({ ...restingSpectrum(result, b.voice.name, shifts, bands), gl: b.gain, gr: b.gain }));
+    const parts = c.mix
+      .filter((b) => result.cells.get(b.voice.name)?.voice)
+      .map((b) => ({ ...restingSpectrum(result, b.voice.name, shifts, bands, b.ring?.name), gl: b.gain, gr: b.gain }));
     return combine(parts, bands);
   }
   if (c.sink) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groundsOf, levelsText, lineShare, meterIndex, meterNow, tapSwing } from './meters';
+import { clockCell, groundsOf, levelsText, lineShare, meterIndex, meterNow, ownSwing, tapSwing } from './meters';
 import { liveAt } from './live';
 import { codeShifts, EXAMPLES } from '@yggi/cells';
 import { buildGraph } from './drawn';
@@ -148,5 +148,30 @@ describe('a meter’s feel (cells v0.4.0): its swing and its articulation by lev
     expect(lineShare(r, 'f')).toEqual({ share: 0.3, from: null });
     expect(lineShare(r, 'g')).toBeNull();
     expect(lineShare(compilePiece('&t step=4 0 2'), 't')).toEqual({ share: 1, from: null });
+  });
+});
+
+describe('a line that swings by itself (cells v0.46.0, decision 156)', () => {
+  const r = compilePiece(`&bar meter("4/4") step=120bpm swing=8n:.6
+&osc s=sine loop=C4
+&own step=8n swing=.7 0 2 4 5
+&meters step=8n 0 2 4 5
+&on step=&own 0 7
+&out map=sample [&own * &osc, &meters * &osc, &on * &osc]`);
+
+  it('is swung by its own share, not by its meter’s level', () => {
+    expect(ownSwing(r, 'own')).toBe(0.7);
+    expect(tapSwing(r, 'own')).toEqual([]);
+    expect(ownSwing(r, 'meters')).toBeNull();
+    expect(tapSwing(r, 'meters').map((l) => l.level)).toEqual(['8n']);
+    // (a line stepped on it follows it, and has no swing of its own)
+    expect(ownSwing(r, 'on')).toBeNull();
+  });
+
+  it('still counts in its meter, as an unswung tap does', () => {
+    const count = (name: string) => clockCell(r, r.cells.get(name)!.clock!);
+    expect(count('meters')).toEqual({ cell: 'bar', perStep: 2 });
+    expect(count('own')).toEqual(count('meters'));
+    expect(count('on')).toEqual({ cell: 'bar', perStep: 2 });
   });
 });

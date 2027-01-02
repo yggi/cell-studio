@@ -9,7 +9,7 @@
   import { noteName } from '@yggi/cells/library';
   import { isSelector, voiceBase } from '../layout/show';
   import { spokenName } from '../layout/made';
-  import { leansOf, levelsText, lineShare, tapSwing } from '../layout/meters';
+  import { clockCell, leansOf, levelsText, lineShare, ownSwing, tapSwing } from '../layout/meters';
 
   let { result, name, compact = false }: { result: CompileResult; name: string; compact?: boolean } = $props();
   // (compact: inside the sheet's "More", under its Connections — no heading, no relations twice)
@@ -52,9 +52,12 @@
       // (a tap: its meter, tapped as written; else the clock, and the cell that steps it when another)
       const tap = c.step?.tap;
       // (and swung, where a level of its meter's swing moves its steps: cells v0.4.0)
-      const swing = levelsText(tapSwing(result, name));
+      // (or its own, in place of its meter's: cells decision 156)
+      const own = ownSwing(result, name);
+      const swing = own !== null ? `by itself ${fmt(own)}` : levelsText(tapSwing(result, name));
+      const on = clockCell(result, c.clock!)?.cell ?? c.clock;
       if (tap) out.push(['clock', `&${c.step!.driver}, tapped ${tap}${swing ? `, swung ${swing}` : ''}`]);
-      else if (c.clock !== name) out.push(['clock', `&${c.clock}${c.step && c.step.driver !== c.clock ? ` (stepped by &${c.step.driver})` : ''}`]);
+      else if (on !== name) out.push(['clock', `&${on}${c.step && c.step.driver !== on ? ` (stepped by &${c.step.driver})` : ''}${swing ? `, swung ${swing}` : ''}`]);
     }
     // its articulation (legato=, cells v0.4.0): its own, or its meter's for its tap's level; a cell of shares at each note
     // (a line's: what starts notes, as the player reads it)
@@ -104,7 +107,7 @@
     }
     // who plays it / what it plays
     if (c.voice) {
-      const by = result.outputs.filter((o) => o.voice === name);
+      const by = result.outputs.filter((o) => o.voice === name || o.ring === name);
       const notes = by.filter((o) => !o.drone);
       if (notes.length) out.push(['played by', [...new Set(notes.map((o) => `&${o.cell}`))].join(', ')]);
       // (a voice alone: decision 028)
@@ -146,7 +149,8 @@
         const pitch = [o.drone ? 'held' : `&${o.cell}${o.pick ? '[…]' : ''}`, ...o.mods.map((m) => `${m.sign > 0 ? '+' : '−'} ${spokenName(m.cell)}`)].join(' ');
         const offset = o.offset ? ` ${o.offset > 0 ? '+' : '−'} ${Math.abs(o.offset)}` : '';
         const vols = o.levels.map((l) => `× ${spokenName(l.cell)}`).join(' ');
-        const voice = o.through.length ? `&${o.through[0]} (&${o.voice})` : `&${o.voice}`;
+        const sound = `&${o.voice}${o.ring ? ` * &${o.ring}` : ''}`;
+        const voice = o.through.length ? `&${o.through[0]} (${sound})` : sound;
         return { pitch: pitch + offset, vols, voice, l: fmt(o.gains[0]), r: fmt(o.gains[1]) };
       });
   });

@@ -589,6 +589,9 @@ describe('every name written is one wire carrying the transform it writes, and e
             const count = into.reduce((a, x) => a + x.count, 0) + asVoice.length + (alone && !asVoice.length ? 1 : 0);
             // (a sound alone in both channels of a sound card is one wire, a pair: L R)
             const pair = alone && alone.width === 2 && ts.length === count + 1;
+            // (a voice multiplied by another and written again in the same mix, `[&ping * &pong, &ping * .15]`: no junction, and
+            // one wire, as its sound goes in once: cells v0.46.0, decision 156)
+            const ringed = !!alone && count === 1 && !!program.cells.get(c.name)?.mix?.some((b) => b.ring && (b.voice.name === name || b.ring.name === name));
             // (no exceptions: only a cell show=off hides, and then it is not in the graph at all)
             // (a gate in a mix goes in as the voices it plays, each from its own wheel: #234)
             const gate = program.cells.get(name);
@@ -634,7 +637,7 @@ describe('every name written is one wire carrying the transform it writes, and e
               // it reads as a braid wire into it, cells v0.29.0)
               matched.add(`${c.name}|${name}|braid`);
             } else if (count === 0 && model.nodes.some((n) => n.id === cellId(name))) missing.push(`&${c.name}: &${name} (in the mix)`);
-            else if (count) expect(pair ? count + 1 : count, `&${c.name}: &${name}, written ${ts.length} times in the mix`).toBe(ts.length);
+            else if (count) expect(pair ? count + 1 : ringed ? ts.length : count, `&${c.name}: &${name}, written ${ts.length} times in the mix`).toBe(ts.length);
             // each wire carries what is written on the name in its product: a pick, a shift (a number in the sum is the
             // product's: its label goes on after it), each token's once
             const left = ts.map((t) => t.written);

@@ -96,7 +96,9 @@ function depthsOf(result: CompileResult): (name: string) => number {
   const depth = new Map<string, number>();
   const playedBy = new Map<string, string[]>();
   // (an output played off a tape comes from its read head, not the tape's source; a drone plays its voice alone)
-  for (const o of result.outputs) if (!o.drone) playedBy.set(o.voice, [...(playedBy.get(o.voice) ?? []), o.tape ? o.tape.head : o.cell]);
+  // (the voice it is multiplied by plays the same notes, cells decision 156)
+  for (const o of result.outputs)
+    if (!o.drone) for (const v of o.ring ? [o.voice, o.ring] : [o.voice]) playedBy.set(v, [...(playedBy.get(v) ?? []), o.tape ? o.tape.head : o.cell]);
   const depthOf = (name: string, guard = 0): number => {
     const hit = depth.get(name);
     if (hit !== undefined) return hit;
@@ -105,7 +107,7 @@ function depthsOf(result: CompileResult): (name: string) => number {
     if (c && guard < 64) {
       if (c.root) d = 0;
       else if (c.mix) {
-        for (const b of c.mix) d = Math.max(d, depthOf(b.voice.name, guard + 1) + 1);
+        for (const b of c.mix) for (const v of b.ring ? [b.voice, b.ring] : [b.voice]) d = Math.max(d, depthOf(v.name, guard + 1) + 1);
       } else if (c.chords) {
         // (a MIDI card: past what it sends, as a sound card is past what it hears)
         for (const b of c.chords.flatMap((x) => x ?? [])) d = Math.max(d, depthOf(b.voice.name, guard + 1) + 1);

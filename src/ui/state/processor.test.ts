@@ -181,6 +181,7 @@ describe('the keys through a processor (#784)', () => {
       'track velocity',
       'track gate',
       'track chance',
+      'track bias',
       'track ratchet',
     ]);
   });
